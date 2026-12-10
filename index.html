@@ -1,0 +1,520 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<title>Ankara Hair</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1a1a1a">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Ankara">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  :root{--bg:#f1f2f4;--card:#fff;--ink:#303030;--mut:#616161;--line:#ebebeb;--g:#008060;--g2:#e3f1ec;--red:#c5280c;--amb:#8a6100;--blue:#005bd3}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;font-size:14px;line-height:1.45}
+  header{position:sticky;top:0;z-index:5;background:#1a1a1a;color:#fff;display:flex;align-items:center;gap:10px;padding:10px 16px;padding-top:calc(10px + env(safe-area-inset-top))}
+  .install{background:#e3f1ec;border-radius:10px;padding:12px;font-size:13px;margin-top:14px;line-height:1.5}
+  header img{width:32px;height:32px;border-radius:8px;background:#fff}
+  header .t{flex:1;line-height:1.2}
+  header .t b{font-size:15px;font-weight:650} header .t small{display:block;color:#b5b5b5;font-size:12px}
+  header button{background:#303030;border:0;color:#e3e3e3;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:550}
+  main{padding:14px 12px 96px;max-width:760px;margin:0 auto}
+  .card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 rgba(26,26,26,.07),0 0 0 1px rgba(26,26,26,.06);overflow-x:auto}
+  .card h3{margin:0 0 12px;font-size:14px;font-weight:650;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .rate{font-size:32px;font-weight:700;letter-spacing:-.5px;color:var(--ink)} .rate small{font-size:13px;color:var(--mut);font-weight:500}
+  .muted{color:var(--mut);font-size:13px} .red{color:var(--red)} .amb{color:var(--amb)} .grn{color:var(--g)}
+  .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tile{background:#f7f7f7;border-radius:10px;padding:12px;border:1px solid var(--line)}
+  .tile b{display:block;font-size:20px;font-weight:700;letter-spacing:-.3px} .tile span{font-size:12px;color:var(--mut)}
+  input,select,textarea{width:100%;padding:10px 12px;border:1px solid #c9cccf;border-radius:8px;font-size:16px;background:#fff;color:var(--ink);font-family:inherit}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--blue);outline-offset:1px;border-color:transparent}
+  label{display:block;font-size:13px;color:var(--ink);font-weight:550;margin:12px 0 5px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:0;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;background:#303030;color:#fff;cursor:pointer;box-shadow:inset 0 -1px 0 rgba(0,0,0,.4);font-family:inherit}
+  .btn.green{background:var(--g)}
+  .btn.sec{background:#fff;color:var(--ink);box-shadow:0 0 0 1px #c9cccf,inset 0 -1px 0 #e3e3e3} .btn.full{width:100%} .btn.sm{padding:6px 10px;font-size:13px}
+  .btn:disabled{opacity:.5}
+  .row{display:flex;gap:8px;align-items:center}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  th{font-size:12px;color:var(--mut);font-weight:550;background:#f7f7f7} td.n,th.n{text-align:right;white-space:nowrap}
+  tr:last-child td{border-bottom:0}
+  .list{padding:4px 0}
+  .list .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+  .list .it:after{content:'›';color:#8a8a8a;font-size:20px;margin-left:4px}
+  .list .it:last-child{border-bottom:0} .list .it:active{background:#f7f7f7}
+  .list .it > div:first-child{flex:1;min-width:0}
+  .chip{display:inline-block;font-size:12px;font-weight:550;padding:1px 8px;border-radius:8px;background:#e3e3e3;color:#303030;margin-left:6px;vertical-align:1px}
+  .chip.red{background:#fedad9;color:#8e0b21} .chip.grn{background:#cdfee1;color:#0c5132} .chip.amb{background:#ffef9d;color:#4f4700}
+  nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+  nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font-size:11px;font-weight:550;color:#8a8a8a;font-family:inherit}
+  nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:currentColor}
+  nav button.on{color:var(--ink)}
+  .tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
+  .tabs button{border:0;background:#f1f1f1;border-radius:8px;padding:6px 12px;font-size:13px;font-weight:550;color:var(--mut);font-family:inherit}
+  .tabs button.on{background:#303030;color:#fff}
+  #toast{position:fixed;left:50%;bottom:86px;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;display:none;z-index:20;max-width:90%;box-shadow:0 8px 24px rgba(0,0,0,.2)}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:15;align-items:flex-end;justify-content:center}
+  #modal .box{background:#fff;width:100%;max-width:760px;max-height:90vh;overflow:auto;border-radius:16px 16px 0 0;padding:18px}
+  .loading{text-align:center;padding:30px;color:var(--mut)}
+  .login{max-width:380px;margin:48px auto}
+  .login img{width:72px;display:block;margin:0 auto 12px;border-radius:14px}
+  .bal{font-size:26px;font-weight:700;letter-spacing:-.4px}
+  table.led{font-size:13px} table.led td,table.led th{padding:8px 4px}
+  .k{color:var(--mut);font-size:12px;margin-top:8px} .v{font-size:14px;word-break:break-word}
+  .card.list{padding:0}
+  .card.list > .muted{padding:16px}
+  .bday{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)} .bday:last-child{border-bottom:0}
+</style>
+</head>
+<body>
+<header id="hdr" style="display:none">
+  <img src="data:image/png;base64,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" alt="">
+  <div class="t"><b>Ankara Hair</b><small id="who"></small></div>
+  <button onclick="logout()">Log out</button>
+</header>
+<main id="app"><div class="loading">Loading…</div></main>
+<nav id="nav" style="display:none"></nav>
+<div id="toast"></div>
+<div id="modal" onclick="if(event.target.id==='modal')closeModal()"><div class="box" id="mbox"></div></div>
+
+<script>
+var S = { token: null, user: null, boot: null, tab: 'home', customers: null, grade: 'SDD', list: null };
+try { S.token = localStorage.getItem('ankara_token'); } catch (e) {}
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function ngn(v){ if (v == null || v === '') return '–'; var n = Math.round(Number(v)); return (n < 0 ? '-₦' : '₦') + Math.abs(n).toLocaleString('en-US'); }
+function usd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 2}); }
+function dmy(d){ if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d; }
+function toast(m, ms){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function(){ t.style.display = 'none'; }, ms || 2600); }
+function modal(html){ $('mbox').innerHTML = html; $('modal').style.display = 'flex'; }
+function closeModal(){ $('modal').style.display = 'none'; }
+
+var API_URL = 'https://script.google.com/macros/s/AKfycbweMlwI04D_oLoYJHT4kHO5ohJwWXkS0i-6XG9eq0QImPztONvjSY1F7FyB-tWYPcPR/exec';
+function rpc(fn, args){
+  return fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ fn: fn, token: S.token, args: args || [] }) })
+    .then(function(r){ return r.json(); }, function(){ throw new Error('No internet connection'); })
+    .then(function(j){ if (!j.ok) throw new Error(j.error || 'Error'); return j.result; });
+}
+function api(fn){
+  var args = Array.prototype.slice.call(arguments, 1);
+  return rpc(fn, args).catch(function(e){
+    var m = (e && e.message) || String(e);
+    if (m.indexOf('LOGIN_REQUIRED') >= 0) { showLogin(); throw e; }
+    toast(m, 4000); throw e;
+  });
+}
+
+
+/* ---------------- language (Boss only) + date/time format ---------------- */
+function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
+var VI = {
+  "Today's rate": 'Tỉ giá hôm nay', 'No rate yet': 'Chưa có tỉ giá', 'Save': 'Lưu', 'Overview': 'Tổng quan',
+  'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách',
+  'In stock': 'Tồn kho', 'available to sell': 'còn bán được', 'Product': 'Sản phẩm', 'Qty': 'SL', 'Length': 'Chiều dài',
+  'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
+  'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
+  'Other textures / colours: bundles +$3 each, closures & frontals +$2 each.': 'Kiểu/màu khác: bundle +3$, closure & frontal +2$ mỗi cái.',
+  'Home': 'Trang chủ', 'Customers': 'Khách hàng', 'Debts': 'Công nợ', 'More': 'Khác', 'Log out': 'Đăng xuất', 'Loading…': 'Đang tải…',
+  'No customer found': 'Không tìm thấy khách', 'info missing': 'thiếu thông tin', '← Customers': '← Khách hàng', 'Total debt': 'Tổng nợ',
+  'Customer info': 'Thông tin khách', 'Edit info': 'Sửa', 'Full name': 'Tên đầy đủ', 'Other names': 'Tên khác', 'Phone / WhatsApp': 'SĐT / WhatsApp',
+  'Staff': 'Nhân viên', 'Shop location': 'Vị trí shop', 'Open in Maps': 'Mở bản đồ', 'Map link': 'Link bản đồ', 'Not saved': 'Chưa lưu',
+  '📍 Save shop location (stand at the shop)': '📍 Lưu vị trí shop (đứng tại shop)', 'History': 'Lịch sử', 'Date': 'Ngày', 'Item': 'Nội dung',
+  'Amount': 'Số tiền', 'Debt': 'Nợ', 'Opening': 'Nợ đầu kỳ', 'Payment': 'Khách trả', 'Deposit': 'Tiền cọc', 'Close': 'Đóng', 'Cancel': 'Huỷ',
+  'All owing': 'Tất cả đang nợ', 'Total': 'Tổng', 'Nothing here': 'Không có', 'Sync from old files': 'Đồng bộ từ file cũ',
+  'Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.': 'Mỗi giờ chép dòng mới từ XUẤT KHO, NHẬP KHO và THU CHI. File cũ chỉ được đọc.',
+  'Sync now': 'Đồng bộ ngay', 'Syncing…': 'Đang đồng bộ…', 'Staff & PINs': 'Nhân viên & mã PIN', 'Google login': 'Đăng nhập Google',
+  'Reset PIN': 'Đặt lại PIN', 'Create PIN': 'Tạo PIN', 'Choose customer…': 'Chọn khách…', 'Assign': 'Gán',
+  'Already counted as paid in XUẤT KHO (keep debt unchanged)': 'Đã tính là đã trả trong XUẤT KHO (giữ nguyên nợ)',
+  'All payments are linked ✓': 'Tất cả tiền đã có khách ✓', 'Language': 'Ngôn ngữ', 'Exact full name': 'Tên đầy đủ chính xác',
+  'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
+  '🎂 Upcoming birthdays': '🎂 Sinh nhật sắp tới', 'Today': 'Hôm nay', 'Tomorrow': 'Ngày mai', 'Birthday': 'Ngày sinh', 'Home address': 'Địa chỉ nhà',
+  'Google Maps link': 'Link Google Maps', 'Home location': 'Vị trí nhà', 'Open home in Maps': 'Mở nhà trên bản đồ', 'Open map link': 'Mở link bản đồ',
+  '📍 Save my current location as their home': '📍 Lưu vị trí hiện tại làm nhà nhân viên'
+};
+var VI_RX = [
+  [/^Set today, (.+)$/, 'Đã nhập hôm nay, $1'],
+  [/^Latest rate from (.+) – today's rate not entered yet$/, 'Tỉ giá gần nhất ngày $1 – chưa nhập tỉ giá hôm nay'],
+  [/^Overdue > (\d+) days$/, 'Quá hạn > $1 ngày'], [/^(\d+) days$/, '$1 ngày'], [/^(\d+) customers$/, '$1 khách'],
+  [/^Last sync from old files: never$/, 'Lần đồng bộ cuối từ file cũ: chưa có'], [/^Last sync from old files: (.+)$/, 'Lần đồng bộ cuối từ file cũ: $1'],
+  [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
+  [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
+  [/^Order (.+)$/, 'Đơn $1'], [/^saved (.+)$/, 'lưu $1'], [/^Price: (.+) · Factory tier: (.+)$/, 'Giá bán: $1 · Giá xưởng: $2'],
+  [/^Prices not set yet for (\w+)\. Boss will update the price list\.$/, 'Chưa có giá cho $1. Cần cập nhật bảng giá.'],
+  [/^(.+) · last paid (.+)$/, '$1 · trả lần cuối $2'], [/^Closure (.+) · Natural \(per piece\)$/, 'Closure $1 · Natural (mỗi cái)'],
+  [/^Frontal (.+) · Natural \(per piece\)$/, 'Frontal $1 · Natural (mỗi cái)'], [/^Edit (.+)$/, 'Sửa $1'], [/^In (\d+) days$/, 'Còn $1 ngày']
+];
+function trText(s){
+  var k = s.trim(); if (!k) return null;
+  if (VI[k]) return s.replace(k, VI[k]);
+  for (var i = 0; i < VI_RX.length; i++) if (VI_RX[i][0].test(k)) return s.replace(k, k.replace(VI_RX[i][0], VI_RX[i][1]));
+  return null;
+}
+function translateDom(root){
+  if (S.lang !== 'vi') return;
+  var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
+  while ((n = w.nextNode())) list.push(n);
+  list.forEach(function(t){ var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
+  Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function(el){
+    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT' }[p];
+    if (m) el.setAttribute('placeholder', m);
+  });
+}
+var _obs = new MutationObserver(function(muts){
+  if (S.lang !== 'vi') return;
+  _obs.disconnect();
+  muts.forEach(function(m){ Array.prototype.forEach.call(m.addedNodes, function(n){ if (n.nodeType === 1) translateDom(n); else if (n.nodeType === 3) { var r = trText(n.nodeValue); if (r != null) n.nodeValue = r; } }); });
+  _obs.observe(document.body, { childList: true, subtree: true });
+});
+function setLang(l){
+  S.lang = l;
+  api('apiSetLanguage', l).then(function(){ start(); });
+}
+function langCard(){
+  return '<div class="card"><h3>Language</h3><div class="tabs">' +
+    '<button class="' + (S.lang !== 'vi' ? 'on' : '') + '" onclick="setLang(\'en\')">English</button>' +
+    '<button class="' + (S.lang === 'vi' ? 'on' : '') + '" onclick="setLang(\'vi\')">Tiếng Việt</button></div></div>';
+}
+
+
+/* ---------------- icons ---------------- */
+var ICONS = {
+  home: '<svg viewBox="0 0 20 20"><path d="M10.6 2.3a1 1 0 0 0-1.2 0l-6.5 5A1 1 0 0 0 2.5 8v8.5A1.5 1.5 0 0 0 4 18h3.5v-5h5v5H16a1.5 1.5 0 0 0 1.5-1.5V8a1 1 0 0 0-.4-.8l-6.5-5Z"/></svg>',
+  customers: '<svg viewBox="0 0 20 20"><path d="M7.5 9.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Zm7-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 16c0-2.8 2.7-5 6-5s6 2.2 6 5v1h-12v-1Zm13.5 1v-1c0-1.6-.6-3-1.7-4.1 2.9.1 5.2 1.9 5.2 4.1v1H15Z"/></svg>',
+  debts: '<svg viewBox="0 0 20 20"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5V6H3v-.5ZM3 7.5h14v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-7Zm10 4a1 1 0 1 0 0 2h1.5a1 1 0 1 0 0-2H13Z"/></svg>',
+  more: '<svg viewBox="0 0 20 20"><path d="M4 10a1.75 1.75 0 1 1-3.5 0A1.75 1.75 0 0 1 4 10Zm7.75 0a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Zm6 1.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"/></svg>'
+};
+
+/* ---------------- staff profiles (Boss) ---------------- */
+function birthdayCard(){
+  var list = (S.boot.birthdays || []);
+  if (!list.length) return '';
+  return '<div class="card"><h3>🎂 Upcoming birthdays</h3>' + list.map(function(b){
+    var when = b.in_days === 0 ? '<span class="chip grn">Today</span>' : (b.in_days === 1 ? '<span class="chip amb">Tomorrow</span>' : '<span class="chip">In ' + b.in_days + ' days</span>');
+    return '<div class="bday"><div><b>' + esc(b.name) + '</b><div class="muted">' + dmy(b.birthday).slice(0, 5) + '</div></div>' + when + '</div>';
+  }).join('') + '</div>';
+}
+function openStaff(id){
+  var s = (S.staffList || []).filter(function(x){ return x.staff_id === id; })[0];
+  if (!s) return;
+  S.curStaff = s;
+  var home = s.home_lat ? '<a target="_blank" href="https://maps.google.com/?q=' + s.home_lat + ',' + s.home_lng + '">Open home in Maps</a>' :
+    (s.home_map_link ? '<a target="_blank" href="' + esc(s.home_map_link) + '">Open map link</a>' : '<span class="muted">Not saved</span>');
+  modal('<h3>' + esc(s.name) + ' <span class="chip">' + esc(s.role) + '</span></h3>' +
+    '<div class="muted">' + esc(s.email || '') + '</div>' +
+    '<label>Phone</label><input id="sp" type="tel" value="' + esc(s.phone) + '">' +
+    '<label>Birthday</label><input id="sb" type="date" value="' + esc(s.birthday) + '">' +
+    '<label>Home address</label><textarea id="sa" rows="2">' + esc(s.home_address) + '</textarea>' +
+    '<label>Google Maps link</label><input id="sm" placeholder="https://maps.app.goo.gl/…" value="' + esc(s.home_map_link) + '">' +
+    '<div class="k">Home location</div><div class="v">' + home + '</div>' +
+    '<div style="height:10px"></div><button class="btn sec full" onclick="saveStaffHome()">📍 Save my current location as their home</button>' +
+    '<div style="height:10px"></div><button class="btn full" onclick="saveStaff()">Save</button>' +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function saveStaff(){
+  var p = { phone: $('sp').value, birthday: $('sb').value, home_address: $('sa').value, home_map_link: $('sm').value };
+  api('apiUpdateStaff', S.curStaff.staff_id, p).then(function(){ closeModal(); toast('Saved'); start(); setTimeout(function(){ go('more'); }, 400); });
+}
+function saveStaffHome(){
+  if (!navigator.geolocation) { toast('GPS not available'); return; }
+  toast('Getting GPS…', 15000);
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var c = pos.coords;
+    api('apiSaveStaffHome', S.curStaff.staff_id, c.latitude, c.longitude, c.accuracy).then(function(s){
+      S.staffList = S.staffList.map(function(x){ return x.staff_id === s.staff_id ? s : x; });
+      toast('Home location saved (±' + Math.round(c.accuracy) + ' m)'); openStaff(s.staff_id);
+    });
+  }, function(err){ toast('GPS failed: ' + err.message, 4000); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+
+/* ---------------- install (PWA) ---------------- */
+var _installEvt = null;
+window.addEventListener('beforeinstallprompt', function(e){ e.preventDefault(); _installEvt = e; var b = $('instbtn'); if (b) b.style.display = 'block'; });
+function standalone(){ return (window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone; }
+function installHint(){
+  if (standalone()) return '';
+  var ios = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  return '<div class="install">' + (ios ? '<b>Install on iPhone:</b> open this page in Safari, tap the Share button, then <b>Add to Home Screen</b>.' :
+    '<b>Install on Android:</b> in Chrome tap menu ⋮ → <b>Install app</b> (or <b>Add to Home screen</b>).<button id="instbtn" class="btn green full" style="margin-top:8px;display:' + (_installEvt ? 'block' : 'none') + '" onclick="doInstall()">Install Ankara app</button>') + '</div>';
+}
+function doInstall(){ if (_installEvt) { _installEvt.prompt(); _installEvt = null; } }
+
+/* ---------------- login ---------------- */
+function showLogin(){
+  $('hdr').style.display = 'none'; $('nav').style.display = 'none';
+  $('app').innerHTML = '<div class="login card"><img src="data:image/png;base64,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"><h3 style="justify-content:center">Ankara Hair – Sign in</h3>' +
+    '<label>Gmail</label><input id="lemail" type="email" autocomplete="username" placeholder="you@gmail.com">' +
+    '<label>PIN (6 digits from Boss)</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">' +
+    '<div style="height:12px"></div><button class="btn full" onclick="doLogin()">Sign in</button>' + installHint() + '</div>';
+}
+function doLogin(){
+  var e = $('lemail').value, p = $('lpin').value;
+  if (!e || !p) { toast('Enter your Gmail and PIN'); return; }
+  rpc('apiLogin', [e, p]).then(function(r){
+    S.token = r.token; try { localStorage.setItem('ankara_token', r.token); } catch (x) {}
+    start();
+  }).catch(function(err){ toast(err.message || 'Login failed', 3500); });
+}
+function logout(){
+  rpc('apiLogout', []).catch(function(){});
+  S.token = null; S.user = null; try { localStorage.removeItem('ankara_token'); } catch (e) {}
+  showLogin();
+}
+
+/* ---------------- shell ---------------- */
+function start(){
+  if (!S.token) { showLogin(); return; }
+  rpc('apiBootstrap', []).then(function(b){
+    S.boot = b; S.user = b.user; S.lang = b.lang || 'en';
+    _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
+    $('hdr').style.display = 'flex';
+    $('who').textContent = b.user.name + ' · ' + b.user.role;
+    var tabs = [['home','🏠','Home'],['customers','👥','Customers']];
+    if (b.user.role !== 'Warehouse') tabs.push(['debts','💰','Debts']);
+    if (b.user.role === 'Boss') tabs.push(['more','⚙️','More']);
+    $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
+    $('nav').style.display = 'flex';
+    go('home'); translateDom(document.body);
+  }).catch(function(e){
+    if (String(e.message).indexOf('LOGIN_REQUIRED') >= 0) showLogin();
+    else $('app').innerHTML = '<div class="card"><div class="red">' + esc(e.message) + '</div><div style="height:10px"></div><button class="btn" onclick="start()">Try again</button></div>';
+  });
+}
+function go(t){
+  S.tab = t;
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
+  window.scrollTo(0, 0);
+  ({home: renderHome, customers: renderCustomers, debts: renderDebts, more: renderMore})[t]();
+}
+
+/* ---------------- home ---------------- */
+function rateCard(){
+  var r = S.boot.rate, boss = S.user.role === 'Boss';
+  var h = '<div class="card"><h3>Today\'s rate</h3>';
+  if (r) h += '<div class="rate">₦' + r.rate.toLocaleString('en-US') + ' <small>/ $1</small></div>' +
+    '<div class="muted">' + (r.isToday ? 'Set today, ' + dmy(r.date) : '<span class="amb">Latest rate from ' + dmy(r.date) + ' – today\'s rate not entered yet</span>') + '</div>';
+  else h += '<div class="muted">No rate yet</div>';
+  if (boss) h += '<div class="row" style="margin-top:10px"><input id="newrate" type="number" inputmode="decimal" placeholder="Enter today\'s rate e.g. 1300"><button class="btn" onclick="saveRate()">Save</button></div>';
+  return h + '</div>';
+}
+function saveRate(){
+  var v = $('newrate').value; if (!v) return;
+  api('apiSetRate', v).then(function(r){ S.boot.rate = r; toast('Rate saved – staff will see ₦' + r.rate); renderHome(); });
+}
+function stockCard(){
+  var s = S.boot.stock || [];
+  var h = '<div class="card"><h3>In stock <span class="muted">available to sell</span></h3>';
+  if (!s.length) return h + '<div class="muted">Waiting for the first stock count by Advice. Stock will show here after it is approved.</div></div>';
+  h += '<table><tr><th>Product</th><th class="n">Qty</th></tr>';
+  s.forEach(function(x){ h += '<tr><td>' + esc(x.label) + '</td><td class="n"><b>' + x.qty + '</b></td></tr>'; });
+  return h + '</table></div>';
+}
+function priceCard(list, title, selector){
+  var rate = S.boot.rate ? S.boot.rate.rate : 0;
+  var h = '<div class="card"><h3>' + title + '</h3>' + (selector || '');
+  if (!list) return h + '<div class="loading">Loading…</div></div>';
+  var g = list.filter(function(p){ return p.grade === S.grade; });
+  h += '<div class="tabs">' + ['SDD','SD'].map(function(x){ return '<button class="' + (S.grade === x ? 'on' : '') + '" onclick="S.grade=\'' + x + '\';renderHome()">' + x + '</button>'; }).join('') + '</div>';
+  var any = g.some(function(p){ return p.price_usd != null; });
+  if (!any) return h + '<div class="muted">Prices not set yet for ' + S.grade + '. Boss will update the price list.</div></div>';
+  var bundles = g.filter(function(p){ return p.type === 'Bundle' && p.price_usd != null; });
+  if (bundles.length) {
+    h += '<div class="muted" style="margin:4px 0">Bone Straight · Natural · Bundles (per 100g)</div><table><tr><th>Length</th><th class="n">USD</th><th class="n">Naira</th></tr>';
+    bundles.forEach(function(p){ h += '<tr><td>' + p.length + '"</td><td class="n">' + usd(p.price_usd) + '</td><td class="n">' + ngn(p.price_usd * rate) + '</td></tr>'; });
+    h += '</table>';
+  }
+  var sizes = {};
+  g.forEach(function(p){ if (p.type !== 'Bundle' && p.price_usd != null) (sizes[p.lace_size] = sizes[p.lace_size] || []).push(p); });
+  Object.keys(sizes).forEach(function(sz){
+    h += '<div class="muted" style="margin:12px 0 4px">' + (sz.indexOf('13') === 0 ? 'Frontal ' : 'Closure ') + esc(sz) + ' · Natural (per piece)</div><table><tr><th>Length</th><th class="n">USD</th><th class="n">Naira</th></tr>';
+    sizes[sz].forEach(function(p){ h += '<tr><td>' + p.length + '"</td><td class="n">' + usd(p.price_usd) + '</td><td class="n">' + ngn(p.price_usd * rate) + '</td></tr>'; });
+    h += '</table>';
+  });
+  return h + '<div class="muted" style="margin-top:8px">Other textures / colours: bundles +$3 each, closures & frontals +$2 each.</div></div>';
+}
+function renderHome(){
+  var b = S.boot, h = rateCard();
+  if (S.user.role === 'Boss') {
+    var s = b.summary;
+    h += '<div class="card"><h3>Overview</h3><div class="tiles">' +
+      '<div class="tile"><b>' + ngn(s.totalDebt) + '</b><span>Total customer debt</span></div>' +
+      '<div class="tile"><b>' + s.owing + '</b><span>Customers owing</span></div>' +
+      '<div class="tile"><b class="' + (s.overdue ? 'red' : '') + '">' + s.overdue + '</b><span>Overdue &gt; ' + b.overdueDays + ' days</span></div>' +
+      '<div class="tile" onclick="go(\'more\')"><b class="' + (s.unlinkedPayments ? 'amb' : '') + '">' + s.unlinkedPayments + '</b><span>Payments without customer</span></div>' +
+      '</div><div class="muted" style="margin-top:10px">Last sync from old files: ' + (dmyt(b.lastSync) || 'never') + '</div></div>';
+  }
+  if (S.user.role === 'Boss') h += birthdayCard();
+  h += stockCard();
+  if (S.user.role === 'Sales') h += priceCard(b.priceList, 'My price list');
+  if (S.user.role === 'Boss') {
+    var lists = (b.priceLists || []);
+    if (!S.listId && lists.length) S.listId = lists[0].list_id;
+    var sel = '<select onchange="S.listId=this.value;S.list=null;renderHome()" style="margin-bottom:10px">' +
+      lists.map(function(l){ return '<option value="' + l.list_id + '"' + (l.list_id === S.listId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>';
+    h += priceCard(S.list, 'Price lists', sel);
+    if (!S.list && S.listId) api('apiPriceList', S.listId).then(function(l){ S.list = l; if (S.tab === 'home') renderHome(); });
+  }
+  $('app').innerHTML = h;
+}
+
+/* ---------------- customers ---------------- */
+function renderCustomers(){
+  $('app').innerHTML = '<div class="card"><input id="q" placeholder="Search name, other name or phone" oninput="drawCustomers()"></div><div class="card list" id="clist"><div class="loading">Loading…</div></div>';
+  api('apiCustomers').then(function(c){ S.customers = c; drawCustomers(); });
+}
+function drawCustomers(){
+  if (!S.customers) return;
+  var q = ($('q').value || '').toLowerCase().replace(/\s/g, '');
+  var od = S.boot.overdueDays;
+  var list = S.customers.filter(function(c){
+    if (!q) return true;
+    return [c.display_name, c.full_name, c.other_names, c.phone, c.whatsapp].join(' ').toLowerCase().replace(/\s/g, '').indexOf(q) >= 0;
+  });
+  list.sort(function(a, b){ return (a.account_type === 'Walk-in' ? 0 : 1) - (b.account_type === 'Walk-in' ? 0 : 1); });
+  $('clist').innerHTML = list.length ? list.map(function(c){
+    var chips = '';
+    if (c.account_type === 'Walk-in') chips += '<span class="chip grn">Walk-in</span>';
+    if (!c.full_name || !c.phone || !c.has_location) chips += '<span class="chip">info missing</span>';
+    if (c.days_overdue != null && c.days_overdue > od && c.balance > 1) chips += '<span class="chip red">' + c.days_overdue + ' days</span>';
+    return '<div class="it" onclick="openCustomer(\'' + c.customer_id + '\')"><div><b>' + esc(c.display_name) + '</b>' + chips +
+      (c.full_name ? '<div class="muted">' + esc(c.full_name) + '</div>' : '') + '</div>' +
+      (c.balance != null ? '<div class="n ' + (c.balance > 1 ? 'red' : 'grn') + '">' + ngn(c.balance) + '</div>' : '') + '</div>';
+  }).join('') : '<div class="muted">No customer found</div>';
+}
+function openCustomer(cid){
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  api('apiCustomerDetail', cid).then(drawCustomer);
+}
+function drawCustomer(d){
+  S.cur = d;
+  var c = d.customer, h = '<div class="row" style="margin-bottom:10px"><button class="btn sec sm" onclick="go(\'customers\')">← Customers</button></div>';
+  h += '<div class="card"><h3>' + esc(c.display_name) + (c.account_type === 'Walk-in' ? '<span class="chip grn">Walk-in</span>' : '') + '</h3>';
+  if (d.balance != null) h += '<div class="k">Total debt</div><div class="bal ' + (d.balance > 1 ? 'red' : 'grn') + '">' + ngn(d.balance) + '</div>' +
+    '<div class="muted">Goods ' + ngn(d.totals.orders) + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') + '</div>';
+  h += '</div><div class="card"><h3>Customer info <button class="btn sec sm" onclick="editCustomer()">Edit info</button></h3>' +
+    '<div class="k">Full name</div><div class="v">' + (esc(c.full_name) || '<span class="muted">–</span>') + '</div>' +
+    '<div class="k">Other names</div><div class="v">' + (esc(c.other_names) || '<span class="muted">–</span>') + '</div>' +
+    '<div class="k">Phone / WhatsApp</div><div class="v">' + (esc(c.phone) || '–') + (c.whatsapp ? ' · WA ' + esc(c.whatsapp) : '') + '</div>' +
+    '<div class="k">Staff</div><div class="v">' + esc(c.staff_name) + '</div>' +
+    '<div class="k">Shop location</div><div class="v">' + (c.shop_lat ? '<a target="_blank" href="https://maps.google.com/?q=' + c.shop_lat + ',' + c.shop_lng + '">Open in Maps</a> <span class="muted">saved ' + esc(dmyt(c.location_saved_at)) + '</span>' : (c.map_link ? '<a target="_blank" href="' + esc(c.map_link) + '">Map link</a>' : '<span class="muted">Not saved</span>')) + '</div>' +
+    '<button class="btn full" onclick="saveLocation()">📍 Save shop location (stand at the shop)</button>';
+  if (c.factory_tier) h += '<div class="muted" style="margin-top:10px">Price: ' + esc(c.sale_price_mode) + ' · Factory tier: ' + esc(c.factory_tier) + '</div>';
+  h += '</div>';
+  if (d.ledger) {
+    h += '<div class="card"><h3>History</h3><table class="led"><tr><th>Date</th><th>Item</th><th class="n">Amount</th><th class="n">Debt</th></tr>';
+    d.ledger.slice().reverse().forEach(function(x){
+      var item = x.kind === 'Order' ? '<a href="#" onclick="showOrder(\'' + x.order_id + '\',\'' + esc(x.ref) + '\');return false">Order ' + esc(x.ref) + '</a>' : esc(x.kind);
+      var amt = x.debit ? '<span class="red">+' + ngn(x.debit) + '</span>' : '<span class="grn">−' + ngn(x.credit) + '</span>';
+      h += '<tr><td>' + dmy(x.date) + '</td><td>' + item + '</td><td class="n">' + amt + '</td><td class="n">' + ngn(x.balance) + '</td></tr>';
+    });
+    h += '</table></div>';
+  }
+  $('app').innerHTML = h;
+}
+function showOrder(oid, no){
+  modal('<div class="loading">Loading…</div>');
+  api('apiOrderLines', oid).then(function(lines){
+    var h = '<h3>Order ' + esc(no) + '</h3><table><tr><th>Product</th><th class="n">Qty</th><th class="n">$</th><th class="n">Naira</th></tr>';
+    lines.forEach(function(l){ h += '<tr><td>' + esc(l.label) + (l.label !== l.legacy_desc && l.legacy_desc ? '<div class="muted">' + esc(l.legacy_desc) + '</div>' : '') + '</td><td class="n">' + l.qty + '</td><td class="n">' + usd(l.unit_price_usd) + '</td><td class="n">' + ngn(l.amount_ngn) + '</td></tr>'; });
+    modal(h + '</table><div style="height:12px"></div><button class="btn sec full" onclick="closeModal()">Close</button>');
+  });
+}
+function editCustomer(){
+  var c = S.cur.customer;
+  modal('<h3>Edit ' + esc(c.display_name) + '</h3>' +
+    '<label>Exact full name</label><input id="ef" value="' + esc(c.full_name) + '">' +
+    '<label>Other names (comma separated)</label><input id="eo" value="' + esc(c.other_names) + '">' +
+    '<label>Phone</label><input id="ep" type="tel" value="' + esc(c.phone) + '">' +
+    '<label>WhatsApp</label><input id="ew" type="tel" value="' + esc(c.whatsapp) + '">' +
+    '<div style="height:12px"></div><button class="btn full" onclick="saveCustomer()">Save</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function saveCustomer(){
+  var p = { full_name: $('ef').value, other_names: $('eo').value, phone: $('ep').value, whatsapp: $('ew').value };
+  api('apiUpdateCustomer', S.cur.customer.customer_id, p).then(function(d){ closeModal(); S.customers = null; toast('Saved'); drawCustomer(d); });
+}
+function saveLocation(){
+  if (!navigator.geolocation) { toast('GPS not available on this phone'); return; }
+  toast('Getting GPS…', 15000);
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var c = pos.coords;
+    api('apiSaveLocation', S.cur.customer.customer_id, c.latitude, c.longitude, c.accuracy).then(function(d){ toast('Shop location saved (±' + Math.round(c.accuracy) + ' m)'); drawCustomer(d); });
+  }, function(err){ toast('GPS failed: ' + err.message, 4000); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+
+/* ---------------- debts ---------------- */
+function renderDebts(){
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  api('apiDebts').then(function(r){
+    S.debts = r; S.debtFilter = S.debtFilter || 'all'; drawDebts();
+  });
+}
+function drawDebts(){
+  var r = S.debts, od = r.overdueDays;
+  var rows = r.rows.filter(function(d){ return S.debtFilter === 'all' ? d.balance > 1 : (d.days_overdue != null && d.days_overdue > od && d.balance > 1); });
+  var total = rows.reduce(function(a, d){ return a + d.balance; }, 0);
+  var h = '<div class="card"><div class="tabs"><button class="' + (S.debtFilter === 'all' ? 'on' : '') + '" onclick="S.debtFilter=\'all\';drawDebts()">All owing</button>' +
+    '<button class="' + (S.debtFilter === 'od' ? 'on' : '') + '" onclick="S.debtFilter=\'od\';drawDebts()">Overdue &gt; ' + od + ' days</button></div>' +
+    '<div class="k">Total</div><div class="bal red">' + ngn(total) + '</div><div class="muted">' + rows.length + ' customers</div></div><div class="card list">';
+  h += rows.map(function(d){
+    return '<div class="it" onclick="go(\'customers\');setTimeout(function(){openCustomer(\'' + d.customer_id + '\')},50)"><div><b>' + esc(d.name) + '</b>' +
+      (d.days_overdue != null && d.days_overdue > od ? '<span class="chip red">' + d.days_overdue + ' days</span>' : (d.days_overdue != null ? '<span class="chip">' + d.days_overdue + ' days</span>' : '')) +
+      '<div class="muted">' + esc(d.staff) + (d.last_payment ? ' · last paid ' + dmy(d.last_payment) : '') + '</div></div><div class="n red">' + ngn(d.balance) + '</div></div>';
+  }).join('') || '<div class="muted">Nothing here</div>';
+  $('app').innerHTML = h + '</div>';
+}
+
+/* ---------------- more (Boss) ---------------- */
+function renderMore(){
+  var h = langCard() + '<div class="card"><h3>Sync from old files</h3><div class="muted">Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.</div>' +
+    '<div class="muted" style="margin:6px 0">Last sync: ' + (dmyt(S.boot.lastSync) || 'never') + '</div><button class="btn" onclick="syncNow(this)">Sync now</button></div>';
+  h += '<div class="card"><h3>Payments without customer</h3><div id="unl" class="loading">Loading…</div></div>';
+  h += '<div class="card"><h3>Staff & PINs</h3><div id="stf" class="loading">Loading…</div></div>';
+  $('app').innerHTML = h;
+  api('apiStaff').then(function(list){
+    S.staffList = list;
+    $('stf').className = ''; $('stf').innerHTML = '<table>' + list.map(function(s){
+      return '<tr><td onclick="openStaff(\'' + s.staff_id + '\')" style="cursor:pointer"><b>' + esc(s.name) + '</b> <span class="muted">›</span><div class="muted">' + esc(s.role) + ' · ' + esc(s.email || 'no Gmail') + '</div></td><td class="n">' +
+        '<button class="btn sec sm" onclick="resetPin(\'' + s.staff_id + '\')">' + (s.has_pin ? 'Reset PIN' : 'Create PIN') + '</button>' + '</td></tr>';
+    }).join('') + '</table>';
+  });
+  Promise.all([api('apiUnlinkedPayments'), S.customers ? Promise.resolve(S.customers) : api('apiCustomers')]).then(function(r){
+    var pays = r[0]; S.customers = r[1];
+    var opts = '<option value="">Choose customer…</option>' + S.customers.map(function(c){ return '<option value="' + c.customer_id + '">' + esc(c.display_name) + '</option>'; }).join('');
+    $('unl').className = '';
+    $('unl').innerHTML = pays.length ? pays.map(function(p){
+      return '<div style="border-bottom:1px solid #eee;padding:8px 0"><b>' + ngn(p.amount_ngn) + '</b> <span class="muted">' + dmy(p.date) + ' · ' + esc(p.note || '(no description)') + '</span>' +
+        '<select id="s_' + p.payment_id + '" style="margin-top:6px">' + opts + '</select>' +
+        '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_' + p.payment_id + '" style="width:auto" checked> Already counted as paid in XUẤT KHO (keep debt unchanged)</label>' +
+        '<button class="btn sm" onclick="linkPay(\'' + p.payment_id + '\')">Assign</button></div>';
+    }).join('') : '<div class="muted">All payments are linked ✓</div>';
+  });
+}
+function syncNow(btn){
+  btn.disabled = true; btn.textContent = 'Syncing…';
+  api('apiSyncNow').then(function(r){
+    toast('Synced: ' + r.orders + ' orders, ' + r.payments + ' payments, ' + r.cash + ' cash rows, ' + r.stockIn + ' stock-in', 5000);
+    start();
+  }).catch(function(){ btn.disabled = false; btn.textContent = 'Sync now'; });
+}
+function resetPin(id){
+  api('apiResetPin', id).then(function(r){
+    modal('<h3>New PIN for ' + esc(r.name) + '</h3><div class="rate" style="letter-spacing:6px;text-align:center">' + r.pin + '</div>' +
+      '<p class="muted">Give this PIN to ' + esc(r.name) + ' privately. It is shown only once. Their old sessions are signed out.</p><button class="btn full" onclick="closeModal();renderMore()">Done</button>');
+  });
+}
+function linkPay(pid){
+  var cid = $('s_' + pid).value; if (!cid) { toast('Choose a customer'); return; }
+  api('apiLinkPayment', pid, cid, $('c_' + pid).checked).then(function(){ toast('Payment assigned'); S.customers = null; start(); });
+}
+
+if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+start();
+</script>
+</body>
+</html>
