@@ -111,6 +111,21 @@ function api(fn){
   });
 }
 
+/* ---------------- local cache: show last data instantly, refresh in background ---------------- */
+function cacheKey(fn, args){ return 'ac_' + String(S.token || 'boss').slice(0, 10) + '_' + fn + '_' + JSON.stringify(args || []); }
+function cacheGet(k){ try { var v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+function cacheSet(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+function cacheClear(){ try { Object.keys(localStorage).forEach(function(k){ if (k.indexOf('ac_') === 0) localStorage.removeItem(k); }); } catch (e) {} }
+/** cb(data) runs at once with cached data (if any), then again only if fresh data differs. */
+function cached(fn, args, cb){
+  var k = cacheKey(fn, args), old = cacheGet(k), oldS = old ? JSON.stringify(old) : null;
+  if (old) cb(old, true);
+  return api.apply(null, [fn].concat(args || [])).then(function(d){
+    var s = JSON.stringify(d); cacheSet(k, d);
+    if (s !== oldS) cb(d, false);
+    return d;
+  });
+}
 
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
@@ -263,14 +278,27 @@ function doLogin(){
 }
 function logout(){
   rpc('apiLogout', []).catch(function(){});
-  S.token = null; S.user = null; try { localStorage.removeItem('ankara_token'); } catch (e) {}
+  cacheClear(); S.token = null; S.user = null; try { localStorage.removeItem('ankara_token'); } catch (e) {}
   showLogin();
 }
 
 /* ---------------- shell ---------------- */
 function start(){
   if (!S.token) { showLogin(); return; }
+  var k = cacheKey('apiBootstrap', []), old = cacheGet(k);
+  if (old) onBoot(old);
   rpc('apiBootstrap', []).then(function(b){
+    cacheSet(k, b);
+    if (!old || JSON.stringify(old) !== JSON.stringify(b)) onBoot(b);
+  }).catch(function(e){
+    if (String(e.message).indexOf('LOGIN_REQUIRED') >= 0) { cacheClear(); showLogin(); }
+    else if (!old) $('app').innerHTML = '<div class="card"><div class="red">' + esc(e.message) + '</div><div style="height:10px"></div><button class="btn" onclick="start()">Try again</button></div>';
+    else toast('Offline – showing saved data', 3000);
+  });
+}
+function onBoot(b){
+  var again = !!S.boot;
+  {
     S.boot = b; S.user = b.user; S.lang = b.lang || 'en';
     _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
     $('hdr').style.display = 'flex';
@@ -280,14 +308,13 @@ function start(){
     if (b.user.role === 'Boss') tabs.push(['more','⚙️','More']);
     $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
     $('nav').style.display = 'flex';
-    go('home'); translateDom(document.body);
-  }).catch(function(e){
-    if (String(e.message).indexOf('LOGIN_REQUIRED') >= 0) showLogin();
-    else $('app').innerHTML = '<div class="card"><div class="red">' + esc(e.message) + '</div><div style="height:10px"></div><button class="btn" onclick="start()">Try again</button></div>';
-  });
+    if (!again || S.tab === 'home') go('home');
+    else Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.className = x.getAttribute('data-t') === S.tab ? 'on' : ''; });
+    translateDom(document.body);
+  }
 }
 function go(t){
-  S.tab = t;
+  S.tab = t; S.viewCid = null;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
   window.scrollTo(0, 0);
   ({home: renderHome, customers: renderCustomers, debts: renderDebts, more: renderMore})[t]();
@@ -358,7 +385,7 @@ function renderHome(){
     var sel = '<select onchange="S.listId=this.value;S.list=null;renderHome()" style="margin-bottom:10px">' +
       lists.map(function(l){ return '<option value="' + l.list_id + '"' + (l.list_id === S.listId ? ' selected' : '') + '>' + esc(l.name) + '</option>'; }).join('') + '</select>';
     h += priceCard(S.list, 'Price lists', sel);
-    if (!S.list && S.listId) api('apiPriceList', S.listId).then(function(l){ S.list = l; if (S.tab === 'home') renderHome(); });
+    if (!S.list && S.listId) cached('apiPriceList', [S.listId], function(l){ S.list = l; if (S.tab === 'home') renderHome(); });
   }
   $('app').innerHTML = h;
 }
@@ -366,7 +393,7 @@ function renderHome(){
 /* ---------------- customers ---------------- */
 function renderCustomers(){
   $('app').innerHTML = '<div class="card"><input id="q" placeholder="Search name, other name or phone" oninput="drawCustomers()"></div><div class="card list" id="clist"><div class="loading">Loading…</div></div>';
-  api('apiCustomers').then(function(c){ S.customers = c; drawCustomers(); });
+  cached('apiCustomers', [], function(c){ S.customers = c; if (S.tab === 'customers' && $('clist')) drawCustomers(); });
 }
 function drawCustomers(){
   if (!S.customers) return;
@@ -389,7 +416,8 @@ function drawCustomers(){
 }
 function openCustomer(cid){
   $('app').innerHTML = '<div class="loading">Loading…</div>';
-  api('apiCustomerDetail', cid).then(drawCustomer);
+  S.viewCid = cid;
+  cached('apiCustomerDetail', [cid], function(d){ if (S.viewCid === cid && !$('mbox').offsetParent) drawCustomer(d); });
 }
 function drawCustomer(d){
   S.cur = d;
@@ -450,8 +478,8 @@ function saveLocation(){
 /* ---------------- debts ---------------- */
 function renderDebts(){
   $('app').innerHTML = '<div class="loading">Loading…</div>';
-  api('apiDebts').then(function(r){
-    S.debts = r; S.debtFilter = S.debtFilter || 'all'; drawDebts();
+  cached('apiDebts', [], function(r){
+    S.debts = r; S.debtFilter = S.debtFilter || 'all'; if (S.tab === 'debts') drawDebts();
   });
 }
 function drawDebts(){
@@ -476,8 +504,8 @@ function renderMore(){
   h += '<div class="card"><h3>Payments without customer</h3><div id="unl" class="loading">Loading…</div></div>';
   h += '<div class="card"><h3>Staff & PINs</h3><div id="stf" class="loading">Loading…</div></div>';
   $('app').innerHTML = h;
-  api('apiStaff').then(function(list){
-    S.staffList = list;
+  cached('apiStaff', [], function(list){
+    S.staffList = list; if (!$('stf')) return;
     $('stf').className = ''; $('stf').innerHTML = '<table>' + list.map(function(s){
       return '<tr><td onclick="openStaff(\'' + s.staff_id + '\')" style="cursor:pointer"><b>' + esc(s.name) + '</b> <span class="muted">›</span><div class="muted">' + esc(s.role) + ' · ' + esc(s.email || 'no Gmail') + '</div></td><td class="n">' +
         '<button class="btn sec sm" onclick="resetPin(\'' + s.staff_id + '\')">' + (s.has_pin ? 'Reset PIN' : 'Create PIN') + '</button>' + '</td></tr>';
