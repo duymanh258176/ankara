@@ -23,7 +23,10 @@
   header .t{flex:1;line-height:1.2}
   header .t b{font-size:15px;font-weight:650} header .t small{display:block;color:#b5b5b5;font-size:12px}
   header button{background:#303030;border:0;color:#e3e3e3;border-radius:8px;padding:7px 11px;font-size:12px;font-weight:550}
-  main{padding:14px 12px 96px;max-width:760px;margin:0 auto}
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  body{display:flex;flex-direction:column;position:fixed;inset:0}
+  header{flex:none}
+  main{flex:1;overflow-y:auto;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;padding:14px max(12px, calc((100% - 736px) / 2)) calc(96px + env(safe-area-inset-bottom))}
   .card{background:var(--card);border-radius:12px;padding:16px;margin-bottom:12px;box-shadow:0 1px 0 rgba(26,26,26,.07),0 0 0 1px rgba(26,26,26,.06);overflow-x:auto}
   .card h3{margin:0 0 12px;font-size:14px;font-weight:650;display:flex;justify-content:space-between;align-items:center;gap:8px}
   .rate{font-size:32px;font-weight:700;letter-spacing:-.5px;color:var(--ink)} .rate small{font-size:13px;color:var(--mut);font-weight:500}
@@ -364,7 +367,7 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
-  window.scrollTo(0, 0);
+  $('app').scrollTop = 0;
   ({home: renderHome, customers: renderCustomers, debts: renderDebts, more: renderMore})[t]();
 }
 
