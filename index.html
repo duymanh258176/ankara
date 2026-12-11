@@ -74,6 +74,7 @@
   .rank{display:inline-block;min-width:22px;color:var(--mut);font-size:12px;font-weight:600}
   table.bystaff tr{cursor:pointer} table.bystaff tr.sel td{background:#e3f1ec;font-weight:600}
   table.dtab tr{cursor:pointer} table.dtab tr:hover td{background:#f7f7f7} table.dtab td{vertical-align:middle}
+  .or{text-align:center;color:var(--mut);font-size:12px;margin:8px 0}
   .bday{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)} .bday:last-child{border-bottom:0}
   .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .mtile{position:relative;aspect-ratio:1/1;background:#e3e3e3;border-radius:10px;overflow:hidden;cursor:pointer;outline:0 solid var(--g)}
@@ -183,7 +184,7 @@ var VI = {
   'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
   'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
   'Other textures / colours: bundles +$3 each, closures & frontals +$2 each.': 'Kiểu/màu khác: bundle +3$, closure & frontal +2$ mỗi cái.',
-  'Products': 'Sản phẩm', 'Visits': 'Đi thu nợ', 'Collection visits': 'Đi thu nợ', 'My visits': 'Việc của tôi', 'Open visits': 'Việc đang mở', '+ New visit': '+ Giao việc', 'Open': 'Đang mở', 'Done': 'Đã xong', 'Suggested': 'Gợi ý', 'New collection visit': 'Giao việc thu nợ', 'Edit visit': 'Sửa việc', 'Staff who visits': 'Nhân viên đi', 'Visit by': 'Hạn đến', 'Note for staff (optional)': 'Ghi chú cho nhân viên', 'Assign & notify': 'Giao & báo nhân viên', 'Cancel visit': 'Huỷ việc', 'Edit': 'Sửa', 'Debt now': 'Nợ hiện tại', 'Note from Boss': 'Ghi chú của sếp', '🗺 Open map': '🗺 Mở bản đồ', '📞 Call': '📞 Gọi', 'Shop location not saved': 'Chưa lưu vị trí shop', 'Check-in': 'Check-in', 'Promised': 'Hứa trả', 'Report': 'Báo cáo', 'Choose…': 'Chọn…', 'No overdue customer without a visit': 'Không có khách quá hạn chưa giao việc', 'Cancelled': 'Đã huỷ', 'checked in': 'đã check-in', 'no shop location': 'chưa có vị trí shop', '✓ at shop': '✓ tại shop', 'Choose a customer on the left to see the details.': 'Chọn một khách bên trái để xem chi tiết.', 'Customer': 'Khách hàng', 'Oldest unpaid': 'Nợ lâu nhất', 'Last paid': 'Trả lần cuối', '#': '#', 'Product photos & videos': 'Ảnh & video sản phẩm', '+ Add': '+ Thêm', 'All': 'Tất cả',
+  'Products': 'Sản phẩm', '✔ Done – customer settled directly with Boss': '✔ Xong – khách đã chốt trực tiếp với sếp', 'settled with Boss': 'đã chốt với sếp', 'or': 'hoặc', 'Visits': 'Đi thu nợ', 'Collection visits': 'Đi thu nợ', 'My visits': 'Việc của tôi', 'Open visits': 'Việc đang mở', '+ New visit': '+ Giao việc', 'Open': 'Đang mở', 'Done': 'Đã xong', 'Suggested': 'Gợi ý', 'New collection visit': 'Giao việc thu nợ', 'Edit visit': 'Sửa việc', 'Staff who visits': 'Nhân viên đi', 'Visit by': 'Hạn đến', 'Note for staff (optional)': 'Ghi chú cho nhân viên', 'Assign & notify': 'Giao & báo nhân viên', 'Cancel visit': 'Huỷ việc', 'Edit': 'Sửa', 'Debt now': 'Nợ hiện tại', 'Note from Boss': 'Ghi chú của sếp', '🗺 Open map': '🗺 Mở bản đồ', '📞 Call': '📞 Gọi', 'Shop location not saved': 'Chưa lưu vị trí shop', 'Check-in': 'Check-in', 'Promised': 'Hứa trả', 'Report': 'Báo cáo', 'Choose…': 'Chọn…', 'No overdue customer without a visit': 'Không có khách quá hạn chưa giao việc', 'Cancelled': 'Đã huỷ', 'checked in': 'đã check-in', 'no shop location': 'chưa có vị trí shop', '✓ at shop': '✓ tại shop', 'Choose a customer on the left to see the details.': 'Chọn một khách bên trái để xem chi tiết.', 'Customer': 'Khách hàng', 'Oldest unpaid': 'Nợ lâu nhất', 'Last paid': 'Trả lần cuối', '#': '#', 'Product photos & videos': 'Ảnh & video sản phẩm', '+ Add': '+ Thêm', 'All': 'Tất cả',
   'No photos or videos here yet. Tap “+ Add” to upload.': 'Chưa có ảnh/video. Bấm “+ Thêm” để tải lên.', 'No photos or videos here yet.': 'Chưa có ảnh/video.',
   'Select all': 'Chọn tất cả', 'Clear': 'Bỏ chọn', 'Links': 'Gửi link', 'Send files': 'Gửi file', 'Send now': 'Gửi ngay',
   'Add photos & videos': 'Thêm ảnh & video', 'Texture': 'Kiểu tóc', 'Type': 'Loại', 'Caption (optional)': 'Ghi chú (không bắt buộc)', 'Caption': 'Ghi chú',
@@ -463,7 +464,7 @@ function drawTasks(){
       var sub = [];
       if (boss) sub.push('👤 ' + esc(t.staff));
       if (t.status === 'Open') sub.push((t.overdue ? '<span class="red">Due ' + tkDate(t.due_date) + ' (late)</span>' : 'Due ' + tkDate(t.due_date)));
-      else if (t.status === 'Done') sub.push('Visited ' + tkDate(t.done_at) + ' ' + checkBadge(t) + (t.promised_amount ? ' · promised ' + ngn(t.promised_amount) + (t.promised_date ? ' on ' + tkDate(t.promised_date) : '') : ''));
+      else if (t.status === 'Done') sub.push('Visited ' + tkDate(t.done_at) + ' ' + checkBadge(t) + (t.direct ? ' <span class="chip grn">settled with Boss</span>' : '') + (t.promised_amount ? ' · promised ' + ngn(t.promised_amount) + (t.promised_date ? ' on ' + tkDate(t.promised_date) : '') : ''));
       else sub.push('<span class="muted">Cancelled</span>');
       if (t.status === 'Open' && t.checkin_at) sub.push('<span class="grn">checked in</span>');
       if (t.note) sub.push(esc(t.note));
@@ -504,7 +505,8 @@ function taskView(id){
     else h += '<label>Amount the customer promises to pay (₦)</label><input id="tpa" type="number" inputmode="numeric" placeholder="e.g. 2000000">' +
       '<label>Promised date</label><input id="tpd" type="date" value="' + today() + '">' +
       '<label>Note (optional)</label><textarea id="tpn" rows="2" placeholder="What did the customer say?"></textarea>' +
-      '<div style="height:12px"></div><button class="btn green full" onclick="taskReport(\'' + t.id + '\', this)">Submit visit</button>';
+      '<div style="height:12px"></div><button class="btn green full" onclick="taskReport(\'' + t.id + '\', this)">Submit visit</button>' +
+      '<div class="or">or</div><button class="btn sec full" onclick="taskReport(\'' + t.id + '\', this, true)">✔ Done – customer settled directly with Boss</button>';
   }
   if (boss && t.status === 'Open') h += '<div class="row" style="margin-top:12px"><button class="btn sec sm" onclick="taskForm(null,\'' + t.id + '\')">Edit</button><button class="btn sec sm" onclick="taskCancel(\'' + t.id + '\')">Cancel visit</button></div>';
   h += '<div style="height:10px"></div><button class="btn sec full" onclick="closeModal()">Close</button>';
@@ -522,9 +524,9 @@ function taskCheckin(id, btn){
     }).catch(function(){ btn.disabled = false; btn.textContent = '📍 Check in at the shop (GPS)'; });
   }, function(err){ toast('GPS failed: ' + err.message, 4000); btn.disabled = false; btn.textContent = '📍 Check in at the shop (GPS)'; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
 }
-function taskReport(id, btn){
+function taskReport(id, btn, direct){
   btn.disabled = true;
-  api('apiTaskReport', id, { promised_amount: $('tpa').value, promised_date: $('tpd').value, note: $('tpn').value }).then(function(t){
+  api('apiTaskReport', id, { promised_amount: $('tpa').value, promised_date: $('tpd').value, note: $('tpn').value, direct: !!direct }).then(function(t){
     taskReplace(t); closeModal(); toast('Visit submitted – Boss is notified'); drawTasks();
   }).catch(function(){ btn.disabled = false; });
 }
