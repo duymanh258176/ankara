@@ -74,6 +74,20 @@
   .rank{display:inline-block;min-width:22px;color:var(--mut);font-size:12px;font-weight:600}
   table.bystaff tr{cursor:pointer} table.bystaff tr.sel td{background:#e3f1ec;font-weight:600}
   .bday{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)} .bday:last-child{border-bottom:0}
+  .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  .mtile{position:relative;aspect-ratio:1/1;background:#e3e3e3;border-radius:10px;overflow:hidden;cursor:pointer;outline:0 solid var(--g)}
+  .mtile.on{outline:3px solid var(--g);outline-offset:-3px}
+  .mtile img{width:100%;height:100%;object-fit:cover;display:block}
+  .mvid{position:absolute;left:6px;bottom:6px;background:rgba(0,0,0,.6);color:#fff;border-radius:6px;font-size:11px;padding:1px 6px}
+  .mchk{position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);color:#fff;font-size:14px;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .mtile.on .mchk{background:var(--g);border-color:var(--g)}
+  .mview{position:absolute;left:6px;top:6px;width:28px;height:28px;border:0;border-radius:8px;background:rgba(0,0,0,.45);color:#fff;font-size:15px}
+  .mcap{position:absolute;left:0;right:0;bottom:0;padding:14px 6px 4px;font-size:11px;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.65));white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mtile .mvid{bottom:auto;top:38px;left:6px}
+  #mbar{position:fixed;left:0;right:0;bottom:calc(58px + env(safe-area-inset-bottom));z-index:7;background:#fff;border-top:1px solid var(--line);padding:8px 12px;gap:8px;align-items:center;display:none;max-width:760px;margin:0 auto}
+  .mbig{width:100%;border-radius:10px;display:block}
+  .mplayer{width:100%;aspect-ratio:9/16;max-height:70vh;border:0;border-radius:10px;background:#000}
+  @media (min-width:600px){ .mgrid{grid-template-columns:repeat(4,1fr)} }
 </style>
 </head>
 <body>
@@ -141,6 +155,12 @@ var VI = {
   'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
   'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
   'Other textures / colours: bundles +$3 each, closures & frontals +$2 each.': 'Kiểu/màu khác: bundle +3$, closure & frontal +2$ mỗi cái.',
+  'Products': 'Sản phẩm', 'Product photos & videos': 'Ảnh & video sản phẩm', '+ Add': '+ Thêm', 'All': 'Tất cả',
+  'No photos or videos here yet. Tap “+ Add” to upload.': 'Chưa có ảnh/video. Bấm “+ Thêm” để tải lên.', 'No photos or videos here yet.': 'Chưa có ảnh/video.',
+  'Select all': 'Chọn tất cả', 'Clear': 'Bỏ chọn', 'Links': 'Gửi link', 'Send files': 'Gửi file', 'Send now': 'Gửi ngay',
+  'Add photos & videos': 'Thêm ảnh & video', 'Texture': 'Kiểu tóc', 'Type': 'Loại', 'Caption (optional)': 'Ghi chú (không bắt buộc)', 'Caption': 'Ghi chú',
+  'Photos / videos': 'Ảnh / video', 'Short videos send faster. Big photos are made smaller automatically.': 'Video ngắn gửi nhanh hơn. Ảnh lớn sẽ tự thu nhỏ.',
+  'Upload': 'Tải lên', 'Delete': 'Xoá', 'Saved': 'Đã lưu', 'Deleted': 'Đã xoá',
   'Home': 'Trang chủ', 'Customers': 'Khách hàng', 'Debts': 'Công nợ', 'More': 'Khác', 'Log out': 'Đăng xuất', 'Loading…': 'Đang tải…',
   'No customer found': 'Không tìm thấy khách', 'info missing': 'thiếu thông tin', '← Customers': '← Khách hàng', 'Total debt': 'Tổng nợ',
   'Customer info': 'Thông tin khách', 'Edit info': 'Sửa', 'Full name': 'Tên đầy đủ', 'Other names': 'Tên khác', 'Phone / WhatsApp': 'SĐT / WhatsApp',
@@ -166,6 +186,7 @@ var VI_RX = [
   [/^Latest rate from (.+) – today's rate not entered yet$/, 'Tỉ giá gần nhất ngày $1 – chưa nhập tỉ giá hôm nay'],
   [/^Overdue > (\d+) days$/, 'Quá hạn > $1 ngày'], [/^(\d+) days$/, '$1 ngày'], [/^(\d+) customers$/, '$1 khách'],
   [/^Last sync from old files: never$/, 'Lần đồng bộ cuối từ file cũ: chưa có'], [/^Last sync from old files: (.+)$/, 'Lần đồng bộ cuối từ file cũ: $1'],
+[/^(\d+) selected$/, 'Đã chọn $1'], [/^Preparing (.+)$/, 'Đang chuẩn bị $1'], [/^Uploading (.+)$/, 'Đang tải lên $1'], [/^(\d+) uploaded$/, 'Đã tải lên $1'],
   [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
   [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
   [/^Order (.+)$/, 'Đơn $1'], [/^saved (.+)$/, 'lưu $1'], [/^Price: (.+) · Factory tier: (.+)$/, 'Giá bán: $1 · Giá xưởng: $2'],
@@ -185,7 +206,7 @@ function translateDom(root){
   while ((n = w.nextNode())) list.push(n);
   list.forEach(function(t){ var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
   Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function(el){
-    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT' }[p];
+    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural' }[p];
     if (m) el.setAttribute('placeholder', m);
   });
 }
@@ -211,8 +232,183 @@ var ICONS = {
   home: '<svg viewBox="0 0 20 20"><path d="M10.6 2.3a1 1 0 0 0-1.2 0l-6.5 5A1 1 0 0 0 2.5 8v8.5A1.5 1.5 0 0 0 4 18h3.5v-5h5v5H16a1.5 1.5 0 0 0 1.5-1.5V8a1 1 0 0 0-.4-.8l-6.5-5Z"/></svg>',
   customers: '<svg viewBox="0 0 20 20"><path d="M7.5 9.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Zm7-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 16c0-2.8 2.7-5 6-5s6 2.2 6 5v1h-12v-1Zm13.5 1v-1c0-1.6-.6-3-1.7-4.1 2.9.1 5.2 1.9 5.2 4.1v1H15Z"/></svg>',
   debts: '<svg viewBox="0 0 20 20"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5V6H3v-.5ZM3 7.5h14v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-7Zm10 4a1 1 0 1 0 0 2h1.5a1 1 0 1 0 0-2H13Z"/></svg>',
+  products: '<svg viewBox="0 0 20 20"><path d="M4.5 3A2.5 2.5 0 0 0 2 5.5v9A2.5 2.5 0 0 0 4.5 17h11a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 15.5 3h-11Zm8 3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM4 14l3.6-4.3a1 1 0 0 1 1.5 0L12 13l1.3-1.3a1 1 0 0 1 1.4 0L16 13v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V14Z"/></svg>',
   more: '<svg viewBox="0 0 20 20"><path d="M4 10a1.75 1.75 0 1 1-3.5 0A1.75 1.75 0 0 1 4 10Zm7.75 0a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Zm6 1.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"/></svg>'
 };
+
+/* ---------------- product library (photos & videos) ---------------- */
+var M = { data: null, tx: null, ty: 'All', sel: {}, blobs: {}, ready: null };
+function thumb(it, w){ return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(it.file_id) + '&sz=w' + (w || 400); }
+function mbytes(n){ return n >= 1048576 ? (n / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n / 1024)) + ' KB'; }
+function renderProducts(){
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  cached('apiMediaList', [], function(d){ M.data = d; if (!M.tx) M.tx = d.textures[0] || 'All'; if (S.tab === 'products') drawProducts(); })
+    .catch(function(e){ if (!M.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function mediaShown(){
+  return (M.data ? M.data.items : []).filter(function(it){ return (M.tx === 'All' || it.texture === M.tx) && (M.ty === 'All' || it.type === M.ty); });
+}
+function drawProducts(){
+  var d = M.data, boss = S.user.role === 'Boss', shown = mediaShown();
+  var cnt = function(tx, ty){ return d.items.filter(function(it){ return (tx === 'All' || it.texture === tx) && (ty === 'All' || it.type === ty); }).length; };
+  var h = '<div class="card"><h3>Product photos & videos' + (boss ? '<button class="btn sm green" onclick="mediaAddForm()">+ Add</button>' : '') + '</h3>';
+  h += '<div class="tabs">' + ['All'].concat(d.textures).map(function(x){ return '<button class="' + (M.tx === x ? 'on' : '') + '" onclick="M.tx=\'' + esc(x) + '\';drawProducts()">' + esc(x) + ' <small>' + cnt(x, 'All') + '</small></button>'; }).join('') + '</div>';
+  h += '<div class="tabs" style="margin-bottom:0">' + ['All'].concat(d.types).map(function(x){ return '<button class="' + (M.ty === x ? 'on' : '') + '" onclick="M.ty=\'' + esc(x) + '\';drawProducts()">' + esc(x) + ' <small>' + cnt(M.tx, x) + '</small></button>'; }).join('') + '</div></div>';
+  if (!shown.length) h += '<div class="card"><div class="muted">' + (boss ? 'No photos or videos here yet. Tap “+ Add” to upload.' : 'No photos or videos here yet.') + '</div></div>';
+  else {
+    h += '<div class="mgrid">' + shown.map(function(it){
+      var on = !!M.sel[it.id];
+      return '<div class="mtile' + (on ? ' on' : '') + '" onclick="mediaToggle(\'' + it.id + '\')">' +
+        '<img loading="lazy" src="' + thumb(it) + '" onerror="this.style.visibility=\'hidden\'" alt="">' +
+        (it.kind === 'video' ? '<span class="mvid">▶</span>' : '') +
+        '<span class="mchk">' + (on ? '✓' : '') + '</span>' +
+        '<button class="mview" onclick="event.stopPropagation();mediaView(\'' + it.id + '\')">⤢</button>' +
+        (it.caption ? '<span class="mcap">' + esc(it.caption) + '</span>' : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  h += '<div style="height:64px"></div>';
+  $('app').innerHTML = h;
+  mediaBar();
+}
+function mediaSelected(){ return (M.data ? M.data.items : []).filter(function(it){ return M.sel[it.id]; }); }
+function mediaToggle(id){ if (M.sel[id]) delete M.sel[id]; else M.sel[id] = 1; M.ready = null; drawProducts(); }
+function mediaAll(){ var s = mediaShown(), all = s.every(function(it){ return M.sel[it.id]; }); s.forEach(function(it){ if (all) delete M.sel[it.id]; else M.sel[it.id] = 1; }); M.ready = null; drawProducts(); }
+function mediaBar(){
+  var b = $('mbar'); if (!b) { b = document.createElement('div'); b.id = 'mbar'; document.body.appendChild(b); }
+  if (S.tab !== 'products') { b.style.display = 'none'; return; }
+  var n = mediaSelected().length, shown = mediaShown();
+  b.style.display = shown.length || n ? 'flex' : 'none';
+  var all = shown.length && shown.every(function(it){ return M.sel[it.id]; });
+  b.innerHTML = '<button class="btn sm sec" onclick="mediaAll()">' + (all ? 'Clear' : 'Select all') + '</button>' +
+    '<span class="muted" style="flex:1;text-align:center">' + n + ' selected</span>' +
+    (M.ready ? '<button class="btn sm green" onclick="mediaShareNow()">Send now</button>'
+      : '<button class="btn sm sec" ' + (n ? '' : 'disabled') + ' onclick="mediaLinks()">Links</button><button class="btn sm green" ' + (n ? '' : 'disabled') + ' onclick="mediaFiles()">Send files</button>');
+}
+function mediaCaptionText(list){
+  return list.map(function(it){ return it.texture + ' ' + it.type + (it.caption ? ' – ' + it.caption : ''); });
+}
+/* Send links: opens WhatsApp with the text ready */
+function mediaLinks(){
+  var list = mediaSelected(); if (!list.length) return;
+  var t = list.map(function(it, i){ return mediaCaptionText([it])[0] + (it.kind === 'video' ? ' (video)' : '') + '\n' + it.link; }).join('\n\n');
+  window.open('https://wa.me/?text=' + encodeURIComponent('Ankara Hair Vietnam\n\n' + t), '_blank');
+}
+/* Send files: download the real photos/videos to the phone, then share to WhatsApp */
+function b64ToBytes(b){ var s = atob(b), a = new Uint8Array(s.length); for (var i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a; }
+function mediaFetch(it, onProg){
+  if (M.blobs[it.id]) return Promise.resolve(M.blobs[it.id]);
+  var parts = [], got = 0;
+  function step(off){
+    return api('apiMediaPiece', it.id, off).then(function(p){
+      parts.push(b64ToBytes(p.data)); got = p.next; onProg(got, p.size);
+      if (p.next < p.size) return step(p.next);
+      var ext = (p.mime.split('/')[1] || 'bin').replace('quicktime', 'mov').replace('jpeg', 'jpg');
+      var f = new File(parts, 'ankara-' + it.id + '.' + ext, { type: p.mime });
+      M.blobs[it.id] = f; return f;
+    });
+  }
+  return step(0);
+}
+function mediaFiles(){
+  var list = mediaSelected(); if (!list.length) return;
+  var total = list.reduce(function(a, it){ return a + (it.size || 0); }, 0), done = 0, files = [];
+  var b = $('mbar'); b.innerHTML = '<span class="muted" style="flex:1;text-align:center" id="mprog">Preparing 0%</span>';
+  list.reduce(function(p, it){
+    return p.then(function(){
+      var base = done;
+      return mediaFetch(it, function(g){ var el = $('mprog'); if (el) el.textContent = 'Preparing ' + Math.min(99, Math.round((base + g) / Math.max(total, 1) * 100)) + '% (' + (files.length + 1) + '/' + list.length + ')'; })
+        .then(function(f){ files.push(f); done += it.size || 0; });
+    });
+  }, Promise.resolve()).then(function(){
+    M.ready = files; mediaBar(); toast('Ready – tap “Send now”');
+  }).catch(function(){ M.ready = null; mediaBar(); });
+}
+function mediaShareNow(){
+  var files = M.ready || [], text = 'Ankara Hair Vietnam – ' + mediaCaptionText(mediaSelected()).join(', ');
+  if (navigator.canShare && navigator.canShare({ files: files })) {
+    navigator.share({ files: files, text: text }).then(function(){ M.ready = null; M.sel = {}; drawProducts(); }).catch(function(e){ if (e && e.name !== 'AbortError') toast('Could not share: ' + e.message, 4000); });
+  } else {
+    files.forEach(function(f){ var a = document.createElement('a'); a.href = URL.createObjectURL(f); a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); });
+    toast('This device cannot share files directly – files were downloaded instead', 4000);
+    M.ready = null; mediaBar();
+  }
+}
+/* View one item (and Boss edit/delete) */
+function mediaView(id){
+  var it = M.data.items.filter(function(x){ return x.id === id; })[0]; if (!it) return;
+  var boss = S.user.role === 'Boss';
+  var h = '<h3 style="margin:0 0 10px">' + esc(it.texture + ' · ' + it.type) + '</h3>';
+  h += it.kind === 'video' ? '<iframe class="mplayer" src="https://drive.google.com/file/d/' + encodeURIComponent(it.file_id) + '/preview" allow="autoplay" allowfullscreen></iframe>'
+    : '<img class="mbig" src="' + thumb(it, 1600) + '" alt="">';
+  h += '<div class="muted" style="margin:8px 0">' + (it.caption ? esc(it.caption) + ' · ' : '') + mbytes(it.size) + ' · ' + dmyt(it.created_at) + '</div>';
+  if (boss) {
+    h += '<label>Caption</label><input id="mcap" maxlength="200" value="' + esc(it.caption) + '" placeholder="e.g. 30 inch natural">' +
+      '<div class="row"><div style="flex:1"><label>Texture</label><select id="mtx">' + M.data.textures.map(function(x){ return '<option' + (x === it.texture ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+      '<div style="flex:1"><label>Type</label><select id="mty">' + M.data.types.map(function(x){ return '<option' + (x === it.type ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div></div>' +
+      '<div class="row" style="margin-top:14px"><button class="btn green" style="flex:1" onclick="mediaSave(\'' + it.id + '\')">Save</button>' +
+      '<button class="btn sec" onclick="mediaDel(\'' + it.id + '\')">Delete</button><button class="btn sec" onclick="closeModal()">Close</button></div>';
+  } else h += '<button class="btn sec full" onclick="closeModal()">Close</button>';
+  modal(h);
+}
+function mediaSave(id){
+  api('apiMediaUpdate', id, { caption: $('mcap').value, texture: $('mtx').value, type: $('mty').value }).then(function(it){
+    M.data.items = M.data.items.map(function(x){ return x.id === id ? it : x; }); closeModal(); toast('Saved'); drawProducts();
+  });
+}
+function mediaDel(id){
+  if (!confirm('Delete this from the library? (It goes to the Drive trash and can be restored there for 30 days.)')) return;
+  api('apiMediaDelete', id).then(function(){ M.data.items = M.data.items.filter(function(x){ return x.id !== id; }); delete M.sel[id]; closeModal(); toast('Deleted'); drawProducts(); });
+}
+/* Boss upload */
+function mediaAddForm(){
+  var d = M.data, tx = M.tx !== 'All' ? M.tx : d.textures[0], ty = M.ty !== 'All' ? M.ty : d.types[0];
+  modal('<h3 style="margin:0 0 6px">Add photos & videos</h3>' +
+    '<div class="row"><div style="flex:1"><label>Texture</label><select id="utx">' + d.textures.map(function(x){ return '<option' + (x === tx ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div>' +
+    '<div style="flex:1"><label>Type</label><select id="uty">' + d.types.map(function(x){ return '<option' + (x === ty ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select></div></div>' +
+    '<label>Caption (optional)</label><input id="ucap" maxlength="200" placeholder="e.g. 30 inch natural">' +
+    '<label>Photos / videos</label><input id="ufile" type="file" accept="image/*,video/*" multiple>' +
+    '<div class="muted" style="margin-top:6px">Short videos send faster. Big photos are made smaller automatically.</div>' +
+    '<div id="uprog" class="muted" style="margin-top:10px"></div>' +
+    '<div class="row" style="margin-top:14px"><button class="btn green" style="flex:1" id="ugo" onclick="mediaUpload()">Upload</button><button class="btn sec" onclick="closeModal()">Cancel</button></div>');
+}
+function shrinkPhoto(f){
+  if (!/^image\/(jpeg|png|webp)$/.test(f.type) || f.size < 1.5 * 1048576) return Promise.resolve(f);
+  return new Promise(function(res){
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){
+      var k = Math.min(1, 2000 / Math.max(img.width, img.height)), c = document.createElement('canvas');
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url);
+      c.toBlob(function(b){ res(b && b.size < f.size ? new File([b], f.name.replace(/\.\w+$/, '') + '.jpg', { type: 'image/jpeg' }) : f); }, 'image/jpeg', 0.85);
+    };
+    img.onerror = function(){ URL.revokeObjectURL(url); res(f); };
+    img.src = url;
+  });
+}
+function blobB64(b){ return new Promise(function(res, rej){ var r = new FileReader(); r.onload = function(){ res(String(r.result).split(',')[1] || ''); }; r.onerror = rej; r.readAsDataURL(b); }); }
+function mediaUpload(){
+  var fl = Array.prototype.slice.call($('ufile').files || []);
+  if (!fl.length) { toast('Choose photos or videos first'); return; }
+  var tx = $('utx').value, ty = $('uty').value, cap = $('ucap').value, n = 0, added = [];
+  $('ugo').disabled = true;
+  var prog = function(t){ var el = $('uprog'); if (el) el.textContent = t; };
+  fl.reduce(function(p, f0){
+    return p.then(function(){ return shrinkPhoto(f0); }).then(function(f){
+      n++;
+      var mime = f.type || (/\.mov$/i.test(f.name) ? 'video/quicktime' : /\.mp4$/i.test(f.name) ? 'video/mp4' : '');
+      return api('apiMediaUploadStart', { texture: tx, type: ty, caption: cap, mime: mime, size: f.size, name: f.name }).then(function(st){
+        function send(off){
+          prog('Uploading ' + n + '/' + fl.length + ' · ' + Math.round(off / f.size * 100) + '%');
+          return blobB64(f.slice(off, off + st.chunk)).then(function(b){ return api('apiMediaUploadChunk', st.upload_id, off, b); })
+            .then(function(r){ return r.done ? r.item : send(r.next); });
+        }
+        return send(0);
+      }).then(function(item){ added.push(item); M.data.items.unshift(item); });
+    });
+  }, Promise.resolve()).then(function(){
+    closeModal(); toast(added.length + ' uploaded'); M.tx = tx; M.ty = ty; drawProducts();
+  }).catch(function(){ var b = $('ugo'); if (b) b.disabled = false; prog(added.length ? added.length + ' uploaded before the error' : ''); if (added.length) drawProducts(); });
+}
 
 /* ---------------- staff profiles (Boss) ---------------- */
 function birthdayCard(){
@@ -353,7 +549,7 @@ function onBoot(b){
     _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
     $('hdr').style.display = 'flex';
     $('who').textContent = b.user.name + ' · ' + b.user.role;
-    var tabs = [['home','🏠','Home'],['customers','👥','Customers']];
+    var tabs = [['home','🏠','Home'],['customers','👥','Customers'],['products','🖼','Products']];
     if (b.user.role !== 'Warehouse') tabs.push(['debts','💰','Debts']);
     if (b.user.role === 'Boss') tabs.push(['more','⚙️','More']);
     $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
@@ -368,7 +564,8 @@ function go(t){
   S.tab = t; S.viewCid = null;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, customers: renderCustomers, debts: renderDebts, more: renderMore})[t]();
+  ({home: renderHome, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore})[t]();
+  if (window.mediaBar) mediaBar();
 }
 
 /* ---------------- home ---------------- */
