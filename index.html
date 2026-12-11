@@ -68,6 +68,8 @@
   .k{color:var(--mut);font-size:12px;margin-top:8px} .v{font-size:14px;word-break:break-word}
   .card.list{padding:0}
   .card.list > .muted{padding:16px}
+  .rank{display:inline-block;min-width:22px;color:var(--mut);font-size:12px;font-weight:600}
+  table.bystaff tr{cursor:pointer} table.bystaff tr.sel td{background:#e3f1ec;font-weight:600}
   .bday{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)} .bday:last-child{border-bottom:0}
 </style>
 </head>
@@ -153,7 +155,8 @@ var VI = {
   'Google Maps link': 'Link Google Maps', 'Home location': 'Vị trí nhà', 'Open home in Maps': 'Mở nhà trên bản đồ', 'Open map link': 'Mở link bản đồ',
   '📍 Save my current location as their home': '📍 Lưu vị trí hiện tại làm nhà nhân viên',
   '🔔 Notifications': '🔔 Thông báo', 'Notifications': 'Thông báo', 'On': 'Đang bật', 'Turn on notifications': 'Bật thông báo',
-  'Send test notification': 'Gửi thử thông báo', "Get tasks, reminders and today's rate on this phone.": 'Nhận việc, lời nhắc và tỉ giá hôm nay trên điện thoại này.'
+  'Send test notification': 'Gửi thử thông báo', "Get tasks, reminders and today's rate on this phone.": 'Nhận việc, lời nhắc và tỉ giá hôm nay trên điện thoại này.',
+  'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
   [/^Set today, (.+)$/, 'Đã nhập hôm nay, $1'],
@@ -165,7 +168,7 @@ var VI_RX = [
   [/^Order (.+)$/, 'Đơn $1'], [/^saved (.+)$/, 'lưu $1'], [/^Price: (.+) · Factory tier: (.+)$/, 'Giá bán: $1 · Giá xưởng: $2'],
   [/^Prices not set yet for (\w+)\. Boss will update the price list\.$/, 'Chưa có giá cho $1. Cần cập nhật bảng giá.'],
   [/^(.+) · last paid (.+)$/, '$1 · trả lần cuối $2'], [/^Closure (.+) · Natural \(per piece\)$/, 'Closure $1 · Natural (mỗi cái)'],
-  [/^Frontal (.+) · Natural \(per piece\)$/, 'Frontal $1 · Natural (mỗi cái)'], [/^Edit (.+)$/, 'Sửa $1'], [/^In (\d+) days$/, 'Còn $1 ngày']
+  [/^Frontal (.+) · Natural \(per piece\)$/, 'Frontal $1 · Natural (mỗi cái)'], [/^Edit (.+)$/, 'Sửa $1'], [/^Total · (.+)$/, 'Tổng · $1'], [/^last paid (.+)$/, 'trả lần cuối $1'], [/^In (\d+) days$/, 'Còn $1 ngày']
 ];
 function trText(s){
   var k = s.trim(); if (!k) return null;
@@ -259,7 +262,8 @@ function fbMessaging(){
   return loadScript(base + 'firebase-app-compat.js').then(function(){ return loadScript(base + 'firebase-messaging-compat.js'); }).then(function(){
     if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
     window.__fbm = firebase.messaging();
-    window.__fbm.onMessage(function(p){ var n = p.notification || {}; toast((n.title ? n.title + ': ' : '') + (n.body || ''), 6000); });
+    window.__fbm.onMessage(function(p){ var n = p.notification || {}; toast((n.title ? n.title + ': ' : '') + (n.body || ''), 6000);
+      navigator.serviceWorker.ready.then(function(r){ r.showNotification(n.title || 'Ankara Hair', { body: n.body || '', icon: 'icon-192.png', tag: n.tag || undefined }); }).catch(function(){}); });
     return window.__fbm;
   });
 }
@@ -447,16 +451,26 @@ function drawCustomers(){
     if (!q) return true;
     return [c.display_name, c.full_name, c.other_names, c.phone, c.whatsapp].join(' ').toLowerCase().replace(/\s/g, '').indexOf(q) >= 0;
   });
-  list.sort(function(a, b){ return (a.account_type === 'Walk-in' ? 0 : 1) - (b.account_type === 'Walk-in' ? 0 : 1); });
+  list.sort(function(a, b){ return (Number(b.balance) || 0) - (Number(a.balance) || 0) || String(a.display_name).localeCompare(String(b.display_name)); });
+  var sn = staffNames();
   $('clist').innerHTML = list.length ? list.map(function(c){
     var chips = '';
     if (c.account_type === 'Walk-in') chips += '<span class="chip grn">Walk-in</span>';
     if (!c.full_name || !c.phone || !c.has_location) chips += '<span class="chip">info missing</span>';
     if (c.days_overdue != null && c.days_overdue > od && c.balance > 1) chips += '<span class="chip red">' + c.days_overdue + ' days</span>';
     return '<div class="it" onclick="openCustomer(\'' + c.customer_id + '\')"><div><b>' + esc(c.display_name) + '</b>' + chips +
-      (c.full_name ? '<div class="muted">' + esc(c.full_name) + '</div>' : '') + '</div>' +
+      ((c.full_name || sn[c.staff_id]) ? '<div class="muted">' + esc([c.full_name, sn[c.staff_id] ? '👤 ' + sn[c.staff_id] : ''].filter(Boolean).join(' · ')) + '</div>' : '') + '</div>' +
       (c.balance != null ? '<div class="n ' + (c.balance > 1 ? 'red' : 'grn') + '">' + ngn(c.balance) + '</div>' : '') + '</div>';
   }).join('') : '<div class="muted">No customer found</div>';
+}
+function staffNames(){
+  var m = {};
+  (S.staffList || []).forEach(function(s){ m[s.staff_id] = s.name; });
+  if (!S.staffList && S.user && S.user.role === 'Boss' && !S._staffLoading) {
+    S._staffLoading = true;
+    cached('apiStaff', [], function(l){ S.staffList = l; if (S.tab === 'customers' && $('clist')) drawCustomers(); if (S.tab === 'debts' && S.debts) drawDebts(); });
+  }
+  return m;
 }
 function openCustomer(cid){
   $('app').innerHTML = '<div class="loading">Loading…</div>';
@@ -527,16 +541,28 @@ function renderDebts(){
   });
 }
 function drawDebts(){
-  var r = S.debts, od = r.overdueDays;
-  var rows = r.rows.filter(function(d){ return S.debtFilter === 'all' ? d.balance > 1 : (d.days_overdue != null && d.days_overdue > od && d.balance > 1); });
+  var r = S.debts, od = r.overdueDays, boss = S.user.role === 'Boss';
+  var base = r.rows.filter(function(d){ return S.debtFilter === 'all' ? d.balance > 1 : (d.days_overdue != null && d.days_overdue > od && d.balance > 1); });
+  var byStaff = {};
+  base.forEach(function(d){ var k = d.staff || '–'; (byStaff[k] = byStaff[k] || { n: 0, t: 0 }); byStaff[k].n++; byStaff[k].t += d.balance; });
+  var rows = base.filter(function(d){ return !S.debtStaff || (d.staff || '–') === S.debtStaff; })
+    .sort(function(a, b){ return b.balance - a.balance; });
   var total = rows.reduce(function(a, d){ return a + d.balance; }, 0);
   var h = '<div class="card"><div class="tabs"><button class="' + (S.debtFilter === 'all' ? 'on' : '') + '" onclick="S.debtFilter=\'all\';drawDebts()">All owing</button>' +
     '<button class="' + (S.debtFilter === 'od' ? 'on' : '') + '" onclick="S.debtFilter=\'od\';drawDebts()">Overdue &gt; ' + od + ' days</button></div>' +
-    '<div class="k">Total</div><div class="bal red">' + ngn(total) + '</div><div class="muted">' + rows.length + ' customers</div></div><div class="card list">';
-  h += rows.map(function(d){
-    return '<div class="it" onclick="go(\'customers\');setTimeout(function(){openCustomer(\'' + d.customer_id + '\')},50)"><div><b>' + esc(d.name) + '</b>' +
+    '<div class="k">Total' + (S.debtStaff ? ' · ' + esc(S.debtStaff) : '') + '</div><div class="bal red">' + ngn(total) + '</div><div class="muted">' + rows.length + ' customers</div></div>';
+  if (boss) {
+    var names = Object.keys(byStaff).sort(function(a, b){ return byStaff[b].t - byStaff[a].t; });
+    h += '<div class="card"><h3>By staff</h3><table class="bystaff">' +
+      '<tr class="' + (!S.debtStaff ? 'sel' : '') + '" onclick="S.debtStaff=null;drawDebts()"><td><b>All staff</b></td><td class="n">' + base.length + '</td><td class="n"><b>' + ngn(base.reduce(function(a, d){ return a + d.balance; }, 0)) + '</b></td></tr>' +
+      names.map(function(k){ return '<tr class="' + (S.debtStaff === k ? 'sel' : '') + '" onclick="S.debtStaff=\'' + esc(k).replace(/'/g, '') + '\';drawDebts()"><td>👤 ' + esc(k) + '</td><td class="n">' + byStaff[k].n + '</td><td class="n">' + ngn(byStaff[k].t) + '</td></tr>'; }).join('') +
+      '</table><div class="muted" style="margin-top:6px">Tap a staff member to see only their customers.</div></div>';
+  }
+  h += '<div class="card list">';
+  h += rows.map(function(d, i){
+    return '<div class="it" onclick="go(\'customers\');setTimeout(function(){openCustomer(\'' + d.customer_id + '\')},50)"><div><span class="rank">' + (i + 1) + '</span><b>' + esc(d.name) + '</b>' +
       (d.days_overdue != null && d.days_overdue > od ? '<span class="chip red">' + d.days_overdue + ' days</span>' : (d.days_overdue != null ? '<span class="chip">' + d.days_overdue + ' days</span>' : '')) +
-      '<div class="muted">' + esc(d.staff) + (d.last_payment ? ' · last paid ' + dmy(d.last_payment) : '') + '</div></div><div class="n red">' + ngn(d.balance) + '</div></div>';
+      '<div class="muted">' + (boss && d.staff ? '👤 ' + esc(d.staff) : '') + (d.last_payment ? (boss && d.staff ? ' · ' : '') + 'last paid ' + dmy(d.last_payment) : '') + '</div></div><div class="n red"><b>' + ngn(d.balance) + '</b></div></div>';
   }).join('') || '<div class="muted">Nothing here</div>';
   $('app').innerHTML = h + '</div>';
 }

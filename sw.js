@@ -1,8 +1,22 @@
-importScripts('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js', 'https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js');
-firebase.initializeApp({"apiKey": "AIzaSyDn05qjn03clPFUubKbqgNRt9UqM9ak6sg", "authDomain": "ankara-hair.firebaseapp.com", "projectId": "ankara-hair", "storageBucket": "ankara-hair.firebasestorage.app", "messagingSenderId": "544352571263", "appId": "1:544352571263:web:5501fa6f485870724fd44a"});
-firebase.messaging();
-// Ankara Hair service worker – version 3
-var CACHE = 'ankara-v3';
+// Push notifications (Firebase Cloud Messaging payload, shown by our own handler)
+self.addEventListener('push', function (e) {
+  var d = {}; try { d = e.data ? e.data.json() : {}; } catch (x) { d = { notification: { body: e.data && e.data.text() } }; }
+  var n = d.notification || (d.data && d.data.notification) || {};
+  var link = (d.fcmOptions && d.fcmOptions.link) || (n.click_action) || self.registration.scope;
+  e.waitUntil(self.registration.showNotification(n.title || 'Ankara Hair', {
+    body: n.body || '', icon: n.icon || 'icon-192.png', badge: 'icon-192.png', tag: n.tag || undefined, data: { link: link }
+  }));
+});
+self.addEventListener('notificationclick', function (e) {
+  e.notification.close();
+  var link = (e.notification.data && e.notification.data.link) || self.registration.scope;
+  e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
+    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) return list[i].focus(); }
+    return clients.openWindow(link);
+  }));
+});
+// Ankara Hair service worker – version 4
+var CACHE = 'ankara-v4';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
