@@ -183,7 +183,7 @@ var VI = {
   'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
   'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
   'Other textures / colours: bundles +$3 each, closures & frontals +$2 each.': 'Kiểu/màu khác: bundle +3$, closure & frontal +2$ mỗi cái.',
-  'Products': 'Sản phẩm', 'Choose a customer on the left to see the details.': 'Chọn một khách bên trái để xem chi tiết.', 'Customer': 'Khách hàng', 'Oldest unpaid': 'Nợ lâu nhất', 'Last paid': 'Trả lần cuối', '#': '#', 'Product photos & videos': 'Ảnh & video sản phẩm', '+ Add': '+ Thêm', 'All': 'Tất cả',
+  'Products': 'Sản phẩm', 'Visits': 'Đi thu nợ', 'Collection visits': 'Đi thu nợ', 'My visits': 'Việc của tôi', 'Open visits': 'Việc đang mở', '+ New visit': '+ Giao việc', 'Open': 'Đang mở', 'Done': 'Đã xong', 'Suggested': 'Gợi ý', 'New collection visit': 'Giao việc thu nợ', 'Edit visit': 'Sửa việc', 'Staff who visits': 'Nhân viên đi', 'Visit by': 'Hạn đến', 'Note for staff (optional)': 'Ghi chú cho nhân viên', 'Assign & notify': 'Giao & báo nhân viên', 'Cancel visit': 'Huỷ việc', 'Edit': 'Sửa', 'Debt now': 'Nợ hiện tại', 'Note from Boss': 'Ghi chú của sếp', '🗺 Open map': '🗺 Mở bản đồ', '📞 Call': '📞 Gọi', 'Shop location not saved': 'Chưa lưu vị trí shop', 'Check-in': 'Check-in', 'Promised': 'Hứa trả', 'Report': 'Báo cáo', 'Choose…': 'Chọn…', 'No overdue customer without a visit': 'Không có khách quá hạn chưa giao việc', 'Cancelled': 'Đã huỷ', 'checked in': 'đã check-in', 'no shop location': 'chưa có vị trí shop', '✓ at shop': '✓ tại shop', 'Choose a customer on the left to see the details.': 'Chọn một khách bên trái để xem chi tiết.', 'Customer': 'Khách hàng', 'Oldest unpaid': 'Nợ lâu nhất', 'Last paid': 'Trả lần cuối', '#': '#', 'Product photos & videos': 'Ảnh & video sản phẩm', '+ Add': '+ Thêm', 'All': 'Tất cả',
   'No photos or videos here yet. Tap “+ Add” to upload.': 'Chưa có ảnh/video. Bấm “+ Thêm” để tải lên.', 'No photos or videos here yet.': 'Chưa có ảnh/video.',
   'Select all': 'Chọn tất cả', 'Clear': 'Bỏ chọn', 'Links': 'Gửi link', 'Send files': 'Gửi file', 'Send now': 'Gửi ngay',
   'Add photos & videos': 'Thêm ảnh & video', 'Texture': 'Kiểu tóc', 'Type': 'Loại', 'Caption (optional)': 'Ghi chú (không bắt buộc)', 'Caption': 'Ghi chú',
@@ -215,6 +215,7 @@ var VI_RX = [
   [/^Overdue > (\d+) days$/, 'Quá hạn > $1 ngày'], [/^(\d+) days$/, '$1 ngày'], [/^(\d+) customers$/, '$1 khách'],
   [/^Last sync from old files: never$/, 'Lần đồng bộ cuối từ file cũ: chưa có'], [/^Last sync from old files: (.+)$/, 'Lần đồng bộ cuối từ file cũ: $1'],
 [/^(\d+) selected$/, 'Đã chọn $1'], [/^Preparing (.+)$/, 'Đang chuẩn bị $1'], [/^Uploading (.+)$/, 'Đang tải lên $1'], [/^(\d+) uploaded$/, 'Đã tải lên $1'],
+[/^Due (.+) \(late\)$/, 'Hạn $1 (trễ)'], [/^Due (.+)$/, 'Hạn $1'], [/^(\d+) late$/, '$1 việc trễ'], [/^Visited (.+)$/, 'Đã đến $1'], [/^⚠️ (\d+) m away$/, '⚠️ cách $1 m'], [/^oldest unpaid (\d+) days$/, 'nợ lâu nhất $1 ngày'], [/^· promised (.+)$/, '· hứa trả $1'],
   [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
   [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
   [/^Order (.+)$/, 'Đơn $1'], [/^saved (.+)$/, 'lưu $1'], [/^Price: (.+) · Factory tier: (.+)$/, 'Giá bán: $1 · Giá xưởng: $2'],
@@ -261,6 +262,7 @@ var ICONS = {
   customers: '<svg viewBox="0 0 20 20"><path d="M7.5 9.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Zm7-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 16c0-2.8 2.7-5 6-5s6 2.2 6 5v1h-12v-1Zm13.5 1v-1c0-1.6-.6-3-1.7-4.1 2.9.1 5.2 1.9 5.2 4.1v1H15Z"/></svg>',
   debts: '<svg viewBox="0 0 20 20"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5V6H3v-.5ZM3 7.5h14v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-7Zm10 4a1 1 0 1 0 0 2h1.5a1 1 0 1 0 0-2H13Z"/></svg>',
   products: '<svg viewBox="0 0 20 20"><path d="M4.5 3A2.5 2.5 0 0 0 2 5.5v9A2.5 2.5 0 0 0 4.5 17h11a2.5 2.5 0 0 0 2.5-2.5v-9A2.5 2.5 0 0 0 15.5 3h-11Zm8 3.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3ZM4 14l3.6-4.3a1 1 0 0 1 1.5 0L12 13l1.3-1.3a1 1 0 0 1 1.4 0L16 13v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V14Z"/></svg>',
+  tasks: '<svg viewBox="0 0 20 20"><path d="M10 2a6 6 0 0 0-6 6c0 4.4 5.2 9.4 5.4 9.6a.9.9 0 0 0 1.2 0C10.8 17.4 16 12.4 16 8a6 6 0 0 0-6-6Zm0 8.3a2.3 2.3 0 1 1 0-4.6 2.3 2.3 0 0 1 0 4.6Z"/></svg>',
   more: '<svg viewBox="0 0 20 20"><path d="M4 10a1.75 1.75 0 1 1-3.5 0A1.75 1.75 0 0 1 4 10Zm7.75 0a1.75 1.75 0 1 1-3.5 0 1.75 1.75 0 0 1 3.5 0Zm6 1.75a1.75 1.75 0 1 0 0-3.5 1.75 1.75 0 0 0 0 3.5Z"/></svg>'
 };
 
@@ -438,6 +440,132 @@ function mediaUpload(){
   }).catch(function(){ var b = $('ugo'); if (b) b.disabled = false; prog(added.length ? added.length + ' uploaded before the error' : ''); if (added.length) drawProducts(); });
 }
 
+/* ---------------- tasks: collection visits with GPS check-in ---------------- */
+var TK = { data: null, view: 'open' };
+function renderTasks(){
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  cached('apiTasks', [], function(d){ TK.data = d; if (S.tab === 'tasks') drawTasks(); })
+    .catch(function(e){ if (!TK.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function tkDate(d){ return d ? dmy(String(d).slice(0, 10)) : ''; }
+function drawTasks(){
+  var d = TK.data, boss = S.user.role === 'Boss';
+  var open = d.tasks.filter(function(t){ return t.status === 'Open'; }), done = d.tasks.filter(function(t){ return t.status !== 'Open'; });
+  var late = open.filter(function(t){ return t.overdue; }).length;
+  var views = [['open', 'Open', open.length], ['done', 'Done', done.length]];
+  if (boss) views.push(['sugg', 'Suggested', (d.suggestions || []).length]);
+  var h = '<div class="card"><h3>' + (boss ? 'Collection visits' : 'My visits') + (boss ? '<button class="btn sm green" onclick="taskForm()">+ New visit</button>' : '') + '</h3>' +
+    '<div class="tabs" style="margin-bottom:0">' + views.map(function(v){ return '<button class="' + (TK.view === v[0] ? 'on' : '') + '" onclick="TK.view=\'' + v[0] + '\';drawTasks()">' + v[1] + ' <small>' + v[2] + '</small></button>'; }).join('') + '</div>' +
+    (late ? '<div class="red" style="margin-top:10px">' + late + ' late</div>' : '') + '</div>';
+  var list = TK.view === 'open' ? open : TK.view === 'done' ? done : null;
+  if (list) {
+    h += '<div class="card list">' + (list.map(function(t){
+      var sub = [];
+      if (boss) sub.push('👤 ' + esc(t.staff));
+      if (t.status === 'Open') sub.push((t.overdue ? '<span class="red">Due ' + tkDate(t.due_date) + ' (late)</span>' : 'Due ' + tkDate(t.due_date)));
+      else if (t.status === 'Done') sub.push('Visited ' + tkDate(t.done_at) + ' ' + checkBadge(t) + (t.promised_amount ? ' · promised ' + ngn(t.promised_amount) + (t.promised_date ? ' on ' + tkDate(t.promised_date) : '') : ''));
+      else sub.push('<span class="muted">Cancelled</span>');
+      if (t.status === 'Open' && t.checkin_at) sub.push('<span class="grn">checked in</span>');
+      if (t.note) sub.push(esc(t.note));
+      return '<div class="it" onclick="taskView(\'' + t.id + '\')"><div><b>' + esc(t.customer) + '</b>' +
+        (t.days_overdue != null && t.balance > 1 ? '<span class="chip ' + (t.days_overdue > S.boot.overdueDays ? 'red' : '') + '">' + t.days_overdue + ' days</span>' : '') +
+        '<div class="muted">' + sub.join(' · ') + '</div></div>' + (t.balance != null ? '<div class="n ' + (t.balance > 1 ? 'red' : 'grn') + '">' + ngn(t.balance) + '</div>' : '') + '</div>';
+    }).join('') || '<div class="muted">Nothing here</div>') + '</div>';
+  } else {
+    h += '<div class="card list">' + ((d.suggestions || []).map(function(s){
+      return '<div class="it" onclick="taskForm(\'' + s.customer_id + '\')"><div><b>' + esc(s.name) + '</b><span class="chip red">' + s.days_overdue + ' days</span>' +
+        '<div class="muted">👤 ' + esc(s.staff || '–') + ' · tap to assign a visit</div></div><div class="n red">' + ngn(s.balance) + '</div></div>';
+    }).join('') || '<div class="muted">No overdue customer without a visit</div>') + '</div>';
+  }
+  $('app').innerHTML = h;
+}
+function checkBadge(t){
+  if (!t.checkin_at) return '';
+  if (t.distance_m == null) return '<span class="chip amb">no shop location</span>';
+  return t.at_shop ? '<span class="chip grn">✓ at shop</span>' : '<span class="chip red">⚠️ ' + t.distance_m + ' m away</span>';
+}
+function taskById(id){ return TK.data.tasks.filter(function(t){ return t.id === id; })[0]; }
+function taskReplace(t){ TK.data.tasks = TK.data.tasks.map(function(x){ return x.id === t.id ? t : x; }); }
+function taskView(id){
+  var t = taskById(id); if (!t) return;
+  var boss = S.user.role === 'Boss', mine = t.staff_id === S.user.staff_id;
+  var h = '<h3 style="margin:0 0 4px">' + esc(t.customer) + '</h3><div class="muted">' + (boss ? '👤 ' + esc(t.staff) + ' · ' : '') + 'Due ' + tkDate(t.due_date) + (t.overdue ? ' <span class="red">(late)</span>' : '') + '</div>';
+  if (t.balance != null) h += '<div class="k">Debt now</div><div class="bal ' + (t.balance > 1 ? 'red' : 'grn') + '">' + ngn(t.balance) + '</div>' + (t.days_overdue != null ? '<div class="muted">oldest unpaid ' + t.days_overdue + ' days</div>' : '');
+  if (t.note) h += '<div class="k">Note from Boss</div><div class="v">' + esc(t.note) + '</div>';
+  h += '<div class="row" style="margin:12px 0;flex-wrap:wrap">' + (t.map ? '<a class="btn sec sm" target="_blank" href="' + esc(t.map) + '">🗺 Open map</a>' : '<span class="chip amb">Shop location not saved</span>') +
+    (t.phone ? '<a class="btn sec sm" href="tel:' + esc(t.phone) + '">📞 Call</a>' : '') + '</div>';
+  if (t.checkin_at) h += '<div class="k">Check-in</div><div class="v">' + dmyt(t.checkin_at) + ' ' + checkBadge(t) + (t.accuracy_m != null ? ' <span class="muted">GPS ±' + t.accuracy_m + ' m</span>' : '') + '</div>';
+  if (t.status === 'Done') {
+    h += '<div class="k">Promised</div><div class="v">' + (t.promised_amount ? ngn(t.promised_amount) : '–') + (t.promised_date ? ' on ' + tkDate(t.promised_date) : '') + '</div>';
+    if (t.report_note) h += '<div class="k">Report</div><div class="v">' + esc(t.report_note) + '</div>';
+  }
+  if (t.status === 'Open' && (mine || boss)) {
+    if (!t.checkin_at) h += '<div style="height:12px"></div><button class="btn green full" onclick="taskCheckin(\'' + t.id + '\', this)">📍 Check in at the shop (GPS)</button><div class="muted" style="margin-top:6px">Stand at the customer\'s shop, then tap.</div>';
+    else h += '<label>Amount the customer promises to pay (₦)</label><input id="tpa" type="number" inputmode="numeric" placeholder="e.g. 2000000">' +
+      '<label>Promised date</label><input id="tpd" type="date" value="' + today() + '">' +
+      '<label>Note (optional)</label><textarea id="tpn" rows="2" placeholder="What did the customer say?"></textarea>' +
+      '<div style="height:12px"></div><button class="btn green full" onclick="taskReport(\'' + t.id + '\', this)">Submit visit</button>';
+  }
+  if (boss && t.status === 'Open') h += '<div class="row" style="margin-top:12px"><button class="btn sec sm" onclick="taskForm(null,\'' + t.id + '\')">Edit</button><button class="btn sec sm" onclick="taskCancel(\'' + t.id + '\')">Cancel visit</button></div>';
+  h += '<div style="height:10px"></div><button class="btn sec full" onclick="closeModal()">Close</button>';
+  modal(h);
+}
+function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function taskCheckin(id, btn){
+  if (!navigator.geolocation) { toast('GPS not available on this phone'); return; }
+  btn.disabled = true; btn.textContent = 'Getting GPS…';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    var c = pos.coords;
+    api('apiTaskCheckin', id, c.latitude, c.longitude, c.accuracy).then(function(t){
+      taskReplace(t); toast(t.distance_m == null ? 'Checked in (shop location not saved)' : t.at_shop ? 'Checked in at the shop ✓' : 'Checked in – ' + t.distance_m + ' m from the saved shop location', 4000);
+      taskView(id);
+    }).catch(function(){ btn.disabled = false; btn.textContent = '📍 Check in at the shop (GPS)'; });
+  }, function(err){ toast('GPS failed: ' + err.message, 4000); btn.disabled = false; btn.textContent = '📍 Check in at the shop (GPS)'; }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+function taskReport(id, btn){
+  btn.disabled = true;
+  api('apiTaskReport', id, { promised_amount: $('tpa').value, promised_date: $('tpd').value, note: $('tpn').value }).then(function(t){
+    taskReplace(t); closeModal(); toast('Visit submitted – Boss is notified'); drawTasks();
+  }).catch(function(){ btn.disabled = false; });
+}
+function taskCancel(id){
+  if (!confirm('Cancel this visit?')) return;
+  api('apiTaskUpdate', id, { cancel: true }).then(function(t){ taskReplace(t); closeModal(); toast('Cancelled'); drawTasks(); });
+}
+function taskForm(cid, editId){
+  var d = TK.data, t = editId ? taskById(editId) : null;
+  cid = t ? t.customer_id : (cid || '');
+  var cust = d.customers.filter(function(c){ return c.customer_id === cid; })[0];
+  var sid = t ? t.staff_id : (cust ? cust.staff_id : '');
+  modal('<h3 style="margin:0 0 6px">' + (t ? 'Edit visit' : 'New collection visit') + '</h3>' +
+    (t ? '<div class="v"><b>' + esc(t.customer) + '</b></div>' : '<label>Customer</label><select id="tfc" onchange="var c=TK.data.customers.filter(function(x){return x.customer_id===this.value}.bind(this))[0]; if(c&&c.staff_id) $(\'tfs\').value=c.staff_id;"><option value="">Choose…</option>' +
+      d.customers.map(function(c){ return '<option value="' + c.customer_id + '"' + (c.customer_id === cid ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
+    '<label>Staff who visits</label><select id="tfs">' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '"' + (s.staff_id === sid ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>' +
+    '<label>Visit by</label><input id="tfd" type="date" value="' + (t ? t.due_date : today()) + '">' +
+    '<label>Note for staff (optional)</label><input id="tfn" maxlength="300" value="' + esc(t ? t.note : '') + '" placeholder="e.g. collect at least 2M">' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="taskSave(this,' + (t ? '\'' + t.id + '\'' : 'null') + ')">' + (t ? 'Save' : 'Assign & notify') + '</button>' +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function taskSave(btn, editId){
+  btn.disabled = true;
+  var p = { staff_id: $('tfs').value, due_date: $('tfd').value, note: $('tfn').value };
+  var call = editId ? api('apiTaskUpdate', editId, p) : api('apiTaskCreate', { customer_id: $('tfc').value, staff_id: p.staff_id, due_date: p.due_date, note: p.note });
+  call.then(function(t){
+    if (editId) taskReplace(t); else { TK.data.tasks.unshift(t); TK.data.suggestions = (TK.data.suggestions || []).filter(function(s){ return s.customer_id !== t.customer_id; }); }
+    closeModal(); toast(editId ? 'Saved' : 'Visit assigned – ' + t.staff + ' is notified'); TK.view = 'open'; drawTasks();
+  }).catch(function(){ btn.disabled = false; });
+}
+/* home: open visits reminder for staff */
+function homeTasksCard(){
+  cached('apiTasks', [], function(d){
+    TK.data = d;
+    var el = $('hometasks'); if (!el) return;
+    var open = d.tasks.filter(function(t){ return t.status === 'Open'; }), late = open.filter(function(t){ return t.overdue; }).length;
+    el.innerHTML = open.length ? '<div class="card" onclick="go(\'tasks\')" style="cursor:pointer"><h3>📍 ' + (S.user.role === 'Boss' ? 'Open visits' : 'My visits') + ' <span class="chip ' + (late ? 'red' : 'grn') + '">' + open.length + (late ? ' · ' + late + ' late' : '') + '</span></h3>' +
+      '<div class="muted">' + open.slice(0, 4).map(function(t){ return esc(t.customer) + ' (' + tkDate(t.due_date) + ')'; }).join(', ') + (open.length > 4 ? '…' : '') + '</div></div>' : '';
+  }).catch(function(){});
+}
+
 /* ---------------- staff profiles (Boss) ---------------- */
 function birthdayCard(){
   var list = (S.boot.birthdays || []);
@@ -577,7 +705,7 @@ function onBoot(b){
     _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
     $('hdr').style.display = 'flex';
     $('who').textContent = b.user.name + ' · ' + b.user.role;
-    var tabs = [['home','🏠','Home'],['customers','👥','Customers'],['products','🖼','Products']];
+    var tabs = [['home','🏠','Home'],['tasks','📍','Visits'],['customers','👥','Customers'],['products','🖼','Products']];
     if (b.user.role !== 'Warehouse') tabs.push(['debts','💰','Debts']);
     if (b.user.role === 'Boss') tabs.push(['more','⚙️','More']);
     $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
@@ -592,7 +720,7 @@ function go(t){
   S.tab = t; S.viewCid = null;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore})[t]();
   if (window.mediaBar) mediaBar();
 }
 
@@ -642,7 +770,7 @@ function priceCard(list, title, selector){
   return h + '<div class="muted" style="margin-top:8px">Other textures / colours: bundles +$3 each, closures & frontals +$2 each.</div></div>';
 }
 function renderHome(){
-  var b = S.boot, h = rateCard();
+  var b = S.boot, h = '<div id="hometasks"></div>' + rateCard();
   if (S.user.role === 'Boss') {
     var s = b.summary;
     h += '<div class="card"><h3>Overview</h3><div class="tiles">' +
@@ -664,6 +792,7 @@ function renderHome(){
     if (!S.list && S.listId) cached('apiPriceList', [S.listId], function(l){ S.list = l; if (S.tab === 'home') renderHome(); });
   }
   $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
+  homeTasksCard();
 }
 
 /* ---------------- customers ---------------- */
