@@ -73,6 +73,7 @@
   .card.list > .muted{padding:16px}
   .rank{display:inline-block;min-width:22px;color:var(--mut);font-size:12px;font-weight:600}
   table.bystaff tr{cursor:pointer} table.bystaff tr.sel td{background:#e3f1ec;font-weight:600}
+  table.dtab tr{cursor:pointer} table.dtab tr:hover td{background:#f7f7f7} table.dtab td{vertical-align:middle}
   .bday{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)} .bday:last-child{border-bottom:0}
   .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
   .mtile{position:relative;aspect-ratio:1/1;background:#e3e3e3;border-radius:10px;overflow:hidden;cursor:pointer;outline:0 solid var(--g)}
@@ -88,6 +89,30 @@
   .mbig{width:100%;border-radius:10px;display:block}
   .mplayer{width:100%;aspect-ratio:9/16;max-height:70vh;border:0;border-radius:10px;background:#000}
   @media (min-width:600px){ .mgrid{grid-template-columns:repeat(4,1fr)} }
+  /* ---- wide screens (laptop / MacBook): side menu, columns, master–detail ---- */
+  .split{display:block}
+  @media (min-width:1024px){
+    nav{top:52px;bottom:0;left:0;right:auto;width:200px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:10px 8px;gap:2px}
+    nav button{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;border-radius:8px;text-align:left}
+    nav button svg{margin:0;width:20px;height:20px}
+    nav button.on{background:#f1f1f1}
+    main{max-width:none !important;margin:0 0 0 200px !important;padding:20px 28px 40px !important}
+    .dcols{column-count:2;column-gap:16px} .dcols > .card{break-inside:avoid;display:inline-block;width:100%}
+    .split{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:16px;align-items:start}
+    .split > div{min-width:0}
+    #cleft{position:sticky;top:0;max-height:calc(100vh - 110px);overflow:auto}
+    #cleft .it.sel{background:#e3f1ec}
+    .debtsplit{grid-template-columns:340px 1fr}
+    #modal{align-items:center}
+    #modal .box{max-width:640px;border-radius:16px}
+    #toast{bottom:28px}
+    #mbar{left:200px;bottom:0;max-width:none}
+    .mgrid{grid-template-columns:repeat(6,1fr)}
+    .tiles{grid-template-columns:repeat(4,1fr)}
+    .only-narrow{display:none !important}
+  }
+  @media (min-width:1500px){ .dcols{column-count:3} }
+  @media (max-width:1023px){ .only-wide{display:none !important} }
 </style>
 </head>
 <body>
@@ -106,6 +131,7 @@ var S = { token: null, user: null, boot: null, tab: 'home', customers: null, gra
 try { S.token = localStorage.getItem('ankara_token'); } catch (e) {}
 
 function $(id){ return document.getElementById(id); }
+function isWide(){ return window.matchMedia && window.matchMedia('(min-width:1024px)').matches; }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function ngn(v){ if (v == null || v === '') return '–'; var n = Math.round(Number(v)); return (n < 0 ? '-₦' : '₦') + Math.abs(n).toLocaleString('en-US'); }
 function usd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 2}); }
@@ -155,7 +181,7 @@ var VI = {
   'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
   'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
   'Other textures / colours: bundles +$3 each, closures & frontals +$2 each.': 'Kiểu/màu khác: bundle +3$, closure & frontal +2$ mỗi cái.',
-  'Products': 'Sản phẩm', 'Product photos & videos': 'Ảnh & video sản phẩm', '+ Add': '+ Thêm', 'All': 'Tất cả',
+  'Products': 'Sản phẩm', 'Choose a customer on the left to see the details.': 'Chọn một khách bên trái để xem chi tiết.', 'Customer': 'Khách hàng', 'Oldest unpaid': 'Nợ lâu nhất', 'Last paid': 'Trả lần cuối', '#': '#', 'Product photos & videos': 'Ảnh & video sản phẩm', '+ Add': '+ Thêm', 'All': 'Tất cả',
   'No photos or videos here yet. Tap “+ Add” to upload.': 'Chưa có ảnh/video. Bấm “+ Thêm” để tải lên.', 'No photos or videos here yet.': 'Chưa có ảnh/video.',
   'Select all': 'Chọn tất cả', 'Clear': 'Bỏ chọn', 'Links': 'Gửi link', 'Send files': 'Gửi file', 'Send now': 'Gửi ngay',
   'Add photos & videos': 'Thêm ảnh & video', 'Texture': 'Kiểu tóc', 'Type': 'Loại', 'Caption (optional)': 'Ghi chú (không bắt buộc)', 'Caption': 'Ghi chú',
@@ -635,12 +661,13 @@ function renderHome(){
     h += priceCard(S.list, 'Price lists', sel);
     if (!S.list && S.listId) cached('apiPriceList', [S.listId], function(l){ S.list = l; if (S.tab === 'home') renderHome(); });
   }
-  $('app').innerHTML = h;
+  $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
 }
 
 /* ---------------- customers ---------------- */
 function renderCustomers(){
-  $('app').innerHTML = '<div class="card"><input id="q" placeholder="Search name, other name or phone" oninput="drawCustomers()"></div><div class="card list" id="clist"><div class="loading">Loading…</div></div>';
+  var left = '<div class="card"><input id="q" placeholder="Search name, other name or phone" oninput="drawCustomers()"></div><div class="card list" id="clist"><div class="loading">Loading…</div></div>';
+  $('app').innerHTML = isWide() ? '<div class="split"><div id="cleft">' + left + '</div><div id="cright"><div class="card"><div class="muted">Choose a customer on the left to see the details.</div></div></div></div>' : left;
   cached('apiCustomers', [], function(c){ S.customers = c; if (S.tab === 'customers' && $('clist')) drawCustomers(); });
 }
 function drawCustomers(){
@@ -658,7 +685,7 @@ function drawCustomers(){
     if (c.account_type === 'Walk-in') chips += '<span class="chip grn">Walk-in</span>';
     if (!c.full_name || !c.phone || !c.has_location) chips += '<span class="chip">info missing</span>';
     if (c.days_overdue != null && c.days_overdue > od && c.balance > 1) chips += '<span class="chip red">' + c.days_overdue + ' days</span>';
-    return '<div class="it" onclick="openCustomer(\'' + c.customer_id + '\')"><div><b>' + esc(c.display_name) + '</b>' + chips +
+    return '<div class="it' + (S.viewCid === c.customer_id ? ' sel' : '') + '" data-cid="' + c.customer_id + '" onclick="openCustomer(\'' + c.customer_id + '\')"><div><b>' + esc(c.display_name) + '</b>' + chips +
       ((c.full_name || sn[c.staff_id]) ? '<div class="muted">' + esc([c.full_name, sn[c.staff_id] ? '👤 ' + sn[c.staff_id] : ''].filter(Boolean).join(' · ')) + '</div>' : '') + '</div>' +
       (c.balance != null ? '<div class="n ' + (c.balance > 1 ? 'red' : 'grn') + '">' + ngn(c.balance) + '</div>' : '') + '</div>';
   }).join('') : '<div class="muted">No customer found</div>';
@@ -672,14 +699,17 @@ function staffNames(){
   }
   return m;
 }
+function custTarget(){ return (isWide() && $('cright')) || $('app'); }
 function openCustomer(cid){
-  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  if (isWide() && !$('cright')) { go('customers'); }
+  custTarget().innerHTML = '<div class="loading">Loading…</div>';
+  Array.prototype.forEach.call(document.querySelectorAll('#clist .it'), function(x){ x.classList.toggle('sel', x.getAttribute('data-cid') === cid); });
   S.viewCid = cid;
   cached('apiCustomerDetail', [cid], function(d){ if (S.viewCid === cid && !$('mbox').offsetParent) drawCustomer(d); });
 }
 function drawCustomer(d){
   S.cur = d;
-  var c = d.customer, h = '<div class="row" style="margin-bottom:10px"><button class="btn sec sm" onclick="go(\'customers\')">← Customers</button></div>';
+  var c = d.customer, h = '<div class="row only-narrow" style="margin-bottom:10px"><button class="btn sec sm" onclick="go(\'customers\')">← Customers</button></div>';
   h += '<div class="card"><h3>' + esc(c.display_name) + (c.account_type === 'Walk-in' ? '<span class="chip grn">Walk-in</span>' : '') + '</h3>';
   if (d.balance != null) h += '<div class="k">Total debt</div><div class="bal ' + (d.balance > 1 ? 'red' : 'grn') + '">' + ngn(d.balance) + '</div>' +
     '<div class="muted">Goods ' + ngn(d.totals.orders) + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') + '</div>';
@@ -701,7 +731,7 @@ function drawCustomer(d){
     });
     h += '</table></div>';
   }
-  $('app').innerHTML = h;
+  custTarget().innerHTML = h;
 }
 function showOrder(oid, no){
   modal('<div class="loading">Loading…</div>');
@@ -758,6 +788,17 @@ function drawDebts(){
       names.map(function(k){ return '<tr class="' + (S.debtStaff === k ? 'sel' : '') + '" onclick="S.debtStaff=\'' + esc(k).replace(/'/g, '') + '\';drawDebts()"><td>👤 ' + esc(k) + '</td><td class="n">' + byStaff[k].n + '</td><td class="n">' + ngn(byStaff[k].t) + '</td></tr>'; }).join('') +
       '</table><div class="muted" style="margin-top:6px">Tap a staff member to see only their customers.</div></div>';
   }
+  if (isWide()) {
+    var t = '<div class="card"><table class="dtab"><tr><th>#</th><th>Customer</th>' + (boss ? '<th>Staff</th>' : '') + '<th class="n">Oldest unpaid</th><th>Last paid</th><th class="n">Debt</th></tr>' +
+      rows.map(function(d, i){
+        var late = d.days_overdue != null && d.days_overdue > od;
+        return '<tr onclick="go(\'customers\');setTimeout(function(){openCustomer(\'' + d.customer_id + '\')},50)"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(d.name) + '</b></td>' +
+          (boss ? '<td>' + esc(d.staff || '–') + '</td>' : '') + '<td class="n' + (late ? ' red' : '') + '">' + (d.days_overdue != null ? d.days_overdue + ' days' : '–') + '</td>' +
+          '<td>' + (d.last_payment ? dmy(d.last_payment) : '–') + '</td><td class="n red"><b>' + ngn(d.balance) + '</b></td></tr>';
+      }).join('') + '</table>' + (rows.length ? '' : '<div class="muted">Nothing here</div>') + '</div>';
+    $('app').innerHTML = '<div class="split debtsplit"><div>' + h + '</div><div>' + t + '</div></div>';
+    return;
+  }
   h += '<div class="card list">';
   h += rows.map(function(d, i){
     return '<div class="it" onclick="go(\'customers\');setTimeout(function(){openCustomer(\'' + d.customer_id + '\')},50)"><div><span class="rank">' + (i + 1) + '</span><b>' + esc(d.name) + '</b>' +
@@ -773,7 +814,7 @@ function renderMore(){
     '<div class="muted" style="margin:6px 0">Last sync: ' + (dmyt(S.boot.lastSync) || 'never') + '</div><button class="btn" onclick="syncNow(this)">Sync now</button></div>';
   h += '<div class="card"><h3>Payments without customer</h3><div id="unl" class="loading">Loading…</div></div>';
   h += '<div class="card"><h3>Staff & PINs</h3><div id="stf" class="loading">Loading…</div></div>';
-  $('app').innerHTML = h;
+  $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
   cached('apiStaff', [], function(list){
     S.staffList = list; if (!$('stf')) return;
     $('stf').className = ''; $('stf').innerHTML = '<table>' + list.map(function(s){

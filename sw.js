@@ -15,8 +15,8 @@ self.addEventListener('notificationclick', function (e) {
     return clients.openWindow(link);
   }));
 });
-// Ankara Hair service worker – version 6
-var CACHE = 'ankara-v6';
+// Ankara Hair service worker – version 7
+var CACHE = 'ankara-v7';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
