@@ -91,18 +91,18 @@
   @media (min-width:600px){ .mgrid{grid-template-columns:repeat(4,1fr)} }
   /* ---- wide screens (laptop / MacBook): side menu, columns, master–detail ---- */
   .split{display:block}
-  @media (min-width:1024px){
+  @media (min-width:840px){
     nav{top:52px;bottom:0;left:0;right:auto;width:200px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:10px 8px;gap:2px}
     nav button{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;border-radius:8px;text-align:left}
     nav button svg{margin:0;width:20px;height:20px}
     nav button.on{background:#f1f1f1}
-    main{max-width:none !important;margin:0 0 0 200px !important;padding:20px 28px 40px !important}
+    main{max-width:none !important;margin:0 0 0 200px !important;padding:20px 24px 40px !important}
     .dcols{column-count:2;column-gap:16px} .dcols > .card{break-inside:avoid;display:inline-block;width:100%}
-    .split{display:grid;grid-template-columns:minmax(320px,400px) 1fr;gap:16px;align-items:start}
+    .split{display:grid;grid-template-columns:minmax(260px,380px) 1fr;gap:16px;align-items:start}
     .split > div{min-width:0}
     #cleft{position:sticky;top:0;max-height:calc(100vh - 110px);overflow:auto}
     #cleft .it.sel{background:#e3f1ec}
-    .debtsplit{grid-template-columns:340px 1fr}
+    .debtsplit{display:block}
     #modal{align-items:center}
     #modal .box{max-width:640px;border-radius:16px}
     #toast{bottom:28px}
@@ -111,8 +111,9 @@
     .tiles{grid-template-columns:repeat(4,1fr)}
     .only-narrow{display:none !important}
   }
+  @media (min-width:1200px){ .debtsplit{display:grid;grid-template-columns:340px 1fr} }
   @media (min-width:1500px){ .dcols{column-count:3} }
-  @media (max-width:1023px){ .only-wide{display:none !important} }
+  @media (max-width:839px){ .only-wide{display:none !important} }
 </style>
 </head>
 <body>
@@ -131,7 +132,8 @@ var S = { token: null, user: null, boot: null, tab: 'home', customers: null, gra
 try { S.token = localStorage.getItem('ankara_token'); } catch (e) {}
 
 function $(id){ return document.getElementById(id); }
-function isWide(){ return window.matchMedia && window.matchMedia('(min-width:1024px)').matches; }
+function isWide(){ return window.matchMedia && window.matchMedia('(min-width:840px)').matches; }
+try { window.matchMedia('(min-width:840px)').addEventListener('change', function(){ if (S.boot && S.tab && !$('mbox').offsetParent) go(S.tab); }); } catch (e) {}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 function ngn(v){ if (v == null || v === '') return '–'; var n = Math.round(Number(v)); return (n < 0 ? '-₦' : '₦') + Math.abs(n).toLocaleString('en-US'); }
 function usd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 2}); }
