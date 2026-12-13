@@ -111,7 +111,7 @@
   .chin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
   .chin textarea{resize:none;min-height:42px;max-height:120px}
   .chhead,.chin{flex:none;background:#fff}
-  body.kbd nav{display:none} body.kbd main.chatfill{padding-bottom:8px !important}
+  body.kbd nav{display:none !important} body.kbd main.chatfill{padding-bottom:8px !important}
   main.chatfill{overflow:hidden !important;display:flex;flex-direction:column;padding-bottom:calc(66px + env(safe-area-inset-bottom)) !important}
   main.chatfill > #chr, main.chatfill > .split{flex:1;min-height:0}
   main.chatfill #chr{display:flex;flex-direction:column;min-height:0}
@@ -268,7 +268,7 @@ var VI_RX = [
   [/^used app (\d+)\/7 days · (\d+)\/30 days$/, 'dùng app $1/7 ngày · $2/30 ngày'],
   [/^Yesterday (.+)$/, 'Hôm qua $1'], [/^Since (.+) \((\d+) days\)$/, 'Từ $1 ($2 ngày)'], [/^(\d+) held more than (\d+) days$/, '$1 mẫu giữ quá $2 ngày'], [/^(\d+) request\(s\) waiting$/, '$1 yêu cầu đang chờ'],
   [/^(\d+) held > (\d+) days$/, '$1 mẫu giữ > $2 ngày'], [/^You hold (\d+) pcs$/, 'Bạn đang giữ $1 cái'], [/^(\d+) to return$/, '$1 cần trả'], [/^Requested (.+)$/, 'Xin ngày $1'], [/^(\d+) new$/, '$1 mới'],
-  [/^You: (.+)$/, 'Anh: $1'], [/^Saved – (.+) is notified$/, 'Đã lưu – đã báo $1'], [/^Edit target · (.+)$/, 'Sửa chỉ tiêu · $1'], [/^New target · (.+)$/, 'Chỉ tiêu mới · $1'], [/^🎯 My targets (.+)$/, '🎯 Chỉ tiêu của tôi $1'],
+  [/^(\d\d:\d\d) · ✓✓ Read$/, '$1 · ✓✓ Đã xem'], [/^(\d\d:\d\d) · ✓ Sent$/, '$1 · ✓ Đã gửi'], [/^You: (.+)$/, 'Anh: $1'], [/^Saved – (.+) is notified$/, 'Đã lưu – đã báo $1'], [/^Edit target · (.+)$/, 'Sửa chỉ tiêu · $1'], [/^New target · (.+)$/, 'Chỉ tiêu mới · $1'], [/^🎯 My targets (.+)$/, '🎯 Chỉ tiêu của tôi $1'],
   [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
   [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
   [/^Order (.+)$/, 'Đơn $1'], [/^saved (.+)$/, 'lưu $1'], [/^Price: (.+) · Factory tier: (.+)$/, 'Giá bán: $1 · Giá xưởng: $2'],
@@ -652,14 +652,18 @@ function chatUnread(force){
   api('apiChatUnread').then(function(r){ chatBadge(r.unread); }).catch(function(){});
 }
 function chatFill(on){ var a = $('app'); if (a) a.classList.toggle('chatfill', !!on); vvFit(); }
+var VV_BASE = 0;
 function vvFit(){
   var vv = window.visualViewport, on = $('app') && $('app').classList.contains('chatfill');
   if (!vv) return;
-  if (on && vv.height < window.innerHeight - 60) { document.body.style.height = vv.height + 'px'; document.body.style.bottom = 'auto'; document.body.classList.add('kbd'); }
-  else { document.body.style.height = ''; document.body.style.bottom = ''; document.body.classList.remove('kbd'); }
+  VV_BASE = Math.max(VV_BASE, vv.height, document.documentElement.clientHeight || 0);
+  var bs = document.body.style;
+  if (on && vv.height < VV_BASE - 80) { bs.top = (vv.offsetTop || 0) + 'px'; bs.height = vv.height + 'px'; bs.bottom = 'auto'; document.body.classList.add('kbd'); }
+  else { bs.top = ''; bs.height = ''; bs.bottom = ''; document.body.classList.remove('kbd'); }
   if (on) { window.scrollTo(0, 0); var b = $('chmsgs'); if (b && document.activeElement && document.activeElement.id === 'chtext') b.scrollTop = b.scrollHeight; }
 }
-try { window.visualViewport.addEventListener('resize', vvFit); window.visualViewport.addEventListener('scroll', function(){ if ($('app') && $('app').classList.contains('chatfill')) window.scrollTo(0, 0); }); } catch (e) {}
+try { window.visualViewport.addEventListener('resize', vvFit); window.visualViewport.addEventListener('scroll', vvFit); } catch (e) {}
+window.addEventListener('orientationchange', function(){ VV_BASE = 0; setTimeout(vvFit, 400); });
 function renderChat(){
   chatStop();
   chatFill(S.user.role !== 'Boss' || isWide() || !!CH.sid);
@@ -696,7 +700,7 @@ function chatOpen(sid){
   el.innerHTML = '<div class="card chat"><div class="chhead">' + (boss && !isWide() ? '<button class="btn sec sm" onclick="chatBack()">←</button>' : '') +
     '<div style="flex:1;min-width:0"><b id="chname">' + esc(name) + '</b><div class="muted" id="chseen"></div></div></div>' +
     '<div id="chmsgs" class="chmsgs"><div class="loading">Loading…</div></div>' +
-    '<div class="chin"><textarea id="chtext" rows="1" maxlength="2000" placeholder="Write a message…" onfocus="setTimeout(function(){ var b = $(\'chmsgs\'); if (b) b.scrollTop = b.scrollHeight; }, 350)" oninput="this.style.height=\'auto\';this.style.height=Math.min(this.scrollHeight,120)+\'px\'" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&isWide()){event.preventDefault();chatSend()}"></textarea>' +
+    '<div class="chin"><textarea id="chtext" rows="1" maxlength="2000" placeholder="Write a message…" onfocus="[100, 350, 700].forEach(function(t){ setTimeout(vvFit, t); })" onblur="setTimeout(vvFit, 300)" oninput="this.style.height=\'auto\';this.style.height=Math.min(this.scrollHeight,120)+\'px\'" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&isWide()){event.preventDefault();chatSend()}"></textarea>' +
     '<button class="btn green" id="chsend" onclick="chatSend()">Send</button></div></div>';
   chatLoad(sid, true);
   chatStop();
@@ -1344,7 +1348,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '13';
+var APP_V = '14';
 function moreLinks(){
   var boss = S.user.role === 'Boss';
   return '<div class="card"><div class="qlinks">' +
