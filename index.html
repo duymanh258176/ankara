@@ -92,6 +92,26 @@
   @media (min-width:600px){ .mgrid{grid-template-columns:repeat(4,1fr)} }
   /* ---- wide screens (laptop / MacBook): side menu, columns, master–detail ---- */
   .split{display:block}
+  .qlinks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .qlinks button{border:1px solid var(--line);background:#f7f7f7;border-radius:10px;padding:10px 4px;font-size:22px;font-family:inherit;cursor:pointer;color:var(--ink)}
+  .qlinks button span{display:block;font-size:12px;font-weight:550;margin-top:3px}
+  header #chatbtn{position:relative;font-size:16px;padding:5px 10px}
+  #chatbadge{display:none;position:absolute;top:-5px;right:-5px;background:#e22c38;color:#fff;border-radius:9px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 4px}
+  .list .it.sel{background:#e3f1ec}
+  .chprev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .card.chat{padding:0;display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:320px}
+  .chhead{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .chmsgs{flex:1;overflow-y:auto;padding:12px;background:#f4f4f2;display:flex;flex-direction:column;gap:6px}
+  .chday{align-self:center;font-size:11px;color:var(--mut);background:#e7e7e4;border-radius:8px;padding:2px 10px;margin:6px 0}
+  .bub{max-width:80%;padding:8px 11px;border-radius:14px;font-size:15px;line-height:1.35;word-wrap:break-word}
+  .bub.me{align-self:flex-end;background:#d4f5dd;border-bottom-right-radius:4px}
+  .bub.them{align-self:flex-start;background:#fff;border-bottom-left-radius:4px;box-shadow:0 1px 0 rgba(0,0,0,.06)}
+  .bub .tm{font-size:11px;color:var(--mut);text-align:right;margin-top:2px}
+  .bub a{color:var(--blue);word-break:break-all}
+  .chin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
+  .chin textarea{resize:none;min-height:42px;max-height:120px}
+  .kpi{padding:10px 0;border-bottom:1px solid var(--line)} .kpi:last-child{border-bottom:0}
+  .bar{height:8px;background:#ececec;border-radius:5px;overflow:hidden;margin:6px 0 4px} .bar i{display:block;height:100%;border-radius:5px}
   @media (min-width:840px){
     nav{top:52px;bottom:0;left:0;right:auto;width:200px;flex-direction:column;border-top:0;border-right:1px solid var(--line);padding:10px 8px;gap:2px}
     nav button{flex:none;display:flex;align-items:center;gap:10px;padding:10px 12px;font-size:14px;border-radius:8px;text-align:left}
@@ -121,6 +141,7 @@
 <header id="hdr" style="display:none">
   <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAOw0lEQVR42r1aeZwV1ZX+zrm36r3XCzuNjQa0QQQ1E9dpo4Mmk0Q0IzM4KuKGcYngFuOQuMTfIGN+JhnXiBpbZII/EQeDxkFiFEUiBJVFERVFjIiALCLSDXS/paruOfNH1et+r3nd4ozaf3S/elV1zz37d77btA0AAALFH7j9ikgBECX3Sx8q/ZqKdwFqf6D4nNvE+Gp/xJZf05cu4asWIN2ZSL8EAWq7W38f9aFu7tBX7GQq0UABgqBEoipXsBp9MVW/6jAtiSLay5xUsmHtwtT0edp83XnQaTtKxVglpVgNBWunOE4e4i8kQEGAMievkSoBahhSFiMSVyMmAApRMtQpJrrWQEnQqvG7gKkiVbMzl6Iav30NjowqM6mCiBgEIFSifTORRpm5Uw0UUFB+4vgQ3sbLP/aq7jsmx7H9/KnP9cw7zlAoZD3rpfsOahi2v3HCHb7uJpM1tfXulcULbxCrmukvsfStSSwv/qybCp1fqh147Cmn9YyoSw2SRFMQxJv9RtoBAHNu7Mi88d/8b2uDhv0CAsBh9YIbwpSAACUtur5t7do5J1/3D4Fp7xBdJpqm33yYIxHnnAT7X8nKwdQtRuSQmogAhJn3Jm23kRPnnDgn4kREhD1f5o2babWrTKb2jqTRtPWcfOMm/F2BUi/NNY5wZJoBVbvlJ6ut62hlRZOLU3/ztS9Yp0kYVRZAoNTSp6wqQDBh44Uho+3BVqNh1REOAGt4w4sZBwBkmJnZsDHxWur8nTdvNfFN7aoWKe3+7S6jABxp1U/3A1c99bwvJPUNAVRdaspsP/aPBGEYhmEQBkGYqBH5y+e0Z+NeTo4VdlVzFppICRj+2fYxo7KEHdNDK150aF1k4VIP3MciAFj2H9ffJ1Kn0doFG2OhJLrkck7cXzlMJfXhfWKFVapGPVp/LSLrPfCyLwAaU1kUeky/EaQAWHveNq74Urj60je8JELf3T5QKzqZmRlgxzPf8gTCOqKxbUKjepmV00iVourjVKKap38RsAJsnHfnuNa2bDabz2fbwiNv7+mSKN+2gxSqlX3AFKVWzjZxCp9ff9x5WfJyt2+3AnL7HSRUtejqz3wHgMT71YV5Y4wxbD3fRkcOdYkbwqh9x5XanEYPbjAC2PDI03tcXxc4/vMzKQWAb9bnvZVXbfYDAAyafFUOTERx55DqBhBUoTCppPaTrVSEql74EwsAMT/umxpUMOlPpzoLgDGc7cYr3suEUBCHk64pFFNKAVKKL8SgrlcZUuwMZVru3W0VMO74U51nffJnLfMiBak5HM0/f80PFSCSayezFkuBEpxteR8a73pov7isayUTafWTS4xASdMXD4gsxFv9u3g7Yf1R0ZR5KVFVmHDczZ5aFVVxzklEnpmxxotjF43ppG/YCiby339QrQObwg9OLVhSmGmbUg4A47CG3/yXLwoGF753mxEbNwIDAMHfpjepAgCFQ87Urqup45lrPaeA1F5Uk/dB3vYlJApA8ffzfsMkgNrCt+/vn7eiyvmwbWdL884N77y+0cTJQXrZiMB20Q9UMiseNwqAwjHfyRmoszs/jXcmdtfkwDgFbHjY1MEFo+qvuXVrtnlPWxAJyCZNOjjjkoi7gI7EiB7YkopAJL0uSudJSWl9i9H44Rk5IwqicL97jsozVJFZth4gMFuJHcwSjbqjb2CSWte5H6hmnv2zjbNo9PGBYSi8tQUGALauTQVEpJlffadVAVBuyPUmnbKG1KkomDWwV84aHNiSHZf7gLbdmyUFOKq7zLAqFME7gEINBWopCfq6pAOY/JknFKwmzpUw9E957PY+YQmysZ2AinlshXUgkJ5xeIFJiWjXOijUC3TirtmeU4KatuknkRIARL0nLQuSBNMBA48+9aQ+UWQ6lizzASFMr5shBgCHQy61cT2xWz4iYi70/lm9XbyVFYB4zy86OU8KwBZO/uFTKYlBzCEzBxoXaUnLJ8PlMSrTP/SUiAiXHtzGqoTI37DDEgWN92289btnSwyTuPWhbHFE9CfVJTFjlr7KexxxsX0qgE4APbP0iThEg6PHRRZEBNG/RRyEF1/X9PBN/S/YP+5azj73UpWLV2094by4hioV7vgkrd2MUCqtTTu8WO74OsdEBrD6AQd9bj1mQsucgW0jztFkrdyMNtJ4hggnHhQyqUJTKx72hAlUBAFUPmJoet58GyrAbtj3guQ70/qeDL/roytGPzLz2d5u/OC4ZYn33Py46cMLh/5bjBqhdtr7qbAUopc2HILZPC0kUYD0tEGRB0BVzcerRt3y8Mz7R5/36plBftikBFJx7nfNcdsVFM49PoyNbtbfp64MHhfBM0FJU4++YYUJFO5/bqQCqIgzK88a97NP5uw6++AZB0Y2OPvoiFWByP/r00mL56jPlSkQgVTMo0tTkZYo0GEict7bs4qWO39omMQ2hUcMvLrxt02/+PXPp283hH4XJSpQcPfHfuxdPxj9T2HcjG3znYFXQQNAwa5pg1UA5BrGhVwMtvCR23950Y9X/KH/2G1DAiD7L8fFwNN5b88yKsREcFXX9gABos577nkTVooidt7iP5kYFukFw0Iu4pe1yx+h04+dufDiLUdlBCIDrs7EpVV52tuZ2N6cbzw/jMsb5e5s5r01UFXb0tTCqgpyh58bmeJ0RNW3zP/pVT+a3MT2aMPE3DbqB5GNA2nTPY7jCq084cCQQVD1l/zej0QTA7dHkUr6mb/YeD8y9oCgQ7Hsdc801ZyzLOV6DBUCwaWvqHEEEDnv8XmZ2KMcHnqFKggqQk3vGOkcpgTvw6bYXBwddmaBOkx4Z3rqgiltnpMB9U4BmOi7Z8aBJMj9+uNEVcYFjZFRQMX74J5SmoNjGol4xmorAJGaSwaFlMBstS3HXvAfT6SMMA7pH8VwnifWRxTjrtfvJigBhHC/SemYxQrN48/70g7oYw0kveoPrAKAo6PGhCVe4uCmNX4EKEakXNwxCt8am9BMah96sejn7OhTAgaIhHff1tphJI6n4aBpa4qY2ag9b0DYAcHSi6fssg4KxTfid0hULxkcMaCqvGfyRl8JEKLUhJQyAwaZpX80sZs1iSLnz30SuTAKwyD69j+3lUANeUd8MLPRzIHFgGD55iXOMDOTS7/eZEUBhc2dND50YRRFYS5/71a/ZD4gNbtfaahSkFGiywbsMa59kCq8Kckk2WtQQQkEqFL27NnvJqQf7jh6TN5XBsibMipqy0aA79dliuoSbQOB8lnDDCI461nWIr2oJli4KU4gV//9lAEIUJDQ668ZEACltqE/NAlANaYE38avhZtpGwgKppiKYNWYHEi4F02n4g5AQRaWEgGk6Y61XM4rQgEokRJAapIFos02TjjHxU5C5YRFPl+kR21HnVfKsRR5VPagRVa1M2+qYFucCRI4T52HQS4+TyXtT+NaGPO33ZGHyrada6JKfFGcR1BQO/0QaypUZKm0G0Kq6zH2S/th2wXL1T2nyZ2eKyXcOr35dZCCifjEoFTGYGrR6oryrZbShVSZMaYS8KsKlH5Q/VyCWfeNeCZWBVSkEx6T7insfVo9mSkkTg8tYyuKd5MbXCpIi3yqgMuEU4fcOJSZlNzXxvxq1xQvQZIU7z52taxKUJyk+rVpQF1me/JLS4+I4qf2iYfeFw1UO8XVF6oVFRn1TgVMnYAZKkDHfEQKFYW67mO2El+EwIqWM4XW+BZOjGUpOb4g9iJT47l4EqlsMluB8V13yw3DXTmH+vJj4nqcvWpRr4sac0UwmFo5s1Vq9xwwfki0DycgHcXCea/NfcWGsQ4iTqFaGHbW/L+e9q1NuGxwgSFQASgcPPa1eWNGz7h8hxWA4KRCx6rA/FLbfPNci1WAfN94Pf0IJP2O6tt75JytUxt7EwBbW8NKUe/G3v0OHfv9RSt8AM5kUq6yBsmcXqxzmbf9ka+8V+WYwg0bXcviTSlijgph1eyF/95nNwnUNi9cJSwmapOItLlnfxFx3tbFa61SxXO08q/N/DMKi+YfT2KC6Qsa6oO3LhufUytm/c2/HN7MSvCW3tzw0cjrQGDeM/3TV29szJN6c+85/K1zJkZcyQelk7ma7UtWra5+Yb2PqMeFLcvPup+m5Qlgk8/d+XIGUEnNWf6fJ961ISMQyvQ/4qBXNlhl9+DWBw64f5fVCgISIEwEkEjtivq6umPfXZpSogxOHBn2kZwR4qDh8nU/+SAVsRZ+dNvyZdRmHFvnjb50wtNPeCp04/VPrkErdUoK7cQ6KlF2ybmno//iF/9VgVC8KIBTNlFAMjF/96SHekVOtj77jVSVCEsgaI3q7DYlDj7644jaZt7LB+WkoMLVrms96dOdI49YsKGfaAa2qsZwrWqqp0HN5PMW3iBV/mfXuGkHBFVkbE/LPWw/tDH7664ZfFePQrpTHJGomVR65q2pv0z9uHZY/n/e2LIhGp6dsSzsu3Jua/WQ9Ju/X5Xb1VB4Ze2aXgdGL+xofnlHYXDf9x56tTVbdfDKNzcPGLjrhd0blzcHh9ZQ6dE4RXnaXC7gjQ1+7Qnhy/naz/qc2PqqjXrrLovjqj9c1S/c3fjJZ+mWwYemNy6gkaubR/fbsqwGe0aM+GQp/2MVr1nU65jldnR12dk7BTvLBUCrfdEsVUNNWECNslNrorzY6iAlISwhzLKfpnwa+chklBAVTBphKCkPwgiliEBLBZSgRlIlJlFiYSVlBQkRMTkisQISqyABg0AgITFQZSYRIo7YxElVIqAUFxHFrIWCQQYEUo6LiZIFGAxiEMgU8bBJhkgomAGLziX187ApfSkts9QHXSxLn3v8XrkZ7DO6/j83zBibthtOO/q7FPfUXT+UIppRpi5U7/48+f/vC1VL0L3BFpX9JfDniKC9P2uSEEWymBN2uCQnFJ0PvymOZS11Yvw/Nqrt4J6TgTMZky2BqQNUJXCWk9mMCVACJYmjycaSkY5UmTUeXGPhClDHmA2liGzgoFEkKhITwcQQCKkoMzEzFCrOiQLEHrNhVjgngDKBDUhUnULBzEzELBpHHRu25P4Xye9MEmlqcx0AAAAASUVORK5CYII=" alt="">
   <div class="t"><b>Ankara Hair</b><small id="who"></small></div>
+  <button id="chatbtn" onclick="go('chat')" title="Chat">💬<span id="chatbadge"></span></button>
   <button onclick="logout()">Log out</button>
 </header>
 <main id="app"><div class="loading">Loading…</div></main>
@@ -208,6 +229,23 @@ var VI = {
   '📍 Save my current location as their home': '📍 Lưu vị trí hiện tại làm nhà nhân viên',
   '🔔 Notifications': '🔔 Thông báo', 'Notifications': 'Thông báo', 'On': 'Đang bật', 'Turn on notifications': 'Bật thông báo',
   'Send test notification': 'Gửi thử thông báo', "Get tasks, reminders and today's rate on this phone.": 'Nhận việc, lời nhắc và tỉ giá hôm nay trên điện thoại này.',
+  'Chat': 'Chat', 'Chat with staff': 'Chat với nhân viên', 'Chat with Boss': 'Chat với sếp', '💬 Chat with staff': '💬 Chat với nhân viên',
+  'Only you and that staff member see the conversation. Activity = days they opened the app.': 'Chỉ anh và nhân viên đó xem được. Tần suất = số ngày có mở app.',
+  'Choose a staff member on the left.': 'Chọn nhân viên bên trái.', 'Send': 'Gửi', 'No messages yet. Say hello 👋': 'Chưa có tin nhắn. Gửi lời chào 👋',
+  'Never opened the app': 'Chưa mở app lần nào', '🟢 Online now': '🟢 Đang online', 'no PIN yet': 'chưa có PIN', 'No staff yet': 'Chưa có nhân viên',
+  'Messages go straight to Boss': 'Tin nhắn gửi thẳng cho sếp', 'Yesterday': 'Hôm qua',
+  'Staff targets': 'Chỉ tiêu nhân viên', 'My targets': 'Chỉ tiêu của tôi', 'Samples': 'Hàng mẫu', '📦 Samples': '📦 Hàng mẫu', '🎯 Targets': '🎯 Chỉ tiêu',
+  '+ Record sample': '+ Ghi hàng mẫu', '+ Request sample': '+ Xin hàng mẫu', 'Held by staff': 'Nhân viên đang giữ', 'I am holding': 'Tôi đang giữ', 'Requests': 'Yêu cầu', 'Closed': 'Đã xong',
+  'not confirmed': 'chưa xác nhận', 'Hand over now': 'Giao ngay', 'Refuse / cancel request': 'Từ chối / huỷ yêu cầu', 'Cancel request': 'Huỷ yêu cầu',
+  '✔ I received this sample': '✔ Tôi đã nhận mẫu', '↩ Returned to warehouse': '↩ Đã trả về kho', 'Sold to a customer': 'Đã bán cho khách',
+  'Lost – charge to staff (₦)': 'Làm mất – trừ nhân viên (₦)', 'Lost': 'Mất', 'Status': 'Trạng thái', 'With staff': 'Nhân viên đang giữ', 'Requested': 'Ngày xin',
+  'Handed over': 'Ngày giao', 'Charge': 'Tiền phạt', 'Note': 'Ghi chú', 'Record a sample given to staff': 'Ghi hàng mẫu đã giao nhân viên', 'Request a sample': 'Xin hàng mẫu',
+  'Grade': 'Loại tóc', 'Lace size': 'Size lace', 'Length (inch)': 'Chiều dài (inch)', 'Colour': 'Màu', 'Note (optional)': 'Ghi chú (không bắt buộc)',
+  'Save & notify staff': 'Lưu & báo nhân viên', 'Send request to Boss': 'Gửi yêu cầu cho sếp', 'Request sent to Boss': 'Đã gửi yêu cầu cho sếp',
+  '+ Add target': '+ Thêm chỉ tiêu', 'No targets for this month yet. Tap “+ Add target”.': 'Tháng này chưa có chỉ tiêu. Bấm “+ Thêm chỉ tiêu”.', 'No targets for this month yet.': 'Tháng này chưa có chỉ tiêu.',
+  'Pieces sold': 'Số cái bán được', 'Money collected (₦)': 'Tiền thu được (₦)', 'Collect from one customer (₦)': 'Thu nợ một khách (₦)', 'Collection visits done': 'Số lần đi thu nợ',
+  '✓ reached': '✓ đạt', 'Goal': 'Chỉ tiêu', 'Target': 'Mức cần đạt', 'Reward when reached (optional)': 'Thưởng khi đạt (không bắt buộc)', 'Edit target': 'Sửa chỉ tiêu', 'New target': 'Chỉ tiêu mới', 'Delete target': 'Xoá chỉ tiêu',
+  'Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.': 'Số cái = số cái trên đơn của khách mình trong tháng. Tiền thu = tiền khách của mình trả trong tháng. Đi thu nợ = số việc đã xong.',
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
@@ -217,6 +255,12 @@ var VI_RX = [
   [/^Last sync from old files: never$/, 'Lần đồng bộ cuối từ file cũ: chưa có'], [/^Last sync from old files: (.+)$/, 'Lần đồng bộ cuối từ file cũ: $1'],
 [/^(\d+) selected$/, 'Đã chọn $1'], [/^Preparing (.+)$/, 'Đang chuẩn bị $1'], [/^Uploading (.+)$/, 'Đang tải lên $1'], [/^(\d+) uploaded$/, 'Đã tải lên $1'],
 [/^Due (.+) \(late\)$/, 'Hạn $1 (trễ)'], [/^Due (.+)$/, 'Hạn $1'], [/^(\d+) late$/, '$1 việc trễ'], [/^Visited (.+)$/, 'Đã đến $1'], [/^⚠️ (\d+) m away$/, '⚠️ cách $1 m'], [/^oldest unpaid (\d+) days$/, 'nợ lâu nhất $1 ngày'], [/^· promised (.+)$/, '· hứa trả $1'],
+[/^(.+) · used app (\d+)\/7 days · (\d+)\/30 days$/, function(m, a, b, c){ return (trText(a) || a) + ' · dùng app ' + b + '/7 ngày · ' + c + '/30 ngày'; }], 
+  [/^Last seen (\d+) min ago$/, 'Online $1 phút trước'], [/^Last seen today (.+)$/, 'Online hôm nay $1'], [/^Last seen Yesterday (.+)$/, 'Online hôm qua $1'], [/^Last seen (.+)$/, 'Online lần cuối $1'],
+  [/^used app (\d+)\/7 days · (\d+)\/30 days$/, 'dùng app $1/7 ngày · $2/30 ngày'],
+  [/^Yesterday (.+)$/, 'Hôm qua $1'], [/^Since (.+) \((\d+) days\)$/, 'Từ $1 ($2 ngày)'], [/^(\d+) held more than (\d+) days$/, '$1 mẫu giữ quá $2 ngày'], [/^(\d+) request\(s\) waiting$/, '$1 yêu cầu đang chờ'],
+  [/^(\d+) held > (\d+) days$/, '$1 mẫu giữ > $2 ngày'], [/^You hold (\d+) pcs$/, 'Bạn đang giữ $1 cái'], [/^(\d+) to return$/, '$1 cần trả'], [/^Requested (.+)$/, 'Xin ngày $1'], [/^(\d+) new$/, '$1 mới'],
+  [/^You: (.+)$/, 'Anh: $1'], [/^Saved – (.+) is notified$/, 'Đã lưu – đã báo $1'], [/^Edit target · (.+)$/, 'Sửa chỉ tiêu · $1'], [/^New target · (.+)$/, 'Chỉ tiêu mới · $1'], [/^🎯 My targets (.+)$/, '🎯 Chỉ tiêu của tôi $1'],
   [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
   [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
   [/^Order (.+)$/, 'Đơn $1'], [/^saved (.+)$/, 'lưu $1'], [/^Price: (.+) · Factory tier: (.+)$/, 'Giá bán: $1 · Giá xưởng: $2'],
@@ -234,9 +278,9 @@ function translateDom(root){
   if (S.lang !== 'vi') return;
   var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
   while ((n = w.nextNode())) list.push(n);
-  list.forEach(function(t){ var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
+  list.forEach(function(t){ if (t.parentNode && t.parentNode.closest && t.parentNode.closest('.tx,.chprev')) return; var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
   Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function(el){
-    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural' }[p];
+    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…' }[p];
     if (m) el.setAttribute('placeholder', m);
   });
 }
@@ -568,6 +612,314 @@ function homeTasksCard(){
   }).catch(function(){});
 }
 
+/* ---------------- time helpers (server times are Lagos time, UTC+1) ---------------- */
+function lagosDate(s){ var m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}):(\d{2})(?::(\d{2}))?/); return m ? new Date(Date.UTC(+m[1], m[2] - 1, +m[3], m[4] - 1, +m[5], +(m[6] || 0))) : null; }
+function lagosToday(){ var d = new Date(Date.now() + 3600000); return d.toISOString().slice(0, 10); }
+function hm(s){ return String(s || '').slice(11, 16); }
+function whenShort(s){
+  if (!s) return '';
+  var d = String(s).slice(0, 10), t = lagosToday(), y = new Date(Date.parse(t) - 86400000).toISOString().slice(0, 10);
+  return d === t ? hm(s) : d === y ? 'Yesterday ' + hm(s) : dmy(d).slice(0, 5) + ' ' + hm(s);
+}
+function seenText(s){
+  if (!s) return 'Never opened the app';
+  var d = lagosDate(s), mins = d ? (Date.now() - d.getTime()) / 60000 : 1e9;
+  if (mins < 5) return '🟢 Online now';
+  if (mins < 60) return 'Last seen ' + Math.max(1, Math.round(mins)) + ' min ago';
+  var day = String(s).slice(0, 10);
+  if (day === lagosToday()) return 'Last seen today ' + hm(s);
+  return 'Last seen ' + whenShort(s);
+}
+
+/* ---------------- chat: Boss <-> each staff member ---------------- */
+var CH = { threads: null, sid: null, data: null, timer: null, unread: 0, unreadAt: 0 };
+function chatStop(){ if (CH.timer) { clearInterval(CH.timer); CH.timer = null; } }
+function chatBadge(n){
+  CH.unread = n; var b = $('chatbadge'); if (!b) return;
+  b.textContent = n > 9 ? '9+' : String(n); b.style.display = n ? 'inline-block' : 'none';
+}
+function chatUnread(force){
+  if (!S.user || (!force && Date.now() - CH.unreadAt < 30000)) return;
+  CH.unreadAt = Date.now();
+  api('apiChatUnread').then(function(r){ chatBadge(r.unread); }).catch(function(){});
+}
+function renderChat(){
+  chatStop();
+  if (S.user.role !== 'Boss') { CH.sid = S.user.staff_id; $('app').innerHTML = '<div id="chr"></div>'; chatOpen(CH.sid); return; }
+  if (isWide()) $('app').innerHTML = '<div class="split"><div id="chl"><div class="loading">Loading…</div></div><div id="chr"><div class="card"><div class="muted">Choose a staff member on the left.</div></div></div></div>';
+  else if (CH.sid) { $('app').innerHTML = '<div id="chr"></div>'; chatOpen(CH.sid); return; }
+  else $('app').innerHTML = '<div id="chl"><div class="loading">Loading…</div></div>';
+  chatThreads();
+  if (isWide() && CH.sid) chatOpen(CH.sid);
+}
+function chatThreads(){
+  cached('apiChatThreads', [], function(list){
+    CH.threads = list; var el = $('chl'); if (!el || S.tab !== 'chat') return;
+    el.innerHTML = '<div class="card"><h3>💬 Chat with staff</h3><div class="muted">Only you and that staff member see the conversation. Activity = days they opened the app.</div></div>' +
+      '<div class="card list">' + (list.map(function(t){
+        var act = t.last_seen ? 'used app ' + t.days7 + '/7 days · ' + t.days30 + '/30 days' : (t.has_login ? '' : 'no PIN yet');
+        return '<div class="it' + (t.staff_id === CH.sid ? ' sel' : '') + '" onclick="chatPick(\'' + t.staff_id + '\')"><div><b>' + esc(t.name) + '</b> <span class="muted">' + esc(t.role) + '</span>' +
+          (t.unread ? '<span class="chip red">' + t.unread + ' new</span>' : '') +
+          '<div class="muted">' + esc(seenText(t.last_seen)) + (act ? ' · ' + act : '') + '</div>' +
+          (t.last_text ? '<div class="muted chprev">' + (t.last_from_me ? 'You: ' : '') + esc(t.last_text) + '</div>' : '') +
+          '</div><div class="muted n">' + esc(whenShort(t.last_at)) + '</div></div>';
+      }).join('') || '<div class="muted">No staff yet</div>') + '</div>';
+  }).catch(function(){});
+}
+function chatPick(sid){
+  CH.sid = sid; CH.data = null;
+  if (isWide()) { chatThreads(); chatOpen(sid); } else renderChat();
+}
+function chatBack(){ chatStop(); CH.sid = null; CH.data = null; renderChat(); }
+function chatOpen(sid){
+  var el = $('chr'); if (!el) return;
+  var boss = S.user.role === 'Boss', th = (CH.threads || []).filter(function(t){ return t.staff_id === sid; })[0];
+  var name = boss ? (th ? th.name : '') : 'Boss';
+  el.innerHTML = '<div class="card chat"><div class="chhead">' + (boss && !isWide() ? '<button class="btn sec sm" onclick="chatBack()">←</button>' : '') +
+    '<div style="flex:1;min-width:0"><b id="chname">' + esc(name) + '</b><div class="muted" id="chseen"></div></div></div>' +
+    '<div id="chmsgs" class="chmsgs"><div class="loading">Loading…</div></div>' +
+    '<div class="chin"><textarea id="chtext" rows="1" maxlength="2000" placeholder="Write a message…" oninput="this.style.height=\'auto\';this.style.height=Math.min(this.scrollHeight,120)+\'px\'" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&isWide()){event.preventDefault();chatSend()}"></textarea>' +
+    '<button class="btn green" id="chsend" onclick="chatSend()">Send</button></div></div>';
+  chatLoad(sid, true);
+  chatStop();
+  CH.timer = setInterval(function(){
+    if (S.tab !== 'chat' || CH.sid !== sid || !$('chmsgs')) { chatStop(); return; }
+    if (document.visibilityState === 'visible') chatLoad(sid, false);
+  }, 6000);
+}
+function chatLoad(sid, first){
+  return api('apiChatMessages', sid).then(function(d){
+    if (CH.sid !== sid || !$('chmsgs')) return;
+    var old = CH.data ? JSON.stringify(CH.data.messages) : '';
+    CH.data = d;
+    if (d.staff && $('chname')) $('chname').textContent = d.staff.name + ' · ' + d.staff.role;
+    if (d.seen && $('chseen')) $('chseen').textContent = seenText(d.seen.last_seen) + (d.seen.last_seen ? ' · used app ' + d.seen.days7 + '/7 days · ' + d.seen.days30 + '/30 days' : '');
+    if (!d.staff && $('chseen')) $('chseen').textContent = 'Messages go straight to Boss';
+    if (first || JSON.stringify(d.messages) !== old) chatDraw();
+    if (first) chatUnread(true);
+  }).catch(function(){});
+}
+function chatDraw(){
+  var box = $('chmsgs'); if (!box || !CH.data) return;
+  var me = S.user.staff_id, boss = S.user.role === 'Boss', lastDay = '', msgs = CH.data.messages;
+  var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
+  if (!msgs.length) { box.innerHTML = '<div class="muted" style="text-align:center;padding:30px 10px">No messages yet. Say hello 👋</div>'; return; }
+  var lastMine = -1; msgs.forEach(function(m, i){ if (mine(m)) lastMine = i; });
+  function mine(m){ return boss ? m.from !== m.staff_id : m.from === me; }
+  box.innerHTML = msgs.map(function(m, i){
+    var day = String(m.at).slice(0, 10), sep = '';
+    if (day !== lastDay) { lastDay = day; sep = '<div class="chday">' + (day === lagosToday() ? 'Today' : dmy(day)) + '</div>'; }
+    var my = mine(m);
+    return sep + '<div class="bub ' + (my ? 'me' : 'them') + '"><div class="tx">' + esc(m.text).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>') + '</div>' +
+      '<div class="tm">' + hm(m.at) + (my && i === lastMine ? (m.read ? ' · ✓✓ Read' : ' · ✓ Sent') : '') + '</div></div>';
+  }).join('');
+  if (nearBottom || !box._drawn) box.scrollTop = box.scrollHeight;
+  box._drawn = true;
+}
+function chatSend(){
+  var t = $('chtext'), txt = t.value.trim(); if (!txt) return;
+  var b = $('chsend'); b.disabled = true;
+  api('apiChatSend', CH.sid, txt).then(function(m){
+    t.value = ''; t.style.height = 'auto'; b.disabled = false;
+    if (CH.data) { CH.data.messages.push(m); chatDraw(); var box = $('chmsgs'); box.scrollTop = box.scrollHeight; }
+    if (S.user.role === 'Boss' && isWide()) chatThreads();
+  }).catch(function(){ b.disabled = false; });
+}
+function onPushMsg(n){
+  var tag = String((n && n.tag) || '');
+  if (tag.indexOf('chat') === 0) {
+    if (S.tab === 'chat' && CH.sid) chatLoad(CH.sid, false); else chatUnread(true);
+    if (S.tab === 'chat' && S.user.role === 'Boss') chatThreads();
+  }
+}
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && S.user) chatUnread(true); });
+try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function(e){ if (e.data && e.data.go && S.user) go(e.data.go); }); } catch (e) {}
+
+/* ---------------- samples held by staff ---------------- */
+var SM = { data: null, view: 'Out' };
+var GRADES = ['SDD', 'SD', 'DD', 'Single donor', 'Baby thin'];
+var LACES = ['4x4', '5x5', '6x6', '2x6', '13x4', '13x6'];
+function renderSamples(){
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  SM.pick = true;
+  cached('apiSamples', [], function(d){
+    SM.data = d;
+    if (SM.pick) { SM.pick = false; SM.view = S.user.role === 'Boss' && d.samples.some(function(x){ return x.status === 'Requested'; }) ? 'Requested' : 'Out'; }
+    if (S.tab === 'samples') drawSamples();
+  })
+    .catch(function(e){ if (!SM.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function smLate(x){ return x.status === 'Out' && x.days_out != null && x.days_out >= SM.data.remind_days; }
+function drawSamples(){
+  var d = SM.data, boss = S.user.role === 'Boss';
+  var by = function(st){ return d.samples.filter(function(x){ return st === 'Closed' ? (x.status === 'Closed' || x.status === 'Cancelled') : x.status === st; }); };
+  var views = [['Out', boss ? 'Held by staff' : 'I am holding'], ['Requested', 'Requests'], ['Closed', 'Closed']];
+  var late = by('Out').filter(smLate).length;
+  var h = '<div class="card"><h3>📦 Samples<button class="btn sm green" onclick="sampleForm()">' + (boss ? '+ Record sample' : '+ Request sample') + '</button></h3>' +
+    '<div class="tabs" style="margin-bottom:0">' + views.map(function(v){ return '<button class="' + (SM.view === v[0] ? 'on' : '') + '" onclick="SM.view=\'' + v[0] + '\';drawSamples()">' + v[1] + ' <small>' + by(v[0]).length + '</small></button>'; }).join('') + '</div>' +
+    (late ? '<div class="red" style="margin-top:10px">' + late + ' held more than ' + d.remind_days + ' days</div>' : '') + '</div>';
+  var list = by(SM.view);
+  if (boss && SM.view === 'Out' && list.length) {
+    var groups = {}; list.forEach(function(x){ (groups[x.staff] = groups[x.staff] || []).push(x); });
+    h += Object.keys(groups).sort().map(function(st){ return '<div class="card list"><div class="muted" style="padding:10px 16px 0"><b>👤 ' + esc(st) + '</b> · ' + groups[st].reduce(function(a, x){ return a + x.qty; }, 0) + ' pcs</div>' + groups[st].map(sampleRow).join('') + '</div>'; }).join('');
+  } else h += '<div class="card list">' + (list.map(sampleRow).join('') || '<div class="muted">Nothing here</div>') + '</div>';
+  $('app').innerHTML = h;
+}
+function sampleRow(x){
+  var boss = S.user.role === 'Boss', sub = [];
+  if (boss && SM.view !== 'Out') sub.push('👤 ' + esc(x.staff));
+  if (x.status === 'Out') sub.push('<span class="' + (smLate(x) ? 'red' : '') + '">Since ' + dmy(String(x.handed_over_at).slice(0, 10)) + ' (' + x.days_out + ' days)</span>' + (x.received ? '' : ' <span class="chip amb">not confirmed</span>'));
+  else if (x.status === 'Requested') sub.push('Requested ' + dmy(String(x.requested_at).slice(0, 10)));
+  else sub.push((x.outcome ? esc(x.outcome) : 'Cancelled') + ' ' + dmy(String(x.closed_at).slice(0, 10)) + (x.charge ? ' · <span class="red">charge ' + ngn(x.charge) + '</span>' : ''));
+  if (x.note) sub.push(esc(x.note));
+  return '<div class="it" onclick="sampleView(\'' + x.id + '\')"><div><b>' + esc(x.label) + '</b> <span class="chip">× ' + x.qty + '</span><div class="muted">' + sub.join(' · ') + '</div></div></div>';
+}
+function sampleById(id){ return SM.data.samples.filter(function(x){ return x.id === id; })[0]; }
+function sampleView(id){
+  var x = sampleById(id), boss = S.user.role === 'Boss', b = [];
+  if (x.status === 'Requested') {
+    if (boss) b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'give\')">Hand over now</button>');
+    b.push('<button class="btn sec full" onclick="sampleAct(\'' + id + '\',\'cancel\')">' + (boss ? 'Refuse / cancel request' : 'Cancel request') + '</button>');
+  }
+  if (x.status === 'Out') {
+    if (!boss && !x.received) b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'received\')">✔ I received this sample</button>');
+    if (boss) {
+      b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'returned\')">↩ Returned to warehouse</button>');
+      b.push('<button class="btn sec full" onclick="sampleAct(\'' + id + '\',\'sold\')">Sold to a customer</button>');
+      b.push('<label>Lost – charge to staff (₦)</label><div class="row"><input id="smcharge" type="number" inputmode="numeric" placeholder="e.g. 45000"><button class="btn" style="background:var(--red)" onclick="sampleAct(\'' + id + '\',\'lost\')">Lost</button></div>');
+    }
+  }
+  modal('<h3 style="margin:0 0 6px">📦 ' + esc(x.label) + ' × ' + x.qty + '</h3>' +
+    '<div class="k">Staff</div><div class="v">' + esc(x.staff) + '</div>' +
+    '<div class="k">Status</div><div class="v">' + esc(x.status === 'Out' ? 'With staff' : x.status) + (x.outcome ? ' – ' + esc(x.outcome) : '') + '</div>' +
+    (x.requested_at ? '<div class="k">Requested</div><div class="v">' + dmyt(x.requested_at) + '</div>' : '') +
+    (x.handed_over_at ? '<div class="k">Handed over</div><div class="v">' + dmyt(x.handed_over_at) + (x.days_out != null ? ' (' + x.days_out + ' days)' : '') + (x.received ? ' · ✓ received' : '') + '</div>' : '') +
+    (x.closed_at ? '<div class="k">Closed</div><div class="v">' + dmyt(x.closed_at) + '</div>' : '') +
+    (x.charge ? '<div class="k">Charge</div><div class="v red">' + ngn(x.charge) + '</div>' : '') +
+    (x.note ? '<div class="k">Note</div><div class="v">' + esc(x.note) + '</div>' : '') +
+    '<div style="height:14px"></div>' + b.join('<div style="height:8px"></div>') +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Close</button>');
+}
+function sampleAct(id, action){
+  var extra = {};
+  if (action === 'lost') { extra.charge = Number(($('smcharge') || {}).value || 0); if (!confirm('Mark as lost' + (extra.charge ? ' and charge ' + ngn(extra.charge) : '') + '?')) return; }
+  api('apiSampleAction', id, action, extra).then(function(x){
+    SM.data.samples = SM.data.samples.map(function(y){ return y.id === id ? x : y; });
+    closeModal(); toast('Saved'); drawSamples();
+  });
+}
+function opts(list, sel){ return list.map(function(v){ return '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join(''); }
+function sampleForm(){
+  var d = SM.data, boss = S.user.role === 'Boss';
+  modal('<h3 style="margin:0 0 6px">' + (boss ? 'Record a sample given to staff' : 'Request a sample') + '</h3>' +
+    (boss ? '<label>Staff</label><select id="sfs"><option value="">Choose…</option>' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '">' + esc(s.name) + '</option>'; }).join('') + '</select>' : '') +
+    '<label>Grade</label><select id="sfg">' + opts(GRADES, 'SDD') + '</select>' +
+    '<label>Texture</label><select id="sft">' + opts(d.textures, d.textures[0]) + '</select>' +
+    '<label>Type</label><select id="sfy" onchange="$(\'sflw\').style.display=this.value===\'Bundle\'?\'none\':\'block\'">' + opts(d.types, 'Bundle') + '</select>' +
+    '<div id="sflw" style="display:' + ((d.types[0] || 'Bundle') === 'Bundle' ? 'none' : 'block') + '"><label>Lace size</label><select id="sfl"><option value=""></option>' + opts(LACES) + '</select></div>' +
+    '<div class="row"><div style="flex:1"><label>Length (inch)</label><input id="sfn" type="number" inputmode="numeric" placeholder="e.g. 20"></div><div style="flex:1"><label>Qty</label><input id="sfq" type="number" inputmode="numeric" value="1"></div></div>' +
+    '<label>Colour</label><input id="sfc" value="Natural">' +
+    '<label>Note (optional)</label><input id="sfo" maxlength="300" placeholder="' + (boss ? 'e.g. for customer X' : 'e.g. customer X wants to see it') + '">' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="sampleSave(this)">' + (boss ? 'Save & notify staff' : 'Send request to Boss') + '</button>' +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  if ($('sfy').value !== 'Bundle') $('sflw').style.display = 'block';
+}
+function sampleSave(btn){
+  btn.disabled = true;
+  var p = { staff_id: $('sfs') ? $('sfs').value : '', grade: $('sfg').value, texture: $('sft').value, type: $('sfy').value,
+    lace_size: $('sfy').value === 'Bundle' ? '' : $('sfl').value, length: $('sfn').value, qty: $('sfq').value, color: $('sfc').value, note: $('sfo').value };
+  api('apiSampleSave', p).then(function(x){
+    SM.data.samples.unshift(x); SM.view = x.status; closeModal(); toast(x.status === 'Out' ? 'Saved – ' + x.staff + ' is notified' : 'Request sent to Boss'); drawSamples();
+  }).catch(function(){ btn.disabled = false; });
+}
+
+/* ---------------- KPI targets ---------------- */
+var KP = { data: null, month: null };
+function monthAdd(m, n){ var y = +m.slice(0, 4), mo = +m.slice(5, 7) - 1 + n; y += Math.floor(mo / 12); mo = ((mo % 12) + 12) % 12; return y + '-' + ('0' + (mo + 1)).slice(-2); }
+function monthName(m){ return m.slice(5, 7) + '/' + m.slice(0, 4); }
+function kpiVal(x, v){ return x.metric === 'pieces' ? Math.round(v).toLocaleString('en-US') + ' pcs' : x.metric === 'visits' ? Math.round(v) + ' visits' : ngn(v); }
+function renderKpi(){
+  KP.month = KP.month || lagosToday().slice(0, 7);
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  cached('apiKpi', [KP.month], function(d){ KP.data = d; if (S.tab === 'kpi') drawKpi(); })
+    .catch(function(e){ if (!KP.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function kpiMonth(n){ KP.month = monthAdd(KP.month, n); KP.data = null; renderKpi(); }
+function kpiBar(x){
+  return '<div class="kpi" ' + (S.user.role === 'Boss' ? 'onclick="kpiForm(\'' + x.id + '\')" style="cursor:pointer"' : '') + '>' +
+    '<div class="row" style="justify-content:space-between"><div><b>' + esc(x.metric_label) + '</b>' + (x.customer ? ' – ' + esc(x.customer) : '') + (x.done ? ' <span class="chip grn">✓ reached</span>' : '') + '</div>' +
+    '<div class="muted">' + x.pct + '%</div></div>' +
+    '<div class="bar"><i style="width:' + x.pct + '%;background:' + (x.done ? 'var(--g)' : x.pct >= 60 ? '#d8a200' : '#303030') + '"></i></div>' +
+    '<div class="muted">' + kpiVal(x, x.actual) + ' of ' + kpiVal(x, x.target) + (x.reward ? ' · 🎁 ' + esc(x.reward) : '') + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>';
+}
+function drawKpi(){
+  var d = KP.data, boss = S.user.role === 'Boss';
+  var h = '<div class="card"><h3>🎯 Targets' + (boss ? '<button class="btn sm green" onclick="kpiForm()">+ Add target</button>' : '') + '</h3>' +
+    '<div class="row" style="justify-content:space-between"><button class="btn sec sm" onclick="kpiMonth(-1)">‹</button><b>' + monthName(d.month) + '</b><button class="btn sec sm" onclick="kpiMonth(1)">›</button></div></div>';
+  if (!d.items.length) h += '<div class="card"><div class="muted">' + (boss ? 'No targets for this month yet. Tap “+ Add target”.' : 'No targets for this month yet.') + '</div></div>';
+  var groups = {}; d.items.forEach(function(x){ (groups[x.staff] = groups[x.staff] || []).push(x); });
+  Object.keys(groups).sort().forEach(function(st){
+    h += '<div class="card">' + (boss ? '<h3>👤 ' + esc(st) + '</h3>' : '') + groups[st].map(kpiBar).join('') + '</div>';
+  });
+  h += '<div class="card"><div class="muted">Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.</div></div>';
+  $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
+}
+function kpiForm(id){
+  var d = KP.data, x = id ? d.items.filter(function(i){ return i.id === id; })[0] : null;
+  var mopt = Object.keys(d.metrics).map(function(k){ return '<option value="' + k + '"' + (x && x.metric === k ? ' selected' : '') + '>' + esc(d.metrics[k]) + '</option>'; }).join('');
+  modal('<h3 style="margin:0 0 6px">' + (x ? 'Edit target' : 'New target') + ' · ' + monthName(d.month) + '</h3>' +
+    '<label>Staff</label><select id="kfs" onchange="kpiCust()">' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '"' + (x && x.staff_id === s.staff_id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>' +
+    '<label>Goal</label><select id="kfm" onchange="kpiCust()">' + mopt + '</select>' +
+    '<div id="kfcw"><label>Customer</label><select id="kfc"></select></div>' +
+    '<label>Target</label><input id="kft" type="number" inputmode="numeric" value="' + (x ? x.target : '') + '" placeholder="e.g. 50 pieces or 20000000 Naira">' +
+    '<label>Reward when reached (optional)</label><input id="kfr" maxlength="200" value="' + esc(x ? x.reward : '') + '" placeholder="e.g. $20 bonus">' +
+    '<label>Note (optional)</label><input id="kfn" maxlength="300" value="' + esc(x ? x.note : '') + '">' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="kpiSave(this,' + (x ? '\'' + x.id + '\'' : 'null') + ')">' + (x ? 'Save' : 'Save & notify staff') + '</button>' +
+    (x ? '<div style="height:8px"></div><button class="btn sec full" onclick="kpiDel(\'' + x.id + '\')">Delete target</button>' : '') +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  kpiCust(x ? x.customer_id : '');
+}
+function kpiCust(sel){
+  var m = $('kfm').value, sid = $('kfs').value;
+  $('kfcw').style.display = m === 'customer' ? 'block' : 'none';
+  if (m !== 'customer') return;
+  var list = KP.data.customers.filter(function(c){ return c.staff_id === sid; });
+  $('kfc').innerHTML = '<option value="">Choose…</option>' + list.map(function(c){ return '<option value="' + c.customer_id + '"' + (c.customer_id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
+}
+function kpiSave(btn, id){
+  btn.disabled = true;
+  api('apiKpiSave', { id: id, month: KP.data.month, staff_id: $('kfs').value, metric: $('kfm').value, customer_id: $('kfc').value, target: $('kft').value, reward: $('kfr').value, note: $('kfn').value })
+    .then(function(d){ KP.data = d; closeModal(); toast('Saved'); drawKpi(); }).catch(function(){ btn.disabled = false; });
+}
+function kpiDel(id){
+  if (!confirm('Delete this target?')) return;
+  api('apiKpiDelete', id).then(function(d){ KP.data = d; closeModal(); toast('Deleted'); drawKpi(); });
+}
+
+/* ---------------- home: shortcuts, my targets, samples I hold ---------------- */
+function homeExtras(){
+  var el = $('homeextra'); if (!el) return;
+  var boss = S.user.role === 'Boss';
+  el.innerHTML = '<div class="card"><div class="qlinks">' +
+    '<button onclick="go(\'chat\')">💬<span>' + (boss ? 'Chat with staff' : 'Chat with Boss') + '</span></button>' +
+    '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
+    '<button onclick="go(\'samples\')">📦<span>Samples</span></button></div></div><div id="homekpi"></div><div id="homesm"></div>';
+  if (!boss) {
+    cached('apiKpi', [lagosToday().slice(0, 7)], function(d){
+      var k = $('homekpi'); if (!k || !d.items.length) return;
+      k.innerHTML = '<div class="card" onclick="go(\'kpi\')" style="cursor:pointer"><h3>🎯 My targets ' + monthName(d.month) + '</h3>' + d.items.map(kpiBar).join('') + '</div>';
+    }).catch(function(){});
+  }
+  cached('apiSamples', [], function(d){
+    SM.data = d; var k = $('homesm'); if (!k) return;
+    var out = d.samples.filter(function(x){ return x.status === 'Out'; }), late = out.filter(smLate), req = d.samples.filter(function(x){ return x.status === 'Requested'; });
+    var parts = [];
+    if (boss) { if (req.length) parts.push(req.length + ' request(s) waiting'); if (late.length) parts.push('<span class="red">' + late.length + ' held > ' + d.remind_days + ' days</span>'); }
+    else if (out.length) parts.push('You hold ' + out.reduce(function(a, x){ return a + x.qty; }, 0) + ' pcs' + (late.length ? ' · <span class="red">' + late.length + ' to return</span>' : ''));
+    k.innerHTML = parts.length ? '<div class="card" onclick="go(\'samples\')" style="cursor:pointer"><h3>📦 Samples</h3><div class="muted">' + parts.join(' · ') + '</div></div>' : '';
+  }).catch(function(){});
+}
+
 /* ---------------- staff profiles (Boss) ---------------- */
 function birthdayCard(){
   var list = (S.boot.birthdays || []);
@@ -619,7 +971,7 @@ function fbMessaging(){
   return loadScript(base + 'firebase-app-compat.js').then(function(){ return loadScript(base + 'firebase-messaging-compat.js'); }).then(function(){
     if (!firebase.apps.length) firebase.initializeApp(FB_CONFIG);
     window.__fbm = firebase.messaging();
-    window.__fbm.onMessage(function(p){ var n = p.notification || {}; toast((n.title ? n.title + ': ' : '') + (n.body || ''), 6000);
+    window.__fbm.onMessage(function(p){ var n = p.notification || {}; try { if (window.onPushMsg) onPushMsg(n); } catch (e) {} toast((n.title ? n.title + ': ' : '') + (n.body || ''), 6000);
       navigator.serviceWorker.ready.then(function(r){ r.showNotification(n.title || 'Ankara Hair', { body: n.body || '', icon: 'icon-192.png', tag: n.tag || undefined }); }).catch(function(){}); });
     return window.__fbm;
   });
@@ -712,7 +1064,10 @@ function onBoot(b){
     if (b.user.role === 'Boss') tabs.push(['more','⚙️','More']);
     $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
     $('nav').style.display = 'flex';
-    if (!again || S.tab === 'home') go('home');
+    var hash = String(location.hash || '').slice(1);
+    if (!again && /^(chat|samples|kpi|tasks)$/.test(hash)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} go(hash); }
+    else if (!again || S.tab === 'home') go('home');
+    if (!again) chatUnread(true);
     else Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(x){ x.className = x.getAttribute('data-t') === S.tab ? 'on' : ''; });
     translateDom(document.body);
     if (!again) refreshPush();
@@ -720,9 +1075,11 @@ function onBoot(b){
 }
 function go(t){
   S.tab = t; S.viewCid = null;
+  if (t !== 'chat') chatStop();
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, chat: renderChat, samples: renderSamples, kpi: renderKpi})[t]();
+  if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
 
@@ -772,7 +1129,7 @@ function priceCard(list, title, selector){
   return h + '<div class="muted" style="margin-top:8px">Other textures / colours: bundles +$3 each, closures & frontals +$2 each.</div></div>';
 }
 function renderHome(){
-  var b = S.boot, h = '<div id="hometasks"></div>' + rateCard();
+  var b = S.boot, h = '<div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
   if (S.user.role === 'Boss') {
     var s = b.summary;
     h += '<div class="card"><h3>Overview</h3><div class="tiles">' +
@@ -795,6 +1152,7 @@ function renderHome(){
   }
   $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
   homeTasksCard();
+  homeExtras();
 }
 
 /* ---------------- customers ---------------- */
