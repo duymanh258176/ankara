@@ -10,13 +10,15 @@ self.addEventListener('push', function (e) {
 self.addEventListener('notificationclick', function (e) {
   e.notification.close();
   var link = (e.notification.data && e.notification.data.link) || self.registration.scope;
+  var tag = String(e.notification.tag || ''), view = tag.indexOf('chat') === 0 ? 'chat' : tag.indexOf('sample') === 0 ? 'samples' : tag.indexOf('kpi') === 0 ? 'kpi' : '';
+  if (view) link = self.registration.scope + '#' + view;
   e.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(function (list) {
-    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) return list[i].focus(); }
+    for (var i = 0; i < list.length; i++) { if ('focus' in list[i]) { if (view) list[i].postMessage({ go: view }); return list[i].focus(); } }
     return clients.openWindow(link);
   }));
 });
-// Ankara Hair service worker – version 10
-var CACHE = 'ankara-v10';
+// Ankara Hair service worker – version 11
+var CACHE = 'ankara-v11';
 var SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(SHELL); })); self.skipWaiting(); });
 self.addEventListener('activate', function (e) {
