@@ -92,6 +92,8 @@
   @media (min-width:600px){ .mgrid{grid-template-columns:repeat(4,1fr)} }
   /* ---- wide screens (laptop / MacBook): side menu, columns, master–detail ---- */
   .split{display:block}
+  .dbox{position:relative;display:flex;justify-content:space-between;align-items:center;border:1px solid #c9cccf;border-radius:8px;padding:10px 12px;font-size:16px;background:#fff;min-height:44px;overflow:hidden}
+  .dbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;min-width:0;margin:0;padding:0;border:0;-webkit-appearance:none;appearance:none}
   .ogrid{display:grid;grid-template-columns:1fr 1fr;gap:0 10px} .ogrid label{margin-top:8px}
   @media (min-width:840px){ .ogrid{grid-template-columns:repeat(4,1fr)} }
   #invov{position:fixed;inset:0;z-index:30;background:#dcdcdc;display:none;overflow:auto;-webkit-overflow-scrolling:touch}
@@ -590,7 +592,7 @@ function taskView(id){
   if (t.status === 'Open' && (mine || boss)) {
     if (!t.checkin_at) h += '<div style="height:12px"></div><button class="btn green full" onclick="taskCheckin(\'' + t.id + '\', this)">📍 Check in at the shop (GPS)</button><div class="muted" style="margin-top:6px">Stand at the customer\'s shop, then tap.</div>';
     else h += '<label>Amount the customer promises to pay (₦)</label><input id="tpa" type="number" inputmode="numeric" placeholder="e.g. 2000000">' +
-      '<label>Promised date</label><input id="tpd" type="date" value="' + today() + '">' +
+      '<label>Promised date</label>' + dateBox('tpd', today()) +
       '<label>Note (optional)</label><textarea id="tpn" rows="2" placeholder="What did the customer say?"></textarea>' +
       '<div style="height:12px"></div><button class="btn green full" onclick="taskReport(\'' + t.id + '\', this)">Submit visit</button>' +
       '<div class="or">or</div><button class="btn sec full" onclick="taskReport(\'' + t.id + '\', this, true)">✔ Done – customer settled directly with Boss</button>';
@@ -598,6 +600,11 @@ function taskView(id){
   if (boss && t.status === 'Open') h += '<div class="row" style="margin-top:12px"><button class="btn sec sm" onclick="taskForm(null,\'' + t.id + '\')">Edit</button><button class="btn sec sm" onclick="taskCancel(\'' + t.id + '\')">Cancel visit</button></div>';
   h += '<div style="height:10px"></div><button class="btn sec full" onclick="closeModal()">Close</button>';
   modal(h);
+}
+/* date field that always shows dd/mm/yyyy; the phone's own date picker opens on tap */
+function dateBox(id, v, onch){
+  return '<div class="dbox"><span>' + (v ? dmy(String(v).slice(0, 10)) : 'dd/mm/yyyy') + '</span><span class="muted">📅</span>' +
+    '<input type="date" id="' + id + '" value="' + esc(v || '') + '" onchange="this.previousSibling.previousSibling.textContent=this.value?dmy(this.value):\'dd/mm/yyyy\';' + (onch || '') + '"></div>';
 }
 function today(){ var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
 function taskCheckin(id, btn){
@@ -630,7 +637,7 @@ function taskForm(cid, editId){
     (t ? '<div class="v"><b>' + esc(t.customer) + '</b></div>' : '<label>Customer</label><select id="tfc" onchange="var c=TK.data.customers.filter(function(x){return x.customer_id===this.value}.bind(this))[0]; if(c&&c.staff_id) $(\'tfs\').value=c.staff_id;"><option value="">Choose…</option>' +
       d.customers.map(function(c){ return '<option value="' + c.customer_id + '"' + (c.customer_id === cid ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('') + '</select>') +
     '<label>Staff who visits</label><select id="tfs">' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '"' + (s.staff_id === sid ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>' +
-    '<label>Visit by</label><input id="tfd" type="date" value="' + (t ? t.due_date : today()) + '">' +
+    '<label>Visit by</label>' + dateBox('tfd', t ? t.due_date : today()) +
     '<label>Note for staff (optional)</label><input id="tfn" maxlength="300" value="' + esc(t ? t.note : '') + '" placeholder="e.g. collect at least 2M">' +
     '<div style="height:12px"></div><button class="btn green full" onclick="taskSave(this,' + (t ? '\'' + t.id + '\'' : 'null') + ')">' + (t ? 'Save' : 'Assign & notify') + '</button>' +
     '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
@@ -1081,8 +1088,8 @@ function drawOrderForm(){
   if (boss || wh) h += '<label>Staff</label><select id="ofs" onchange="OR.f.staff_id=this.value"><option value="">(customer\'s staff)</option>' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '"' + (s.staff_id === f.staff_id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>';
   if (boss) {
     h += '<label>Closed by</label><div class="tabs" style="margin:0">' + ['Boss', 'Staff'].map(function(k){ return '<button class="' + (f.closed_by === k ? 'on' : '') + '" onclick="OR.f.closed_by=\'' + k + '\';drawOrderForm()">' + k + ' closed</button>'; }).join('') + '</div>' +
-      '<div class="row"><div style="flex:1"><label>Date</label><input type="date" value="' + esc(f.date) + '" onchange="OR.f.date=this.value"></div>' +
-      '<div style="flex:1"><label>Rate (₦ per $1)</label><input type="number" inputmode="decimal" value="' + esc(f.rate) + '" oninput="OR.f.rate=this.value;orderTotals()"></div></div>';
+      '<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:0"><label>Date</label>' + dateBox('ofd', f.date, 'OR.f.date=this.value') + '</div>' +
+      '<div style="flex:1;min-width:0"><label>Rate (₦ per $1)</label><input type="number" inputmode="decimal" value="' + esc(f.rate) + '" oninput="OR.f.rate=this.value;orderTotals()"></div></div>';
   } else if (!wh && d.rate) h += '<div class="muted" style="margin-top:8px">Rate: ₦' + Number(d.rate.rate).toLocaleString('en-US') + ' / $1' + (d.rate.isToday ? '' : ' (latest, ' + dmy(d.rate.date) + ')') + '</div>';
   h += '</div>';
   h += '<datalist id="ofcolors">' + d.colors.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
@@ -1246,7 +1253,7 @@ function openStaff(id){
   modal('<h3>' + esc(s.name) + ' <span class="chip">' + esc(s.role) + '</span></h3>' +
     '<div class="muted">' + esc(s.email || '') + '</div>' +
     '<label>Phone</label><input id="sp" type="tel" value="' + esc(s.phone) + '">' +
-    '<label>Birthday</label><input id="sb" type="date" value="' + esc(s.birthday) + '">' +
+    '<label>Birthday</label>' + dateBox('sb', s.birthday) +
     '<label>Home address</label><textarea id="sa" rows="2">' + esc(s.home_address) + '</textarea>' +
     '<label>Google Maps link</label><input id="sm" placeholder="https://maps.app.goo.gl/…" value="' + esc(s.home_map_link) + '">' +
     '<div class="k">Home location</div><div class="v">' + home + '</div>' +
@@ -1627,7 +1634,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '17';
+var APP_V = '18';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
