@@ -320,7 +320,7 @@ function translateDom(root){
   if (S.lang !== 'vi') return;
   var w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, null), n, list = [];
   while ((n = w.nextNode())) list.push(n);
-  list.forEach(function(t){ if (t.parentNode && t.parentNode.closest && t.parentNode.closest('.tx,.chprev')) return; var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
+  list.forEach(function(t){ if (t.parentNode && t.parentNode.closest && t.parentNode.closest('.tx,.chprev,.inv')) return; var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
   Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function(el){
     var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…', 'Search customer: name, other name or phone': 'Tìm khách: tên, tên khác hoặc SĐT', 'Search customer': 'Tìm khách' }[p];
     if (m) el.setAttribute('placeholder', m);
@@ -1627,7 +1627,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '15';
+var APP_V = '16';
 function moreLinks(){
   var boss = S.user.role === 'Boss';
   return '<div class="card"><div class="qlinks">' +
