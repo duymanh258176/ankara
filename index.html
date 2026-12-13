@@ -99,7 +99,7 @@
   #chatbadge{display:none;position:absolute;top:-5px;right:-5px;background:#e22c38;color:#fff;border-radius:9px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 4px}
   .list .it.sel{background:#e3f1ec}
   .chprev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .card.chat{padding:0;display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:320px}
+  .card.chat{padding:0;overflow:hidden;display:flex;flex-direction:column;height:calc(100vh - 190px);height:calc(100dvh - 190px);min-height:320px}
   .chhead{display:flex;gap:10px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}
   .chmsgs{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px;background:#f4f4f2;display:flex;flex-direction:column;gap:6px}
   .chday{align-self:center;font-size:11px;color:var(--mut);background:#e7e7e4;border-radius:8px;padding:2px 10px;margin:6px 0}
@@ -111,6 +111,7 @@
   .chin{display:flex;gap:8px;padding:10px;border-top:1px solid var(--line);align-items:flex-end}
   .chin textarea{resize:none;min-height:42px;max-height:120px}
   .chhead,.chin{flex:none;background:#fff}
+  body.kbd nav{display:none} body.kbd main.chatfill{padding-bottom:8px !important}
   main.chatfill{overflow:hidden !important;display:flex;flex-direction:column;padding-bottom:calc(66px + env(safe-area-inset-bottom)) !important}
   main.chatfill > #chr, main.chatfill > .split{flex:1;min-height:0}
   main.chatfill #chr{display:flex;flex-direction:column;min-height:0}
@@ -252,6 +253,7 @@ var VI = {
   'Pieces sold': 'Số cái bán được', 'Money collected (₦)': 'Tiền thu được (₦)', 'Collect from one customer (₦)': 'Thu nợ một khách (₦)', 'Collection visits done': 'Số lần đi thu nợ',
   '✓ reached': '✓ đạt', 'Goal': 'Chỉ tiêu', 'Target': 'Mức cần đạt', 'Reward when reached (optional)': 'Thưởng khi đạt (không bắt buộc)', 'Edit target': 'Sửa chỉ tiêu', 'New target': 'Chỉ tiêu mới', 'Delete target': 'Xoá chỉ tiêu',
   'Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.': 'Số cái = số cái trên đơn của khách mình trong tháng. Tiền thu = tiền khách của mình trả trong tháng. Đi thu nợ = số việc đã xong.',
+  '← Debts': '← Công nợ',
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
@@ -286,7 +288,7 @@ function translateDom(root){
   while ((n = w.nextNode())) list.push(n);
   list.forEach(function(t){ if (t.parentNode && t.parentNode.closest && t.parentNode.closest('.tx,.chprev')) return; var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
   Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function(el){
-    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…' }[p];
+    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…', 'Search customer: name, other name or phone': 'Tìm khách: tên, tên khác hoặc SĐT' }[p];
     if (m) el.setAttribute('placeholder', m);
   });
 }
@@ -649,7 +651,15 @@ function chatUnread(force){
   CH.unreadAt = Date.now();
   api('apiChatUnread').then(function(r){ chatBadge(r.unread); }).catch(function(){});
 }
-function chatFill(on){ var a = $('app'); if (a) a.classList.toggle('chatfill', !!on); }
+function chatFill(on){ var a = $('app'); if (a) a.classList.toggle('chatfill', !!on); vvFit(); }
+function vvFit(){
+  var vv = window.visualViewport, on = $('app') && $('app').classList.contains('chatfill');
+  if (!vv) return;
+  if (on && vv.height < window.innerHeight - 60) { document.body.style.height = vv.height + 'px'; document.body.style.bottom = 'auto'; document.body.classList.add('kbd'); }
+  else { document.body.style.height = ''; document.body.style.bottom = ''; document.body.classList.remove('kbd'); }
+  if (on) { window.scrollTo(0, 0); var b = $('chmsgs'); if (b && document.activeElement && document.activeElement.id === 'chtext') b.scrollTop = b.scrollHeight; }
+}
+try { window.visualViewport.addEventListener('resize', vvFit); window.visualViewport.addEventListener('scroll', function(){ if ($('app') && $('app').classList.contains('chatfill')) window.scrollTo(0, 0); }); } catch (e) {}
 function renderChat(){
   chatStop();
   chatFill(S.user.role !== 'Boss' || isWide() || !!CH.sid);
@@ -1067,9 +1077,9 @@ function onBoot(b){
     _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
     $('hdr').style.display = 'flex';
     $('who').textContent = b.user.name + ' · ' + b.user.role;
-    var tabs = [['home','🏠','Home'],['tasks','📍','Visits'],['customers','👥','Customers'],['products','🖼','Products']];
+    var tabs = [['home','🏠','Home'],['tasks','📍','Visits']];
     if (b.user.role !== 'Warehouse') tabs.push(['debts','💰','Debts']);
-    if (b.user.role === 'Boss') tabs.push(['more','⚙️','More']);
+    tabs.push(['more','⚙️','More']);
     $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
     $('nav').style.display = 'flex';
     var hash = String(location.hash || '').slice(1);
@@ -1084,7 +1094,8 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === t ? 'on' : ''; });
+  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi)$/.test(t) ? 'more' : t;
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
   ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, chat: renderChat, samples: renderSamples, kpi: renderKpi})[t]();
   if (t !== 'chat') chatUnread();
@@ -1199,6 +1210,8 @@ function staffNames(){
   return m;
 }
 function custTarget(){ return (isWide() && $('cright')) || $('app'); }
+function custBack(){ if (S.backTab === 'debts') { S.backTab = null; go('debts'); } else go('customers'); }
+function debtOpen(cid){ S.backTab = 'debts'; go('customers'); setTimeout(function(){ openCustomer(cid); }, 50); }
 function openCustomer(cid){
   if (isWide() && !$('cright')) { go('customers'); }
   custTarget().innerHTML = '<div class="loading">Loading…</div>';
@@ -1208,7 +1221,7 @@ function openCustomer(cid){
 }
 function drawCustomer(d){
   S.cur = d;
-  var c = d.customer, h = '<div class="row only-narrow" style="margin-bottom:10px"><button class="btn sec sm" onclick="go(\'customers\')">← Customers</button></div>';
+  var c = d.customer, h = '<div class="row only-narrow" style="margin-bottom:10px"><button class="btn sec sm" onclick="custBack()">' + (S.backTab === 'debts' ? '← Debts' : '← Customers') + '</button></div>';
   h += '<div class="card"><h3>' + esc(c.display_name) + (c.account_type === 'Walk-in' ? '<span class="chip grn">Walk-in</span>' : '') + '</h3>';
   if (d.balance != null) h += '<div class="k">Total debt</div><div class="bal ' + (d.balance > 1 ? 'red' : 'grn') + '">' + ngn(d.balance) + '</div>' +
     '<div class="muted">Goods ' + ngn(d.totals.orders) + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') + '</div>';
@@ -1264,10 +1277,46 @@ function saveLocation(){
 
 /* ---------------- debts ---------------- */
 function renderDebts(){
+  S.backTab = null;
   $('app').innerHTML = '<div class="loading">Loading…</div>';
   cached('apiDebts', [], function(r){
     S.debts = r; S.debtFilter = S.debtFilter || 'all'; if (S.tab === 'debts') drawDebts();
   });
+  if (!S.customers) cached('apiCustomers', [], function(c){ S.customers = c; if (S.tab === 'debts' && S.debtQ) debtList(); }).catch(function(){});
+}
+function debtSearch(v){ S.debtQ = v; debtList(); }
+function debtList(){
+  var el = $('dlist'); if (!el || !S.debts) return;
+  var r = S.debts, od = r.overdueDays, boss = S.user.role === 'Boss', q = String(S.debtQ || '').toLowerCase().replace(/\s/g, '');
+  var rows;
+  if (q) {
+    var src = S.customers ? S.customers.map(function(c){ var d = r.rows.filter(function(x){ return x.customer_id === c.customer_id; })[0] || {};
+      return { customer_id: c.customer_id, name: c.display_name, staff: d.staff || (staffNames()[c.staff_id] || ''), balance: c.balance != null ? Number(c.balance) : (d.balance || 0), days_overdue: d.days_overdue != null ? d.days_overdue : c.days_overdue, last_payment: d.last_payment || c.last_payment,
+        key: [c.display_name, c.full_name, c.other_names, c.phone, c.whatsapp].join(' ') }; })
+      : r.rows.map(function(d){ return Object.assign({ key: d.name }, d); });
+    rows = src.filter(function(d){ return String(d.key).toLowerCase().replace(/\s/g, '').indexOf(q) >= 0; }).sort(function(a, b){ return b.balance - a.balance; });
+  } else {
+    rows = r.rows.filter(function(d){ return S.debtFilter === 'all' ? d.balance > 1 : (d.days_overdue != null && d.days_overdue > od && d.balance > 1); })
+      .filter(function(d){ return !S.debtStaff || (d.staff || '–') === S.debtStaff; }).sort(function(a, b){ return b.balance - a.balance; });
+  }
+  var none = '<div class="muted">' + (q ? 'No customer found' : 'Nothing here') + '</div>';
+  if ($('dsum') && !isWide()) $('dsum').style.display = q ? 'none' : '';
+  if (isWide()) {
+    el.innerHTML = '<div class="card"><table class="dtab"><tr><th>#</th><th>Customer</th>' + (boss ? '<th>Staff</th>' : '') + '<th class="n">Oldest unpaid</th><th>Last paid</th><th class="n">Debt</th></tr>' +
+      rows.map(function(d, i){
+        var late = d.days_overdue != null && d.days_overdue > od && d.balance > 1;
+        return '<tr onclick="debtOpen(\'' + d.customer_id + '\')"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(d.name) + '</b></td>' +
+          (boss ? '<td>' + esc(d.staff || '–') + '</td>' : '') + '<td class="n' + (late ? ' red' : '') + '">' + (d.days_overdue != null && d.balance > 1 ? d.days_overdue + ' days' : '–') + '</td>' +
+          '<td>' + (d.last_payment ? dmy(d.last_payment) : '–') + '</td><td class="n ' + (d.balance > 1 ? 'red' : 'grn') + '"><b>' + ngn(d.balance) + '</b></td></tr>';
+      }).join('') + '</table>' + (rows.length ? '' : none) + '</div>';
+    return;
+  }
+  el.innerHTML = '<div class="card list">' + (rows.map(function(d, i){
+    var owe = d.balance > 1;
+    return '<div class="it" onclick="debtOpen(\'' + d.customer_id + '\')"><div><span class="rank">' + (i + 1) + '</span><b>' + esc(d.name) + '</b>' +
+      (owe && d.days_overdue != null ? (d.days_overdue > od ? '<span class="chip red">' + d.days_overdue + ' days</span>' : '<span class="chip">' + d.days_overdue + ' days</span>') : '') +
+      '<div class="muted">' + (boss && d.staff ? '👤 ' + esc(d.staff) : '') + (d.last_payment ? (boss && d.staff ? ' · ' : '') + 'last paid ' + dmy(d.last_payment) : '') + '</div></div><div class="n ' + (owe ? 'red' : 'grn') + '"><b>' + ngn(d.balance) + '</b></div></div>';
+  }).join('') || none) + '</div>';
 }
 function drawDebts(){
   var r = S.debts, od = r.overdueDays, boss = S.user.role === 'Boss';
@@ -1277,7 +1326,8 @@ function drawDebts(){
   var rows = base.filter(function(d){ return !S.debtStaff || (d.staff || '–') === S.debtStaff; })
     .sort(function(a, b){ return b.balance - a.balance; });
   var total = rows.reduce(function(a, d){ return a + d.balance; }, 0);
-  var h = '<div class="card"><div class="tabs"><button class="' + (S.debtFilter === 'all' ? 'on' : '') + '" onclick="S.debtFilter=\'all\';drawDebts()">All owing</button>' +
+  var h = '<div class="card"><input id="dq" type="search" placeholder="Search customer: name, other name or phone" value="' + esc(S.debtQ || '') + '" oninput="debtSearch(this.value)"></div><div id="dsum">' +
+    '<div class="card"><div class="tabs"><button class="' + (S.debtFilter === 'all' ? 'on' : '') + '" onclick="S.debtFilter=\'all\';drawDebts()">All owing</button>' +
     '<button class="' + (S.debtFilter === 'od' ? 'on' : '') + '" onclick="S.debtFilter=\'od\';drawDebts()">Overdue &gt; ' + od + ' days</button></div>' +
     '<div class="k">Total' + (S.debtStaff ? ' · ' + esc(S.debtStaff) : '') + '</div><div class="bal red">' + ngn(total) + '</div><div class="muted">' + rows.length + ' customers</div></div>';
   if (boss) {
@@ -1287,29 +1337,28 @@ function drawDebts(){
       names.map(function(k){ return '<tr class="' + (S.debtStaff === k ? 'sel' : '') + '" onclick="S.debtStaff=\'' + esc(k).replace(/'/g, '') + '\';drawDebts()"><td>👤 ' + esc(k) + '</td><td class="n">' + byStaff[k].n + '</td><td class="n">' + ngn(byStaff[k].t) + '</td></tr>'; }).join('') +
       '</table><div class="muted" style="margin-top:6px">Tap a staff member to see only their customers.</div></div>';
   }
-  if (isWide()) {
-    var t = '<div class="card"><table class="dtab"><tr><th>#</th><th>Customer</th>' + (boss ? '<th>Staff</th>' : '') + '<th class="n">Oldest unpaid</th><th>Last paid</th><th class="n">Debt</th></tr>' +
-      rows.map(function(d, i){
-        var late = d.days_overdue != null && d.days_overdue > od;
-        return '<tr onclick="go(\'customers\');setTimeout(function(){openCustomer(\'' + d.customer_id + '\')},50)"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(d.name) + '</b></td>' +
-          (boss ? '<td>' + esc(d.staff || '–') + '</td>' : '') + '<td class="n' + (late ? ' red' : '') + '">' + (d.days_overdue != null ? d.days_overdue + ' days' : '–') + '</td>' +
-          '<td>' + (d.last_payment ? dmy(d.last_payment) : '–') + '</td><td class="n red"><b>' + ngn(d.balance) + '</b></td></tr>';
-      }).join('') + '</table>' + (rows.length ? '' : '<div class="muted">Nothing here</div>') + '</div>';
-    $('app').innerHTML = '<div class="split debtsplit"><div>' + h + '</div><div>' + t + '</div></div>';
-    return;
-  }
-  h += '<div class="card list">';
-  h += rows.map(function(d, i){
-    return '<div class="it" onclick="go(\'customers\');setTimeout(function(){openCustomer(\'' + d.customer_id + '\')},50)"><div><span class="rank">' + (i + 1) + '</span><b>' + esc(d.name) + '</b>' +
-      (d.days_overdue != null && d.days_overdue > od ? '<span class="chip red">' + d.days_overdue + ' days</span>' : (d.days_overdue != null ? '<span class="chip">' + d.days_overdue + ' days</span>' : '')) +
-      '<div class="muted">' + (boss && d.staff ? '👤 ' + esc(d.staff) : '') + (d.last_payment ? (boss && d.staff ? ' · ' : '') + 'last paid ' + dmy(d.last_payment) : '') + '</div></div><div class="n red"><b>' + ngn(d.balance) + '</b></div></div>';
-  }).join('') || '<div class="muted">Nothing here</div>';
-  $('app').innerHTML = h + '</div>';
+  h += '</div>';
+  if (isWide()) { $('app').innerHTML = '<div class="split debtsplit"><div>' + h + '</div><div id="dlist"></div></div>'; debtList(); return; }
+  $('app').innerHTML = h + '<div id="dlist"></div>';
+  debtList();
 }
 
-/* ---------------- more (Boss) ---------------- */
+/* ---------------- more ---------------- */
+var APP_V = '13';
+function moreLinks(){
+  var boss = S.user.role === 'Boss';
+  return '<div class="card"><div class="qlinks">' +
+    '<button onclick="S.backTab=null;go(\'customers\')">👥<span>Customers</span></button>' +
+    '<button onclick="go(\'products\')">🖼<span>Products</span></button>' +
+    '<button onclick="go(\'chat\')">💬<span>Chat</span></button>' +
+    '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
+    '<button onclick="go(\'samples\')">📦<span>Samples</span></button>' +
+    '<button onclick="logout()">🚪<span>Log out</span></button></div>' +
+    '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>';
+}
 function renderMore(){
-  var h = langCard() + '<div class="card"><h3>Sync from old files</h3><div class="muted">Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.</div>' +
+  if (S.user.role !== 'Boss') { $('app').innerHTML = moreLinks(); return; }
+  var h = moreLinks() + langCard() + '<div class="card"><h3>Sync from old files</h3><div class="muted">Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.</div>' +
     '<div class="muted" style="margin:6px 0">Last sync: ' + (dmyt(S.boot.lastSync) || 'never') + '</div><button class="btn" onclick="syncNow(this)">Sync now</button></div>';
   h += '<div class="card"><h3>Payments without customer</h3><div id="unl" class="loading">Loading…</div></div>';
   h += '<div class="card"><h3>Staff & PINs</h3><div id="stf" class="loading">Loading…</div></div>';
