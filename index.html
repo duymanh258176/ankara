@@ -1627,7 +1627,18 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '16';
+var APP_V = '17';
+/* auto-update: when the app comes back to the front, reload if a newer version is online */
+var _vChecked = 0;
+function checkUpdate(){
+  if (location.protocol !== 'https:' || Date.now() - _vChecked < 60000) return;
+  _vChecked = Date.now();
+  fetch('index.html?v=' + Date.now(), { cache: 'no-store' }).then(function(r){ return r.text(); }).then(function(t){
+    var m = t.match(/var APP_V = '(\d+)'/);
+    if (m && m[1] !== APP_V && !$('chtext') && !(OR && OR.editing)) location.reload();
+  }).catch(function(){});
+}
+document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') checkUpdate(); });
 function moreLinks(){
   var boss = S.user.role === 'Boss';
   return '<div class="card"><div class="qlinks">' +
