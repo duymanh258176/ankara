@@ -1314,8 +1314,13 @@ function refreshPush(){
 }
 function pushCard(){
   if (!FB_CONFIG) return '';
-  if (pushOn()) return S.user.role === 'Boss' ? '<div class="card"><h3>Notifications <span class="chip grn">On</span></h3><button class="btn sec sm" onclick="testPush()">Send test notification</button></div>' : '';
+  if (pushOn()) return '';   // when on, the status lives in More, not on Home
   return '<div class="card"><h3>🔔 Notifications</h3><div class="muted">Get tasks, reminders and today\'s rate on this phone.</div><div style="height:10px"></div><button class="btn green full" onclick="enablePush()">Turn on notifications</button></div>';
+}
+function pushMoreCard(){
+  if (!FB_CONFIG) return '';
+  if (!pushOn()) return '<div class="card"><h3>🔔 Notifications</h3><button class="btn green sm" onclick="enablePush()">Turn on notifications</button></div>';
+  return '<div class="card"><h3>Notifications <span class="chip grn">On</span></h3>' + (S.user.role === 'Boss' ? '<button class="btn sec sm" onclick="testPush()">Send test notification</button>' : '') + '</div>';
 }
 function testPush(){ api('apiTestPush').then(function(r){ toast('Sent to ' + r.sent + ' phone(s)'); }); }
 
@@ -1661,7 +1666,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '21';
+var APP_V = '22';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -1685,8 +1690,8 @@ function moreLinks(){
     '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>';
 }
 function renderMore(){
-  if (S.user.role !== 'Boss') { $('app').innerHTML = moreLinks(); return; }
-  var h = moreLinks() + langCard() + '<div class="card"><h3>My PIN</h3><div class="muted">For signing in again on a new phone. 6 digits.</div>' +
+  if (S.user.role !== 'Boss') { $('app').innerHTML = moreLinks() + pushMoreCard(); return; }
+  var h = moreLinks() + langCard() + pushMoreCard() + '<div class="card"><h3>My PIN</h3><div class="muted">For signing in again on a new phone. 6 digits.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><input id="mypin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" style="flex:1">' +
     '<button class="btn" onclick="setMyPin(this)">Save</button></div></div>' + '<div class="card"><h3>Sync from old files</h3><div class="muted">Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.</div>' +
     '<div class="muted" style="margin:6px 0">Last sync: ' + (dmyt(S.boot.lastSync) || 'never') + '</div><button class="btn" onclick="syncNow(this)">Sync now</button></div>';
