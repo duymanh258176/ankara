@@ -184,7 +184,7 @@
 <div id="modal" onclick="if(event.target.id==='modal')closeModal()"><div class="box" id="mbox"></div></div>
 
 <script>
-var S = { token: null, user: null, boot: null, tab: 'home', customers: null, grade: 'SDD', list: null };
+var S = { token: null, user: null, boot: null, tab: 'home', customers: null, grade: 'SD', list: null };
 try { S.token = localStorage.getItem('ankara_token'); } catch (e) {}
 
 function $(id){ return document.getElementById(id); }
@@ -801,7 +801,7 @@ try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('messa
 
 /* ---------------- samples held by staff ---------------- */
 var SM = { data: null, view: 'Out' };
-var GRADES = ['SDD', 'SD', 'DD', 'Single donor', 'Baby thin'];
+var GRADES = ['SD', 'SDD', 'Single donor', 'Baby thin'];
 var LACES = ['4x4', '5x5', '6x6', '2x6', '13x4', '13x6'];
 function renderSamples(){
   $('app').innerHTML = '<div class="loading">Loading…</div>';
@@ -877,7 +877,7 @@ function sampleForm(){
   var d = SM.data, boss = S.user.role === 'Boss';
   modal('<h3 style="margin:0 0 6px">' + (boss ? 'Record a sample given to staff' : 'Request a sample') + '</h3>' +
     (boss ? '<label>Staff</label><select id="sfs"><option value="">Choose…</option>' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '">' + esc(s.name) + '</option>'; }).join('') + '</select>' : '') +
-    '<label>Grade</label><select id="sfg">' + opts(GRADES, 'SDD') + '</select>' +
+    '<label>Grade</label><select id="sfg">' + opts(GRADES, 'SD') + '</select>' +
     '<label>Texture</label><select id="sft">' + opts(d.textures, d.textures[0]) + '</select>' +
     '<label>Type</label><select id="sfy" onchange="$(\'sflw\').style.display=this.value===\'Bundle\'?\'none\':\'block\'">' + opts(d.types, 'Bundle') + '</select>' +
     '<div id="sflw" style="display:' + ((d.types[0] || 'Bundle') === 'Bundle' ? 'none' : 'block') + '"><label>Lace size</label><select id="sfl"><option value=""></option>' + opts(LACES) + '</select></div>' +
@@ -1070,7 +1070,7 @@ function orderEdit(){
 function blankLine(prev){
   var d = OR.form;
   return prev ? { grade: prev.grade, texture: prev.texture, type: prev.type, lace_size: prev.lace_size, length: '', color: prev.color, qty: '', unit_price_usd: '' }
-    : { grade: d.grades[0] || 'SDD', texture: d.textures[0] || 'Bone Straight', type: 'Bundle', lace_size: '', length: '', color: 'Natural', qty: '', unit_price_usd: '' };
+    : { grade: d.grades[0] || 'SD', texture: d.textures[0] || 'Bone Straight', type: 'Bundle', lace_size: '', length: '', color: 'Natural', qty: '', unit_price_usd: '' };
 }
 function drawOrderForm(){
   if (!OR.form) {
@@ -1426,7 +1426,7 @@ function priceCard(list, title, selector){
   var h = '<div class="card"><h3>' + title + '</h3>' + (selector || '');
   if (!list) return h + '<div class="loading">Loading…</div></div>';
   var g = list.filter(function(p){ return p.grade === S.grade; });
-  h += '<div class="tabs">' + ['SDD','SD'].map(function(x){ return '<button class="' + (S.grade === x ? 'on' : '') + '" onclick="S.grade=\'' + x + '\';renderHome()">' + x + '</button>'; }).join('') + '</div>';
+  h += '<div class="tabs">' + ['SD','SDD'].map(function(x){ return '<button class="' + (S.grade === x ? 'on' : '') + '" onclick="S.grade=\'' + x + '\';renderHome()">' + x + '</button>'; }).join('') + '</div>';
   var any = g.some(function(p){ return p.price_usd != null; });
   if (!any) return h + '<div class="muted">Prices not set yet for ' + S.grade + '. Boss will update the price list.</div></div>';
   var bundles = g.filter(function(p){ return p.type === 'Bundle' && p.price_usd != null; });
@@ -1634,7 +1634,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '18';
+var APP_V = '19';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
