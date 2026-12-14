@@ -1418,9 +1418,35 @@ function stockCard(){
   var s = S.boot.stock || [];
   var h = '<div class="card"><h3>In stock <span class="muted">available to sell</span></h3>';
   if (!s.length) return h + '<div class="muted">Waiting for the first stock count by Advice. Stock will show here after it is approved.</div></div>';
-  h += '<table><tr><th>Product</th><th class="n">Qty</th></tr>';
-  s.forEach(function(x){ h += '<tr><td>' + esc(x.label) + '</td><td class="n"><b>' + x.qty + '</b></td></tr>'; });
-  return h + '</table></div>';
+  var grades = [];
+  s.forEach(function(x){ if (grades.indexOf(x.grade) < 0) grades.push(x.grade); });
+  grades.forEach(function(g){
+    var b = s.filter(function(x){ return x.grade === g && x.type === 'Bundle'; });
+    var c = s.filter(function(x){ return x.grade === g && x.type !== 'Bundle'; });
+    if (b.length) {
+      h += '<table><tr><th>Product</th><th class="n">Qty</th></tr>';
+      b.forEach(function(x){ h += '<tr><td>' + esc(x.label) + '</td><td class="n"><b>' + x.qty + '</b></td></tr>'; });
+      h += '</table>';
+    }
+    if (c.length) {
+      // closures / frontals as a grid like HÀNG TRONG KHO: lengths down, lace sizes across
+      var sizes = [], lens = [], q = {};
+      c.forEach(function(x){
+        if (sizes.indexOf(x.lace_size) < 0) sizes.push(x.lace_size);
+        if (lens.indexOf(Number(x.length)) < 0) lens.push(Number(x.length));
+        q[x.length + '|' + x.lace_size] = (q[x.length + '|' + x.lace_size] || 0) + x.qty;
+      });
+      sizes.sort(function(a, b){ var pa = a.split('x').map(Number), pb = b.split('x').map(Number); return pa[0] - pb[0] || pa[1] - pb[1]; });
+      lens.sort(function(a, b){ return a - b; });
+      h += '<div class="muted" style="margin:12px 0 4px"><b>' + esc(g) + ' Bone Straight Natural</b> · Closure / Frontal</div><div style="overflow-x:auto"><table><tr><th>Length</th>' +
+        sizes.map(function(z){ return '<th class="n">' + esc(z) + '</th>'; }).join('') + '</tr>';
+      lens.forEach(function(L){
+        h += '<tr><td>' + L + '"</td>' + sizes.map(function(z){ var v = q[L + '|' + z]; return '<td class="n">' + (v ? '<b>' + v + '</b>' : '') + '</td>'; }).join('') + '</tr>';
+      });
+      h += '</table></div>';
+    }
+  });
+  return h + '</div>';
 }
 function priceCard(list, title, selector){
   var rate = S.boot.rate ? S.boot.rate.rate : 0;
@@ -1635,7 +1661,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '20';
+var APP_V = '21';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
