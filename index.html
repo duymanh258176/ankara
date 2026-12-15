@@ -281,7 +281,7 @@ var VI = {
   '✓ reached': '✓ đạt', 'Goal': 'Chỉ tiêu', 'Target': 'Mức cần đạt', 'Reward when reached (optional)': 'Thưởng khi đạt (không bắt buộc)', 'Edit target': 'Sửa chỉ tiêu', 'New target': 'Chỉ tiêu mới', 'Delete target': 'Xoá chỉ tiêu',
   'Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.': 'Số cái = số cái trên đơn của khách mình trong tháng. Tiền thu = tiền khách của mình trả trong tháng. Đi thu nợ = số việc đã xong.',
   '← Debts': '← Công nợ',
-  'Orders': 'Đơn hàng', '＋ New order': '＋ Tạo đơn mới', '＋ Quotation for customer': '＋ Báo giá cho khách', 'Quotations': 'Báo giá', 'Quotation': 'Báo giá', 'New quotation': 'Báo giá mới', 'Save quotation': 'Lưu báo giá', '✔ Customer agreed – make order': '✔ Khách đồng ý – lên đơn', 'Discard quotation': 'Bỏ báo giá', 'Return': 'Hoàn hàng', '↩ Customer return': '↩ Khách hoàn hàng', 'Pieces that come back are taken off the debt and the staff KPI.': 'Số cái khách trả sẽ được trừ vào công nợ và KPI nhân viên.', 'Sold': 'Đã bán', 'Reason': 'Lý do', 'Defective – do not put back into stock': 'Hàng lỗi – không cộng lại vào kho', 'Save return': 'Lưu hoàn hàng', 'Back': 'Quay lại', 'Enter how many pieces come back': 'Nhập số cái khách trả', 'Write the reason for the return': 'Ghi lý do hoàn hàng', 'Quotation discarded': 'Đã bỏ báo giá', 'Waiting approval': 'Chờ duyệt', 'To release': 'Chờ xuất kho', 'Recent': 'Gần đây', 'Delivered': 'Đã giao', 'released': 'đã xuất kho', 'price needed': 'thiếu giá',
+  'Orders': 'Đơn hàng', '＋ New order': '＋ Tạo đơn mới', '＋ Quotation for customer': '＋ Báo giá cho khách', 'Quotations': 'Báo giá', 'Quotation': 'Báo giá', 'New quotation': 'Báo giá mới', 'Save quotation': 'Lưu báo giá', '✔ Customer agreed – make order': '✔ Khách đồng ý – lên đơn', 'Discard quotation': 'Bỏ báo giá', 'Return': 'Hoàn hàng', '↺ Restore order (delivered)': '↺ Khôi phục đơn (đã giao)', 'Order restored – counted in the debt again': 'Đã khôi phục đơn – tính lại công nợ', '↩ Customer return': '↩ Khách hoàn hàng', 'Pieces that come back are taken off the debt and the staff KPI.': 'Số cái khách trả sẽ được trừ vào công nợ và KPI nhân viên.', 'Sold': 'Đã bán', 'Reason': 'Lý do', 'Defective – do not put back into stock': 'Hàng lỗi – không cộng lại vào kho', 'Save return': 'Lưu hoàn hàng', 'Back': 'Quay lại', 'Enter how many pieces come back': 'Nhập số cái khách trả', 'Write the reason for the return': 'Ghi lý do hoàn hàng', 'Quotation discarded': 'Đã bỏ báo giá', 'Waiting approval': 'Chờ duyệt', 'To release': 'Chờ xuất kho', 'Recent': 'Gần đây', 'Delivered': 'Đã giao', 'released': 'đã xuất kho', 'price needed': 'thiếu giá',
   '🧾 Invoice': '🧾 Hoá đơn', '✔ Approve order': '✔ Duyệt đơn', '📦 Goods released': '📦 Đã xuất kho', 'Cancel order': 'Huỷ đơn', 'From XUẤT KHO – change it there.': 'Đơn từ XUẤT KHO – sửa trong XUẤT KHO.',
   'New order': 'Đơn mới', 'Search customer': 'Tìm khách', 'Closed by': 'Người chốt', 'Boss closed': 'Sếp chốt', 'Staff closed': 'Nhân viên chốt', 'Rate (₦ per $1)': 'Tỉ giá (₦ / $1)',
   'Lace': 'Lace', 'Price $/pc': 'Giá $/cái', '＋ Add item': '＋ Thêm hàng', 'Save order': 'Lưu đơn', 'Save changes': 'Lưu thay đổi',
@@ -1047,6 +1047,7 @@ function orderDetail(o){
   if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Approve order</button>');
   if (o.can.release) b.push('<button class="btn full" onclick="orderAct(\'release\')">📦 Goods released</button>');
   if (o.can.edit) b.push('<button class="btn sec full" onclick="orderEdit()">Edit</button>');
+  if (o.can.restore) b.push('<button class="btn full" onclick="orderAct(\'restore\')">↺ Restore order (delivered)</button>');
   if (o.can.ret) b.push('<button class="btn sec full" onclick="returnForm()">↩ Customer return</button>');
   if (o.can.cancel) b.push('<button class="btn sec full" style="color:var(--red)" onclick="orderAct(\'cancel\')">Cancel order</button>');
   if (o.can.discard) b.push('<button class="btn sec full" style="color:var(--red)" onclick="orderAct(\'discard\')">Discard quotation</button>');
@@ -1055,10 +1056,11 @@ function orderDetail(o){
 }
 function orderAct(a){
   if (a === 'cancel' && !confirm('Cancel order ' + OR.cur.no + '?')) return;
+  if (a === 'restore' && !confirm('Restore order ' + OR.cur.no + ' as delivered?')) return;
   if (a === 'discard' && !confirm('Discard quotation ' + OR.cur.no + '?')) return;
   if (a === 'confirm' && !confirm('Customer agreed? Make quotation ' + OR.cur.no + ' a real order dated today?')) return;
   api('apiOrderAction', OR.cur.id, a).then(function(o){
-    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Marked as released' : a === 'confirm' ? 'Order ' + o.no + (o.status === 'Pending' ? ' sent to Boss' : ' saved') : a === 'discard' ? 'Quotation discarded' : 'Cancelled');
+    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Marked as released' : a === 'confirm' ? 'Order ' + o.no + (o.status === 'Pending' ? ' sent to Boss' : ' saved') : a === 'discard' ? 'Quotation discarded' : a === 'restore' ? 'Order restored – counted in the debt again' : 'Cancelled');
     if (a === 'confirm') OR.view = o.status === 'Pending' ? 'pending' : 'recent';
     orderDetail(o); orderRefresh();
   });
@@ -1700,7 +1702,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '25';
+var APP_V = '26';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
