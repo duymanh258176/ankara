@@ -281,7 +281,7 @@ var VI = {
   '✓ reached': '✓ đạt', 'Goal': 'Chỉ tiêu', 'Target': 'Mức cần đạt', 'Reward when reached (optional)': 'Thưởng khi đạt (không bắt buộc)', 'Edit target': 'Sửa chỉ tiêu', 'New target': 'Chỉ tiêu mới', 'Delete target': 'Xoá chỉ tiêu',
   'Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.': 'Số cái = số cái trên đơn của khách mình trong tháng. Tiền thu = tiền khách của mình trả trong tháng. Đi thu nợ = số việc đã xong.',
   '← Debts': '← Công nợ',
-  'Orders': 'Đơn hàng', '＋ New order': '＋ Tạo đơn mới', 'Waiting approval': 'Chờ duyệt', 'To release': 'Chờ xuất kho', 'Recent': 'Gần đây', 'Delivered': 'Đã giao', 'released': 'đã xuất kho', 'price needed': 'thiếu giá',
+  'Orders': 'Đơn hàng', '＋ New order': '＋ Tạo đơn mới', '＋ Quotation for customer': '＋ Báo giá cho khách', 'Quotations': 'Báo giá', 'Quotation': 'Báo giá', 'New quotation': 'Báo giá mới', 'Save quotation': 'Lưu báo giá', '✔ Customer agreed – make order': '✔ Khách đồng ý – lên đơn', 'Discard quotation': 'Bỏ báo giá', 'Quotation discarded': 'Đã bỏ báo giá', 'Waiting approval': 'Chờ duyệt', 'To release': 'Chờ xuất kho', 'Recent': 'Gần đây', 'Delivered': 'Đã giao', 'released': 'đã xuất kho', 'price needed': 'thiếu giá',
   '🧾 Invoice': '🧾 Hoá đơn', '✔ Approve order': '✔ Duyệt đơn', '📦 Goods released': '📦 Đã xuất kho', 'Cancel order': 'Huỷ đơn', 'From XUẤT KHO – change it there.': 'Đơn từ XUẤT KHO – sửa trong XUẤT KHO.',
   'New order': 'Đơn mới', 'Search customer': 'Tìm khách', 'Closed by': 'Người chốt', 'Boss closed': 'Sếp chốt', 'Staff closed': 'Nhân viên chốt', 'Rate (₦ per $1)': 'Tỉ giá (₦ / $1)',
   'Lace': 'Lace', 'Price $/pc': 'Giá $/cái', '＋ Add item': '＋ Thêm hàng', 'Save order': 'Lưu đơn', 'Save changes': 'Lưu thay đổi',
@@ -303,7 +303,7 @@ var VI_RX = [
   [/^Yesterday (.+)$/, 'Hôm qua $1'], [/^Since (.+) \((\d+) days\)$/, 'Từ $1 ($2 ngày)'], [/^(\d+) held more than (\d+) days$/, '$1 mẫu giữ quá $2 ngày'], [/^(\d+) request\(s\) waiting$/, '$1 yêu cầu đang chờ'],
   [/^(\d+) held > (\d+) days$/, '$1 mẫu giữ > $2 ngày'], [/^You hold (\d+) pcs$/, 'Bạn đang giữ $1 cái'], [/^(\d+) to return$/, '$1 cần trả'], [/^Requested (.+)$/, 'Xin ngày $1'], [/^(\d+) new$/, '$1 mới'],
   [/^(\d\d:\d\d) · ✓✓ Read$/, '$1 · ✓✓ Đã xem'], [/^(\d\d:\d\d) · ✓ Sent$/, '$1 · ✓ Đã gửi'], [/^You: (.+)$/, 'Anh: $1'], [/^Saved – (.+) is notified$/, 'Đã lưu – đã báo $1'], [/^Edit target · (.+)$/, 'Sửa chỉ tiêu · $1'], [/^New target · (.+)$/, 'Chỉ tiêu mới · $1'], [/^🎯 My targets (.+)$/, '🎯 Chỉ tiêu của tôi $1'],
-  [/^Order (\d+) sent to Boss$/, 'Đơn $1 đã gửi sếp'], [/^Order (\d+) saved$/, 'Đã lưu đơn $1'], [/^Edit order (.+)$/, 'Sửa đơn $1'], [/^Item (\d+)$/, 'Hàng $1'], [/^(\d+) item\(s\) · (.+) pcs$/, '$1 mặt hàng · $2 cái'],
+  [/^Order (\d+) sent to Boss$/, 'Đơn $1 đã gửi sếp'], [/^Quotation (N\d+) saved$/, 'Đã lưu báo giá $1'], [/^Quotation (N\d+)$/, 'Báo giá $1'], [/^Edit quotation (.+)$/, 'Sửa báo giá $1'], [/^Not counted in debt or stock\. Valid until (.+) – when the customer agrees, make it an order\.$/, 'Không tính công nợ, không trừ kho. Hiệu lực đến $1 – khách đồng ý thì lên đơn.'], [/^Order (\d+) saved$/, 'Đã lưu đơn $1'], [/^Edit order (.+)$/, 'Sửa đơn $1'], [/^Item (\d+)$/, 'Hàng $1'], [/^(\d+) item\(s\) · (.+) pcs$/, '$1 mặt hàng · $2 cái'],
   [/^(\d+) item\(s\) without price$/, '$1 mặt hàng chưa có giá'], [/^(\d+) item\(s\) without price – Boss will add the price$/, '$1 mặt hàng chưa có giá – sếp sẽ điền giá'], [/^Rate ₦(.+) \/ \$1$/, 'Tỉ giá ₦$1 / $$1'], [/^by (.+)$/, 'bởi $1'],
   [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
   [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
@@ -964,10 +964,8 @@ function kpiDel(id){
 function homeExtras(){
   var el = $('homeextra'); if (!el) return;
   var boss = S.user.role === 'Boss';
-  el.innerHTML = '<div class="card"><div class="qlinks">' +
-    '<button onclick="go(\'chat\')">💬<span>' + (boss ? 'Chat with staff' : 'Chat with Boss') + '</span></button>' +
-    '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
-    '<button onclick="go(\'samples\')">📦<span>Samples</span></button></div></div><div id="homekpi"></div><div id="homesm"></div>';
+  // chat / targets / samples links live in More (and chat in the header), so Home only shows alerts
+  el.innerHTML = '<div id="homekpi"></div><div id="homesm"></div>';
   if (!boss) {
     cached('apiKpi', [lagosToday().slice(0, 7)], function(d){
       var k = $('homekpi'); if (!k || !d.items.length) return;
@@ -989,6 +987,7 @@ var OR = { list: null, view: 'pending', form: null, f: null, lp: {}, cur: null }
 function fmtUsd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 function ordChip(o){
   if (o.status === 'Cancelled') return '<span class="chip">Cancelled</span>';
+  if (o.status === 'Draft') return '<span class="chip amb">Quotation</span>';
   if (o.status === 'Pending') return '<span class="chip amb">Waiting approval</span>' + (o.released ? '<span class="chip grn">released</span>' : '');
   return '<span class="chip grn">Delivered</span>';
 }
@@ -1005,10 +1004,13 @@ function renderOrders(){
 function drawOrders(){
   var d = OR.list, wh = S.user.role === 'Warehouse', boss = S.user.role === 'Boss';
   var pend = d.orders.filter(function(o){ return o.status === 'Pending'; });
-  var list = OR.view === 'pending' ? pend : d.orders;
+  var drafts = d.drafts || [];
+  var list = OR.view === 'pending' ? pend : OR.view === 'quotes' ? drafts : d.orders;
   var h = '<div class="card"><button class="btn green full" style="padding:14px;font-size:16px" onclick="orderNew()">＋ New order</button>' +
+    (wh ? '' : '<div style="height:8px"></div><button class="btn sec full" onclick="orderNew(null,true)">＋ Quotation for customer</button>') +
     '<div class="tabs" style="margin:12px 0 0">' +
     '<button class="' + (OR.view === 'pending' ? 'on' : '') + '" onclick="OR.view=\'pending\';drawOrders()">' + (wh ? 'To release' : 'Waiting approval') + ' <small>' + pend.length + '</small></button>' +
+    (wh ? '' : '<button class="' + (OR.view === 'quotes' ? 'on' : '') + '" onclick="OR.view=\'quotes\';drawOrders()">Quotations <small>' + drafts.length + '</small></button>') +
     '<button class="' + (OR.view === 'recent' ? 'on' : '') + '" onclick="OR.view=\'recent\';drawOrders()">Recent</button></div></div>';
   h += '<div class="card list">' + (list.map(function(o){
     var sub = [dmy(o.date), o.pieces + ' pcs'];
@@ -1029,40 +1031,46 @@ function orderOpen(id){
 function showOrder(oid){ orderOpen(oid); }
 function orderDetail(o){
   var wh = S.user.role === 'Warehouse';
-  var h = '<h3 style="margin:0 0 4px">Order ' + esc(o.no) + ordChip(o) + '</h3>' +
+  var h = '<h3 style="margin:0 0 4px">' + (o.status === 'Draft' ? 'Quotation ' : 'Order ') + esc(o.no) + ordChip(o) + '</h3>' +
     '<div class="muted">' + dmy(o.date) + ' · ' + esc(o.customer) + (o.staff ? ' · 👤 ' + esc(o.staff) : '') + (o.closed_by && o.closed_by !== 'Legacy' ? ' · ' + esc(o.closed_by) + ' closed' : '') + '</div>' +
     (!wh && o.rate ? '<div class="muted">Rate ₦' + Number(o.rate).toLocaleString('en-US') + ' / $1</div>' : '') +
     (o.notes ? '<div class="muted">📝 ' + esc(o.notes) + '</div>' : '') +
     '<table style="margin-top:10px"><tr><th>Item</th><th class="n">Qty</th>' + (wh ? '' : '<th class="n">$/pc</th><th class="n">Naira</th>') + '</tr>' +
     o.lines.map(function(l){ return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td>' + (wh ? '' : '<td class="n">' + (l.unit_price_usd ? fmtUsd(l.unit_price_usd) : '<span class="red">?</span>') + '</td><td class="n">' + ngn(l.amount_ngn) + '</td>') + '</tr>'; }).join('') +
     '<tr><td><b>Total</b></td><td class="n"><b>' + o.pieces + '</b></td>' + (wh ? '' : '<td class="n"><b>' + fmtUsd(o.total_usd) + '</b></td><td class="n"><b>' + ngn(o.total_ngn) + '</b></td>') + '</tr></table>';
+  if (o.status === 'Draft') h += '<div class="muted" style="margin-top:8px">Not counted in debt or stock. Valid until ' + dmy(o.valid_until) + ' – when the customer agrees, make it an order.</div>';
   if (o.status === 'Pending') h += '<div class="muted" style="margin-top:8px">' + (o.released ? '✓ Goods released by the warehouse' : 'Not released from the warehouse yet') + ' · ' + 'Boss approval needed</div>';
   var b = [];
-  if (o.can.invoice) b.push('<button class="btn green full" onclick="invoiceShow()">🧾 Invoice</button>');
+  if (o.can.invoice) b.push('<button class="btn green full" onclick="invoiceShow()">🧾 ' + (o.status === 'Draft' ? 'Quotation' : 'Invoice') + '</button>');
+  if (o.can.confirm) b.push('<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – make order</button>');
   if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Approve order</button>');
   if (o.can.release) b.push('<button class="btn full" onclick="orderAct(\'release\')">📦 Goods released</button>');
   if (o.can.edit) b.push('<button class="btn sec full" onclick="orderEdit()">Edit</button>');
   if (o.can.cancel) b.push('<button class="btn sec full" style="color:var(--red)" onclick="orderAct(\'cancel\')">Cancel order</button>');
+  if (o.can.discard) b.push('<button class="btn sec full" style="color:var(--red)" onclick="orderAct(\'discard\')">Discard quotation</button>');
   if (!o.app && !wh) h += '<div class="muted" style="margin-top:8px">From XUẤT KHO – change it there.</div>';
   modal(h + '<div style="height:12px"></div>' + b.join('<div style="height:8px"></div>') + '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Close</button>');
 }
 function orderAct(a){
   if (a === 'cancel' && !confirm('Cancel order ' + OR.cur.no + '?')) return;
+  if (a === 'discard' && !confirm('Discard quotation ' + OR.cur.no + '?')) return;
+  if (a === 'confirm' && !confirm('Customer agreed? Make quotation ' + OR.cur.no + ' a real order dated today?')) return;
   api('apiOrderAction', OR.cur.id, a).then(function(o){
-    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Marked as released' : 'Cancelled');
+    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Marked as released' : a === 'confirm' ? 'Order ' + o.no + (o.status === 'Pending' ? ' sent to Boss' : ' saved') : a === 'discard' ? 'Quotation discarded' : 'Cancelled');
+    if (a === 'confirm') OR.view = o.status === 'Pending' ? 'pending' : 'recent';
     orderDetail(o); orderRefresh();
   });
 }
 function orderRefresh(){ OR.list = null; cacheSet(cacheKey('apiOrders', ['all']), null); if (S.tab === 'orders' && !OR.editing) renderOrders(); S.debts = null; }
 
 /* ----- form ----- */
-function orderNew(cid){
-  OR.editing = { id: null }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', notes: '', lines: [] };
+function orderNew(cid, draft){
+  OR.editing = { id: null, draft: !!draft }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', notes: '', lines: [] };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
 }
 function orderEdit(){
   var o = OR.cur; closeModal();
-  OR.editing = { id: o.id, no: o.no };
+  OR.editing = { id: o.id, no: o.no, draft: o.status === 'Draft' };
   OR.f = { customer_id: o.customer_id, staff_id: o.staff_id, closed_by: o.closed_by === 'Staff' ? 'Staff' : 'Boss', date: o.date, rate: o.rate || '', notes: o.notes || '',
     lines: o.lines.map(function(l){ return { grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color, qty: l.qty, unit_price_usd: l.unit_price_usd == null ? '' : l.unit_price_usd }; }) };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
@@ -1083,7 +1091,7 @@ function drawOrderForm(){
   if (!f.rate && d.rate && boss) f.rate = d.rate.rate;
   if (!f.date) f.date = d.today;
   var custOpts = '<option value="">Choose customer…</option>' + d.customers.map(function(c){ return '<option value="' + c.customer_id + '"' + (c.customer_id === f.customer_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
-  var h = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">' + (OR.editing.id ? 'Edit order ' + esc(OR.editing.no) : 'New order') + '</h3><button class="btn sec sm" onclick="orderFormClose()">Close</button></div>' +
+  var h = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">' + (OR.editing.draft ? (OR.editing.id ? 'Edit quotation ' + esc(OR.editing.no) : 'New quotation') : OR.editing.id ? 'Edit order ' + esc(OR.editing.no) : 'New order') + '</h3><button class="btn sec sm" onclick="orderFormClose()">Close</button></div>' +
     '<label>Customer</label><input id="ofq" placeholder="Search customer" oninput="orderCustFilter(this.value)" style="margin-bottom:6px"><select id="ofc" onchange="orderCust(this.value)">' + custOpts + '</select>';
   if (boss || wh) h += '<label>Staff</label><select id="ofs" onchange="OR.f.staff_id=this.value"><option value="">(customer\'s staff)</option>' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '"' + (s.staff_id === f.staff_id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>';
   if (boss) {
@@ -1111,7 +1119,7 @@ function drawOrderForm(){
   h += '<div class="card"><button class="btn sec full" onclick="orderLineAdd()">＋ Add item</button>' +
     '<label>Note (optional)</label><input maxlength="300" value="' + esc(f.notes) + '" oninput="OR.f.notes=this.value">' +
     '<div id="oftot" style="margin:14px 0 10px"></div>' +
-    '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderSave(this)">' + (OR.editing.id ? 'Save changes' : boss ? 'Save order' : 'Send to Boss for approval') + '</button>' +
+    '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderSave(this)">' + (OR.editing.id ? 'Save changes' : OR.editing.draft ? 'Save quotation' : boss ? 'Save order' : 'Send to Boss for approval') + '</button>' +
     (boss || OR.editing.id ? '' : '<div class="muted" style="margin-top:8px">Boss approves the order; it is then added to the customer\'s debt.</div>') + '</div>';
   $('app').innerHTML = isWide() ? '<div style="max-width:900px">' + h + '</div>' : h;
   orderTotals();
@@ -1160,12 +1168,12 @@ function orderSave(btn){
   var f = OR.f;
   if (!f.customer_id) { toast('Choose the customer'); return; }
   btn.disabled = true;
-  var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: f.lines };
+  var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: f.lines, draft: !!OR.editing.draft };
   var call = OR.editing.id ? api('apiOrderUpdate', OR.editing.id, p) : api('apiOrderCreate', p);
   call.then(function(o){
     OR.editing = null; OR.cur = o; OR.form = null; cacheSet(cacheKey('apiOrderForm', []), null);
-    toast(o.status === 'Pending' ? 'Order ' + o.no + ' sent to Boss' : 'Order ' + o.no + ' saved');
-    OR.view = o.status === 'Pending' ? 'pending' : 'recent'; orderRefresh(); renderOrders(); orderDetail(o); $('modal').style.display = 'flex';
+    toast(o.status === 'Draft' ? 'Quotation ' + o.no + ' saved' : o.status === 'Pending' ? 'Order ' + o.no + ' sent to Boss' : 'Order ' + o.no + ' saved');
+    OR.view = o.status === 'Draft' ? 'quotes' : o.status === 'Pending' ? 'pending' : 'recent'; orderRefresh(); renderOrders(); orderDetail(o); $('modal').style.display = 'flex';
   }).catch(function(){ btn.disabled = false; });
 }
 
@@ -1181,8 +1189,8 @@ function invoiceHtml(o){
   }).join('');
   return '<div class="inv" id="invpage">' +
     '<div class="ivh"><div class="ivl"><img src="data:image/png;base64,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" alt=""><div><div class="ivc">' + esc(String(iv.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
-    '<div class="ivr"><div class="ivt">INVOICE</div><div>No. <b>' + esc(o.no) + '</b></div><div>Date: <b>' + dmy(o.date) + '</b></div><div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div></div></div>' +
-    '<div class="ivto">INVOICE TO <b>' + esc(o.customer) + '</b>' + (o.customer_full && o.customer_full.toLowerCase() !== String(o.customer).toLowerCase() ? ' <span>(' + esc(o.customer_full) + ')</span>' : '') + '</div>' +
+    '<div class="ivr"><div class="ivt">' + (o.status === 'Draft' ? 'QUOTATION' : 'INVOICE') + '</div><div>No. <b>' + esc(o.no) + '</b></div><div>Date: <b>' + dmy(o.date) + '</b></div>' + (o.status === 'Draft' ? '<div>Valid until: <b>' + dmy(o.valid_until) + '</b></div>' : '') + '<div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div></div></div>' +
+    '<div class="ivto">' + (o.status === 'Draft' ? 'QUOTATION FOR' : 'INVOICE TO') + ' <b>' + esc(o.customer) + '</b>' + (o.customer_full && o.customer_full.toLowerCase() !== String(o.customer).toLowerCase() ? ' <span>(' + esc(o.customer_full) + ')</span>' : '') + '</div>' +
     '<table class="ivtab"><tr><th>#</th><th>Length</th><th>Category</th><th>Colour</th><th class="n">Price<br>($/pc)</th><th class="n">Price<br>(₦/pc)</th><th class="n">Qty</th><th class="n">Amount<br>($)</th><th class="n">Amount<br>(₦)</th></tr>' + rows +
     '<tr class="ivsum"><td colspan="6">Total</td><td class="n">' + nfmt(o.pieces, 2) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' +
     '<div class="ivtot"><div>Total in Dollar <b>$' + nfmt(o.total_usd, 2) + '</b></div><div class="big">Total in Naira <b>₦' + nfmt(o.total_ngn) + '</b></div></div>' +
@@ -1215,7 +1223,7 @@ function invoiceShare(btn){
   }).then(function(canvas){
     return new Promise(function(res){ canvas.toBlob(res, 'image/jpeg', 0.92); });
   }).then(function(blob){
-    var name = 'Invoice-' + o.no + '-' + String(o.customer).replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';
+    var name = (o.status === 'Draft' ? 'Quotation-' : 'Invoice-') + o.no + '-' + String(o.customer).replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';
     var file = new File([blob], name, { type: 'image/jpeg' });
     btn.disabled = false;
     if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: 'Invoice ' + o.no }).then(function(){ toast('Shared'); }).catch(function(){});
@@ -1666,7 +1674,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '22';
+var APP_V = '24';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
