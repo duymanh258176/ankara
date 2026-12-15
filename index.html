@@ -52,7 +52,11 @@
   .list .it:last-child{border-bottom:0} .list .it:active{background:#f7f7f7}
   .list .it > div:first-child{flex:1;min-width:0}
   .chip{display:inline-block;font-size:12px;font-weight:550;padding:1px 8px;border-radius:8px;background:#e3e3e3;color:#303030;margin-left:6px;vertical-align:1px}
-  .chip.red{background:#fedad9;color:#8e0b21} .chip.grn{background:#cdfee1;color:#0c5132} .chip.amb{background:#ffef9d;color:#4f4700}
+  .chip.red{background:#fedad9;color:#8e0b21} .chip.grn{background:#cdfee1;color:#0c5132} .chip.amb{background:#ffef9d;color:#4f4700} .chip.blu{background:#dbeafe;color:#1e3a8a}
+  .ivphotos{display:flex;gap:16px;margin-top:22px} .ivphotos img{flex:1;min-width:0;max-height:420px;object-fit:contain;border:1px solid #ddd;border-radius:6px}
+  .ivsplit{margin-top:6px;font-size:13px;color:#333} .vn .ivt{font-size:22px;letter-spacing:1px} .vn .ivr{font-size:18px} .vn .ivr b{font-size:20px}
+  .vn.many .ivtab{font-size:12px} .vn.many .ivtab td{padding:5px 6px} .vn.many .ivphotos img{max-height:260px} .vn.lots .ivtab td{padding:3px 6px} .vn.lots .ivphotos img{max-height:170px}
+  .prephotos{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0} .prephotos div{width:46%} .prephotos img{width:100%;border-radius:8px;display:block;margin-bottom:4px}
   nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;z-index:6;padding-bottom:env(safe-area-inset-bottom)}
   nav button{flex:1;border:0;background:none;padding:8px 2px 10px;font-size:11px;font-weight:550;color:#8a8a8a;font-family:inherit}
   nav button svg{display:block;margin:0 auto 3px;width:22px;height:22px;fill:currentColor}
@@ -281,6 +285,7 @@ var VI = {
   '✓ reached': '✓ đạt', 'Goal': 'Chỉ tiêu', 'Target': 'Mức cần đạt', 'Reward when reached (optional)': 'Thưởng khi đạt (không bắt buộc)', 'Edit target': 'Sửa chỉ tiêu', 'New target': 'Chỉ tiêu mới', 'Delete target': 'Xoá chỉ tiêu',
   'Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.': 'Số cái = số cái trên đơn của khách mình trong tháng. Tiền thu = tiền khách của mình trả trong tháng. Đi thu nợ = số việc đã xong.',
   '← Debts': '← Công nợ',
+  'Pre-order': 'Đặt trước', 'Pre-orders': 'Đặt trước', 'Pre-order cancelled': 'Đã huỷ đặt trước', 'Pre-order quote': 'Báo giá đặt trước', '＋ Pre-order quotation': '＋ Báo giá đặt trước', 'New pre-order quotation': 'Báo giá đặt trước mới', 'Save pre-order quotation': 'Lưu báo giá đặt trước', '✔ Customer agreed – confirm pre-order': '✔ Khách đồng ý – chốt đặt trước', '🖼 Colour photos': '🖼 Ảnh màu', '🇻🇳 Sheet for Vietnam (factory price)': '🇻🇳 Phiếu gửi Việt Nam (giá xưởng)', '🧾 Pre-order for customer (English)': '🧾 Phiếu đặt trước cho khách (tiếng Anh)', '📦 Goods arrived': '📦 Hàng đã về', '🚚 Deliver to customer': '🚚 Giao cho khách', '↺ Reopen pre-order': '↺ Mở lại đơn đặt trước', 'Cancel pre-order': 'Huỷ đặt trước', 'Ordered': 'Đặt', 'Arrived': 'Đã về', 'Arrived before': 'Đã về trước', 'Now': 'Lần này', 'Not counted in debt or stock until it is delivered.': 'Chưa tính vào nợ và kho cho tới khi giao.', 'Save stock in': 'Lưu nhập kho', 'Note for the factory (optional)': 'Ghi chú cho xưởng (nếu có)', 'Deposit ₦ (optional)': 'Đặt cọc ₦ (nếu có)', 'Factory $/pc': 'Giá xưởng $/cái', 'Stock in': 'Nhập kho', '📦 Stock in': '📦 Nhập kho', 'Waiting approval': 'Chờ duyệt', 'Recent stock in': 'Nhập kho gần đây', 'Wig model': 'Mẫu wig', 'Nothing waiting ✓': 'Không có gì chờ duyệt ✓', 'Saved in stock': 'Đã nhập kho', 'Sent to Boss for approval': 'Đã gửi sếp duyệt', 'Approved – counted in stock': 'Đã duyệt – đã cộng vào kho', 'Removed': 'Đã xoá', 'Stock in waiting approval': 'Hàng nhập chờ duyệt', 'Stock in sent to Boss': 'Hàng nhập đã gửi sếp', 'Photo saved': 'Đã lưu ảnh', 'Add a photo': 'Thêm ảnh', '✕ Remove': '✕ Xoá', 'Done': 'Xong', 'Enter how many pieces came': 'Nhập số cái đã về', 'Delivered in:': 'Đã giao trong đơn:', 
   'Orders': 'Đơn hàng', '＋ New order': '＋ Tạo đơn mới', '＋ Quotation for customer': '＋ Báo giá cho khách', 'Quotations': 'Báo giá', 'Quotation': 'Báo giá', 'New quotation': 'Báo giá mới', 'Save quotation': 'Lưu báo giá', '✔ Customer agreed – make order': '✔ Khách đồng ý – lên đơn', 'Discard quotation': 'Bỏ báo giá', 'Return': 'Hoàn hàng', '↺ Restore order (delivered)': '↺ Khôi phục đơn (đã giao)', 'Order restored – counted in the debt again': 'Đã khôi phục đơn – tính lại công nợ', '↩ Customer return': '↩ Khách hoàn hàng', 'Pieces that come back are taken off the debt and the staff KPI.': 'Số cái khách trả sẽ được trừ vào công nợ và KPI nhân viên.', 'Sold': 'Đã bán', 'Reason': 'Lý do', 'Defective – do not put back into stock': 'Hàng lỗi – không cộng lại vào kho', 'Save return': 'Lưu hoàn hàng', 'Back': 'Quay lại', 'Enter how many pieces come back': 'Nhập số cái khách trả', 'Write the reason for the return': 'Ghi lý do hoàn hàng', 'Quotation discarded': 'Đã bỏ báo giá', 'Waiting approval': 'Chờ duyệt', 'To release': 'Chờ xuất kho', 'Recent': 'Gần đây', 'Delivered': 'Đã giao', 'released': 'đã xuất kho', 'price needed': 'thiếu giá',
   '🧾 Invoice': '🧾 Hoá đơn', '✔ Approve order': '✔ Duyệt đơn', '📦 Goods released': '📦 Đã xuất kho', 'Cancel order': 'Huỷ đơn', 'From XUẤT KHO – change it there.': 'Đơn từ XUẤT KHO – sửa trong XUẤT KHO.',
   'New order': 'Đơn mới', 'Search customer': 'Tìm khách', 'Closed by': 'Người chốt', 'Boss closed': 'Sếp chốt', 'Staff closed': 'Nhân viên chốt', 'Rate (₦ per $1)': 'Tỉ giá (₦ / $1)',
@@ -986,6 +991,9 @@ function homeExtras(){
 var OR = { list: null, view: 'pending', form: null, f: null, lp: {}, cur: null };
 function fmtUsd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 function ordChip(o){
+  if (o.status === 'Preordered') return '<span class="chip blu">Pre-order</span>';
+  if (o.status === 'PreCancelled') return '<span class="chip">Pre-order cancelled</span>';
+  if (o.status === 'Draft' && o.is_pre) return '<span class="chip amb">Pre-order quote</span>';
   if (o.status === 'Cancelled') return '<span class="chip">Cancelled</span>';
   if (o.status === 'Draft') return '<span class="chip amb">Quotation</span>';
   if (/^R\d/.test(String(o.no))) return (o.status === 'Pending' ? '<span class="chip amb">Waiting approval</span>' : '') + '<span class="chip red">Return</span>';
@@ -1006,12 +1014,15 @@ function drawOrders(){
   var d = OR.list, wh = S.user.role === 'Warehouse', boss = S.user.role === 'Boss';
   var pend = d.orders.filter(function(o){ return o.status === 'Pending'; });
   var drafts = d.drafts || [];
-  var list = OR.view === 'pending' ? pend : OR.view === 'quotes' ? drafts : d.orders;
+  var pres = d.preorders || [];
+  var list = OR.view === 'pending' ? pend : OR.view === 'quotes' ? drafts : OR.view === 'pre' ? pres : d.orders;
   var h = '<div class="card"><button class="btn green full" style="padding:14px;font-size:16px" onclick="orderNew()">＋ New order</button>' +
     (wh ? '' : '<div style="height:8px"></div><button class="btn sec full" onclick="orderNew(null,true)">＋ Quotation for customer</button>') +
+    (wh || boss ? '<div style="height:8px"></div><button class="btn sec full" onclick="orderNew(null,true,true)">＋ Pre-order quotation</button>' : '') +
     '<div class="tabs" style="margin:12px 0 0">' +
     '<button class="' + (OR.view === 'pending' ? 'on' : '') + '" onclick="OR.view=\'pending\';drawOrders()">' + (wh ? 'To release' : 'Waiting approval') + ' <small>' + pend.length + '</small></button>' +
-    (wh ? '' : '<button class="' + (OR.view === 'quotes' ? 'on' : '') + '" onclick="OR.view=\'quotes\';drawOrders()">Quotations <small>' + drafts.length + '</small></button>') +
+    '<button class="' + (OR.view === 'quotes' ? 'on' : '') + '" onclick="OR.view=\'quotes\';drawOrders()">Quotations <small>' + drafts.length + '</small></button>' +
+    (wh || boss ? '<button class="' + (OR.view === 'pre' ? 'on' : '') + '" onclick="OR.view=\'pre\';drawOrders()">Pre-orders <small>' + pres.length + '</small></button>' : '') +
     '<button class="' + (OR.view === 'recent' ? 'on' : '') + '" onclick="OR.view=\'recent\';drawOrders()">Recent</button></div></div>';
   h += '<div class="card list">' + (list.map(function(o){
     var sub = [dmy(o.date), o.pieces + ' pcs'];
@@ -1031,8 +1042,11 @@ function orderOpen(id){
 }
 function showOrder(oid){ orderOpen(oid); }
 function orderDetail(o){
+  if (o.status === 'Preordered' || o.status === 'PreCancelled') return preDetail(o);
   var wh = S.user.role === 'Warehouse';
-  var h = '<h3 style="margin:0 0 4px">' + (o.status === 'Draft' ? 'Quotation ' : 'Order ') + esc(o.no) + ordChip(o) + '</h3>' +
+  var h = '<h3 style="margin:0 0 4px">' + (o.status === 'Draft' ? (o.is_pre ? 'Pre-order quote ' : 'Quotation ') : 'Order ') + esc(o.no) + ordChip(o) + '</h3>' +
+    (o.pre_no && !o.is_pre ? '<div class="muted">🛫 Delivery for pre-order ' + esc(o.pre_no) + '</div>' : '') +
+    (o.is_pre && o.deposit_ngn && !wh ? '<div class="muted">Deposit ' + ngn(o.deposit_ngn) + '</div>' : '') +
     '<div class="muted">' + dmy(o.date) + ' · ' + esc(o.customer) + (o.staff ? ' · 👤 ' + esc(o.staff) : '') + (o.closed_by && o.closed_by !== 'Legacy' ? ' · ' + esc(o.closed_by) + ' closed' : '') + '</div>' +
     (!wh && o.rate ? '<div class="muted">Rate ₦' + Number(o.rate).toLocaleString('en-US') + ' / $1</div>' : '') +
     (o.notes ? '<div class="muted">📝 ' + esc(o.notes) + '</div>' : '') +
@@ -1043,7 +1057,8 @@ function orderDetail(o){
   if (o.status === 'Pending') h += '<div class="muted" style="margin-top:8px">' + (o.released ? '✓ Goods released by the warehouse' : 'Not released from the warehouse yet') + ' · ' + 'Boss approval needed</div>';
   var b = [];
   if (o.can.invoice) b.push('<button class="btn green full" onclick="invoiceShow()">🧾 ' + (o.status === 'Draft' ? 'Quotation' : 'Invoice') + '</button>');
-  if (o.can.confirm) b.push('<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – make order</button>');
+  if (o.can.confirm) b.push(o.is_pre ? '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – confirm pre-order</button>' : '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – make order</button>');
+  if (o.is_pre && o.status === 'Draft' && (S.user.role === 'Boss' || wh)) b.push('<button class="btn sec full" onclick="prePhotos()">🖼 Colour photos</button>');
   if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Approve order</button>');
   if (o.can.release) b.push('<button class="btn full" onclick="orderAct(\'release\')">📦 Goods released</button>');
   if (o.can.edit) b.push('<button class="btn sec full" onclick="orderEdit()">Edit</button>');
@@ -1058,10 +1073,11 @@ function orderAct(a){
   if (a === 'cancel' && !confirm('Cancel order ' + OR.cur.no + '?')) return;
   if (a === 'restore' && !confirm('Restore order ' + OR.cur.no + ' as delivered?')) return;
   if (a === 'discard' && !confirm('Discard quotation ' + OR.cur.no + '?')) return;
-  if (a === 'confirm' && !confirm('Customer agreed? Make quotation ' + OR.cur.no + ' a real order dated today?')) return;
+  if (a === 'confirm' && !confirm(OR.cur.is_pre ? 'Customer agreed? Confirm pre-order (it gets the next number for Vietnam)?' : 'Customer agreed? Make quotation ' + OR.cur.no + ' a real order dated today?')) return;
+  if (a === 'precancel' && !confirm('Cancel pre-order ' + OR.cur.no + '? Goods that already came stay in stock.')) return;
   api('apiOrderAction', OR.cur.id, a).then(function(o){
-    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Marked as released' : a === 'confirm' ? 'Order ' + o.no + (o.status === 'Pending' ? ' sent to Boss' : ' saved') : a === 'discard' ? 'Quotation discarded' : a === 'restore' ? 'Order restored – counted in the debt again' : 'Cancelled');
-    if (a === 'confirm') OR.view = o.status === 'Pending' ? 'pending' : 'recent';
+    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Marked as released' : a === 'confirm' ? (o.status === 'Preordered' ? 'Pre-order ' + o.no + ' confirmed' : 'Order ' + o.no + (o.status === 'Pending' ? ' sent to Boss' : ' saved')) : a === 'precancel' ? 'Pre-order cancelled' : a === 'discard' ? 'Quotation discarded' : a === 'restore' ? 'Order restored – counted in the debt again' : 'Cancelled');
+    if (a === 'confirm') OR.view = o.status === 'Preordered' ? 'pre' : o.status === 'Pending' ? 'pending' : 'recent';
     orderDetail(o); orderRefresh();
   });
 }
@@ -1092,15 +1108,15 @@ function returnSave(btn){
 function orderRefresh(){ OR.list = null; cacheSet(cacheKey('apiOrders', ['all']), null); if (S.tab === 'orders' && !OR.editing) renderOrders(); S.debts = null; }
 
 /* ----- form ----- */
-function orderNew(cid, draft){
-  OR.editing = { id: null, draft: !!draft }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', notes: '', lines: [] };
+function orderNew(cid, draft, pre){
+  OR.editing = { id: null, draft: !!draft, pre: !!pre }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', notes: '', deposit_ngn: '', lines: [] };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
 }
 function orderEdit(){
   var o = OR.cur; closeModal();
-  OR.editing = { id: o.id, no: o.no, draft: o.status === 'Draft' };
-  OR.f = { customer_id: o.customer_id, staff_id: o.staff_id, closed_by: o.closed_by === 'Staff' ? 'Staff' : 'Boss', date: o.date, rate: o.rate || '', notes: o.notes || '',
-    lines: o.lines.map(function(l){ return { grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color, qty: l.qty, unit_price_usd: l.unit_price_usd == null ? '' : l.unit_price_usd }; }) };
+  OR.editing = { id: o.id, no: o.no, draft: o.status === 'Draft', pre: !!o.is_pre };
+  OR.f = { customer_id: o.customer_id, staff_id: o.staff_id, closed_by: o.closed_by === 'Staff' ? 'Staff' : 'Boss', date: o.date, rate: o.rate || '', notes: o.notes || '', deposit_ngn: o.deposit_ngn || '',
+    lines: o.lines.map(function(l){ return { grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color, qty: l.qty, unit_price_usd: l.unit_price_usd == null ? '' : l.unit_price_usd, factory_price_usd: l.factory_price_usd == null ? '' : l.factory_price_usd }; }) };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
 }
 function blankLine(prev){
@@ -1119,7 +1135,7 @@ function drawOrderForm(){
   if (!f.rate && d.rate && boss) f.rate = d.rate.rate;
   if (!f.date) f.date = d.today;
   var custOpts = '<option value="">Choose customer…</option>' + d.customers.map(function(c){ return '<option value="' + c.customer_id + '"' + (c.customer_id === f.customer_id ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
-  var h = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">' + (OR.editing.draft ? (OR.editing.id ? 'Edit quotation ' + esc(OR.editing.no) : 'New quotation') : OR.editing.id ? 'Edit order ' + esc(OR.editing.no) : 'New order') + '</h3><button class="btn sec sm" onclick="orderFormClose()">Close</button></div>' +
+  var h = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">' + (OR.editing.pre ? (OR.editing.id ? 'Edit pre-order ' + esc(OR.editing.no) : 'New pre-order quotation') : OR.editing.draft ? (OR.editing.id ? 'Edit quotation ' + esc(OR.editing.no) : 'New quotation') : OR.editing.id ? 'Edit order ' + esc(OR.editing.no) : OR.editing.preorder_id ? 'Deliver pre-order ' + esc(OR.editing.pre_no) : 'New order') + '</h3><button class="btn sec sm" onclick="orderFormClose()">Close</button></div>' +
     '<label>Customer</label><input id="ofq" placeholder="Search customer" oninput="orderCustFilter(this.value)" style="margin-bottom:6px"><select id="ofc" onchange="orderCust(this.value)">' + custOpts + '</select>';
   if (boss || wh) h += '<label>Staff</label><select id="ofs" onchange="OR.f.staff_id=this.value"><option value="">(customer\'s staff)</option>' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '"' + (s.staff_id === f.staff_id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>';
   if (boss) {
@@ -1142,12 +1158,15 @@ function drawOrderForm(){
       '<div><label>Colour</label><input list="ofcolors" value="' + esc(l.color) + '" onchange="orderLine(' + i + ',\'color\',this.value)"></div>' +
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="orderLine(' + i + ',\'qty\',this.value,1)"></div>' +
       (wh ? '' : '<div><label>Price $/pc</label><input type="number" inputmode="decimal" id="olp' + i + '" value="' + esc(l.unit_price_usd) + '" oninput="orderLine(' + i + ',\'unit_price_usd\',this.value,1)"></div>') +
+      (boss && OR.editing.pre ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
       '</div>' + (wh ? '' : '<div class="muted" id="olh' + i + '">' + lineHint(l) + '</div>') + '</div>';
   });
   h += '<div class="card"><button class="btn sec full" onclick="orderLineAdd()">＋ Add item</button>' +
-    '<label>Note (optional)</label><input maxlength="300" value="' + esc(f.notes) + '" oninput="OR.f.notes=this.value">' +
+    '<label>' + (OR.editing.pre ? 'Note for the factory (optional)' : 'Note (optional)') + '</label><input maxlength="300" value="' + esc(f.notes) + '" oninput="OR.f.notes=this.value">' +
+    (OR.editing.pre && !wh ? '<label>Deposit ₦ (optional)</label><input type="number" inputmode="decimal" value="' + esc(f.deposit_ngn) + '" oninput="OR.f.deposit_ngn=this.value"><div class="muted">The deposit is taken off the debt when you record it in the income/expense file with the customer name (like any payment).</div>' : '') +
+    (OR.editing.preorder_id ? '<div class="muted" style="margin-top:8px">🛫 Delivery for pre-order ' + esc(OR.editing.pre_no) + ' – quantities and prices are suggested (latest price list); change them if needed.</div>' : '') +
     '<div id="oftot" style="margin:14px 0 10px"></div>' +
-    '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderSave(this)">' + (OR.editing.id ? 'Save changes' : OR.editing.draft ? 'Save quotation' : boss ? 'Save order' : 'Send to Boss for approval') + '</button>' +
+    '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderSave(this)">' + (OR.editing.id ? 'Save changes' : OR.editing.pre ? 'Save pre-order quotation' : OR.editing.draft ? 'Save quotation' : boss ? 'Save order' : 'Send to Boss for approval') + '</button>' +
     (boss || OR.editing.id ? '' : '<div class="muted" style="margin-top:8px">Boss approves the order; it is then added to the customer\'s debt.</div>') + '</div>';
   $('app').innerHTML = isWide() ? '<div style="max-width:900px">' + h + '</div>' : h;
   orderTotals();
@@ -1196,12 +1215,13 @@ function orderSave(btn){
   var f = OR.f;
   if (!f.customer_id) { toast('Choose the customer'); return; }
   btn.disabled = true;
-  var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: f.lines, draft: !!OR.editing.draft };
+  var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: f.lines, draft: !!OR.editing.draft,
+    preorder: !!OR.editing.pre, deposit_ngn: f.deposit_ngn, preorder_id: OR.editing.preorder_id || '' };
   var call = OR.editing.id ? api('apiOrderUpdate', OR.editing.id, p) : api('apiOrderCreate', p);
   call.then(function(o){
     OR.editing = null; OR.cur = o; OR.form = null; cacheSet(cacheKey('apiOrderForm', []), null);
-    toast(o.status === 'Draft' ? 'Quotation ' + o.no + ' saved' : o.status === 'Pending' ? 'Order ' + o.no + ' sent to Boss' : 'Order ' + o.no + ' saved');
-    OR.view = o.status === 'Draft' ? 'quotes' : o.status === 'Pending' ? 'pending' : 'recent'; orderRefresh(); renderOrders(); orderDetail(o); $('modal').style.display = 'flex';
+    toast(o.status === 'Draft' ? 'Quotation ' + o.no + ' saved' : o.status === 'Preordered' ? 'Pre-order ' + o.no + ' saved' : o.status === 'Pending' ? 'Order ' + o.no + ' sent to Boss' : 'Order ' + o.no + ' saved');
+    OR.view = o.status === 'Draft' ? 'quotes' : o.status === 'Preordered' ? 'pre' : o.status === 'Pending' ? 'pending' : 'recent'; orderRefresh(); renderOrders(); orderDetail(o); $('modal').style.display = 'flex';
   }).catch(function(){ btn.disabled = false; });
 }
 
@@ -1209,29 +1229,30 @@ function orderSave(btn){
 function nfmt(v, dec){ return Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec == null ? 0 : dec }); }
 function invoiceHtml(o){
   var iv = o.invoice || {}, rate = Number(o.rate) || 0;
-  var rows = o.lines.map(function(l, i){
-    var cat = [l.texture, l.grade].filter(Boolean).join(' ') + (l.type !== 'Bundle' ? ' ' + l.type + (l.lace_size ? ' ' + l.lace_size : '') : '');
+  var L = sheetLines(o.lines);
+  var rows = L.map(function(l, i){
+    var cat = sheetCat(l);
     var p = Number(l.unit_price_usd) || 0;
-    return '<tr><td>' + (i + 1) + '</td><td>' + esc(l.length) + '"</td><td>' + esc(cat) + '</td><td>' + esc(l.color) + '</td><td class="n">' + nfmt(p, 2) + '</td><td class="n">' + nfmt(p * rate) + '</td>' +
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(cat) + '</td><td>' + esc(l.length) + '"</td><td>' + esc(l.color) + '</td><td class="n">' + nfmt(p, 2) + '</td><td class="n">' + nfmt(p * rate) + '</td>' +
       '<td class="n">' + nfmt(l.qty, 2) + '</td><td class="n">' + nfmt(l.amount_usd, 2) + '</td><td class="n">' + nfmt(l.amount_ngn) + '</td></tr>';
   }).join('');
   return '<div class="inv" id="invpage">' +
     '<div class="ivh"><div class="ivl"><img src="data:image/png;base64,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" alt=""><div><div class="ivc">' + esc(String(iv.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
-    '<div class="ivr"><div class="ivt">' + (o.status === 'Draft' ? 'QUOTATION' : 'INVOICE') + '</div><div>No. <b>' + esc(o.no) + '</b></div><div>Date: <b>' + dmy(o.date) + '</b></div>' + (o.status === 'Draft' ? '<div>Valid until: <b>' + dmy(o.valid_until) + '</b></div>' : '') + '<div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div></div></div>' +
-    '<div class="ivto">' + (o.status === 'Draft' ? 'QUOTATION FOR' : 'INVOICE TO') + ' <b>' + esc(o.customer) + '</b>' + (o.customer_full && o.customer_full.toLowerCase() !== String(o.customer).toLowerCase() ? ' <span>(' + esc(o.customer_full) + ')</span>' : '') + '</div>' +
-    '<table class="ivtab"><tr><th>#</th><th>Length</th><th>Category</th><th>Colour</th><th class="n">Price<br>($/pc)</th><th class="n">Price<br>(₦/pc)</th><th class="n">Qty</th><th class="n">Amount<br>($)</th><th class="n">Amount<br>(₦)</th></tr>' + rows +
-    '<tr class="ivsum"><td colspan="6">Total</td><td class="n">' + nfmt(o.pieces, 2) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' +
+    '<div class="ivr"><div class="ivt">' + (o.status === 'Draft' ? 'QUOTATION' : o.status === 'Preordered' ? 'PRE-ORDER' : 'INVOICE') + '</div><div>No. <b>' + esc(o.no) + '</b></div><div>Date: <b>' + dmy(o.date) + '</b></div>' + (o.status === 'Draft' ? '<div>Valid until: <b>' + dmy(o.valid_until) + '</b></div>' : '') + '<div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div></div></div>' +
+    '<div class="ivto">' + (o.status === 'Draft' ? 'QUOTATION FOR' : o.status === 'Preordered' ? 'PRE-ORDER FOR' : 'INVOICE TO') + ' <b>' + esc(o.customer) + '</b>' + (o.customer_full && o.customer_full.toLowerCase() !== String(o.customer).toLowerCase() ? ' <span>(' + esc(o.customer_full) + ')</span>' : '') + '</div>' +
+    '<table class="ivtab"><tr><th>#</th><th>Category</th><th>Length</th><th>Colour</th><th class="n">Price<br>($/pc)</th><th class="n">Price<br>(₦/pc)</th><th class="n">Qty</th><th class="n">Amount<br>($)</th><th class="n">Amount<br>(₦)</th></tr>' + rows +
+    '<tr class="ivsum"><td colspan="6">Total</td><td class="n">' + nfmt(o.pieces, 2) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' + sheetSplit(L) +
     '<div class="ivtot"><div>Total in Dollar <b>$' + nfmt(o.total_usd, 2) + '</b></div><div class="big">Total in Naira <b>₦' + nfmt(o.total_ngn) + '</b></div></div>' +
     '<div class="ivbank"><div class="k2">Payment to</div><b>' + esc(iv.bank_name) + '</b><br>Account no: <b>' + esc(iv.bank_account_no) + '</b><br>Account name: <b>' + esc(iv.bank_account_name) + '</b></div>' +
-    '<div class="ivsig"><div><div class="line"></div>Goods received by (name &amp; signature)</div><div><div class="line"></div>Date</div></div>' +
+    (o.status === 'Preordered' ? (o.deposit_ngn ? '<div class="ivbank"><div class="k2">Deposit</div><b>₦' + nfmt(o.deposit_ngn) + '</b></div>' : '') : '<div class="ivsig"><div><div class="line"></div>Goods received by (name &amp; signature)</div><div><div class="line"></div>Date</div></div>') +
     '<div class="ivthx">Thank you for your business!</div></div>';
 }
-function invoiceShow(){
-  var o = OR.cur; closeModal();
+function invoiceShow(html, name){
+  var o = OR.cur; closeModal(); OR.ivName = typeof html === 'string' ? name : null;
   var ov = $('invov'); if (!ov) { ov = document.createElement('div'); ov.id = 'invov'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="invbar"><button class="btn sec sm" onclick="invoiceClose()">← Back</button><span style="flex:1"></span>' +
     '<button class="btn green sm" onclick="invoiceShare(this)">Share image</button><button class="btn green sm" onclick="invoiceSharePdf(this)">Share PDF</button><button class="btn sec sm" onclick="window.print()">Print</button></div>' +
-    '<div class="invwrap"><div class="invscale">' + invoiceHtml(o) + '</div></div>';
+    '<div class="invwrap"><div class="invscale">' + (typeof html === 'string' ? html : invoiceHtml(o)) + '</div></div>';
   ov.style.display = 'block'; document.body.classList.add('invmode'); invoiceFit();
 }
 function invoiceFit(){
@@ -1250,7 +1271,7 @@ function invoiceCanvas(){
     return html2canvas(clone, { scale: 3, backgroundColor: '#ffffff', useCORS: true }).then(function(c){ document.body.removeChild(box); return c; }, function(e){ document.body.removeChild(box); throw e; });
   });
 }
-function invoiceName(o, ext){ return (o.status === 'Draft' ? 'Quotation-' : 'Invoice-') + o.no + '-' + String(o.customer).replace(/[^A-Za-z0-9]+/g, '_') + '.' + ext; }
+function invoiceName(o, ext){ if (OR.ivName) return OR.ivName + '.' + ext; return (o.status === 'Draft' ? 'Quotation-' : o.status === 'Preordered' ? 'Pre-order-' : 'Invoice-') + o.no + '-' + String(o.customer).replace(/[^A-Za-z0-9]+/g, '_') + '.' + ext; }
 function shareFile(blob, name, type, title){
   var file = new File([blob], name, { type: type });
   if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: title }).then(function(){ toast('Shared'); }).catch(function(){});
@@ -1273,6 +1294,179 @@ function invoiceSharePdf(btn){
     doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, w, w * canvas.height / canvas.width);
     btn.disabled = false; return shareFile(doc.output('blob'), invoiceName(o, 'pdf'), 'application/pdf', 'Invoice ' + o.no);
   }).catch(function(e){ btn.disabled = false; toast('Could not make the PDF: ' + (e.message || e), 5000); });
+}
+
+/* ---------------- pre-orders (đặt trước) ---------------- */
+function preDetail(o){
+  var boss = S.user.role === 'Boss', wh = S.user.role === 'Warehouse', can = o.can || {};
+  var h = '<h3 style="margin:0 0 4px">Pre-order ' + esc(o.no) + ordChip(o) + '</h3>' +
+    '<div class="muted">' + dmy(o.date) + ' · ' + esc(o.customer) + (o.staff ? ' · 👤 ' + esc(o.staff) : '') + '</div>' +
+    (o.deposit_ngn && !wh ? '<div class="muted">Deposit ' + ngn(o.deposit_ngn) + '</div>' : '') +
+    (o.notes ? '<div class="muted">📝 ' + esc(o.notes) + '</div>' : '') +
+    (o.photo_count ? '<div class="muted">🖼 ' + o.photo_count + ' colour photo(s)</div>' : '') +
+    '<table style="margin-top:10px"><tr><th>Item</th><th class="n">Ordered</th><th class="n">Arrived</th><th class="n">Delivered</th></tr>' +
+    o.lines.map(function(l){ return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td><td class="n">' + (l.received || 0) + '</td><td class="n">' + (l.delivered || 0) + '</td></tr>'; }).join('') + '</table>';
+  if (o.deliveries && o.deliveries.length) h += '<div class="muted" style="margin-top:8px">Delivered in: ' + o.deliveries.map(function(d){ return '<a href="#" onclick="orderOpen(\'' + d.id + '\');return false">' + esc(d.no) + '</a> (' + dmy(d.date) + ')'; }).join(', ') + '</div>';
+  h += '<div class="muted" style="margin-top:8px">Not counted in debt or stock until it is delivered.</div>';
+  var b = [];
+  if (can.vn) b.push('<button class="btn green full" onclick="preVnShow()">🇻🇳 Sheet for Vietnam (factory price)</button>');
+  if (can.invoice) b.push('<button class="btn sec full" onclick="invoiceShow()">🧾 Pre-order for customer (English)</button>');
+  if (can.receive) b.push('<button class="btn full" onclick="preReceive()">📦 Goods arrived</button>');
+  if (can.deliver) b.push('<button class="btn full" onclick="preDeliver(this)">🚚 Deliver to customer</button>');
+  if (can.photos) b.push('<button class="btn sec full" onclick="prePhotos()">🖼 Colour photos</button>');
+  if (can.edit) b.push('<button class="btn sec full" onclick="orderEdit()">Edit</button>');
+  if (can.reopen) b.push('<button class="btn sec full" onclick="orderAct(\'reopen\')">↺ Reopen pre-order</button>');
+  if (can.precancel) b.push('<button class="btn sec full" style="color:var(--red)" onclick="orderAct(\'precancel\')">Cancel pre-order</button>');
+  modal(h + '<div style="height:12px"></div>' + b.join('<div style="height:8px"></div>') + '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Close</button>');
+}
+/* sheet for Vietnam: same frame as the invoice, Vietnamese, factory price, 1–2 colour photos */
+/* order sheets list bundles first (by texture, then length), then closures, then frontals */
+function sheetLines(lines){
+  var T = ['Bone Straight', 'Bounce', 'Deep Wave', 'Body Wave'], K = { Bundle: 0, Closure: 1, Frontal: 2 };
+  var ti = function(t){ var i = T.indexOf(t); return i < 0 ? 9 : i; }, ki = function(t){ return K[t] == null ? 3 : K[t]; };
+  return lines.slice().sort(function(a, b){ return ki(a.type) - ki(b.type) || ti(a.texture) - ti(b.texture) || String(a.texture).localeCompare(String(b.texture)) ||
+    (Number(a.length) || 0) - (Number(b.length) || 0) || String(a.lace_size || '').localeCompare(String(b.lace_size || '')) || String(a.color).localeCompare(String(b.color)); });
+}
+function sheetCat(l){ return [l.texture, l.grade].filter(Boolean).join(' ') + ' ' + (l.type === 'Bundle' ? 'Bundle' : l.type + (l.lace_size ? ' ' + l.lace_size : '')); }
+function sheetSplit(lines, vi){
+  var b = 0, c = 0; lines.forEach(function(l){ if (l.type === 'Bundle') b += Number(l.qty) || 0; else c += Number(l.qty) || 0; });
+  return b && c ? '<div class="ivsplit">Bundle: <b>' + nfmt(b, 2) + '</b> · Closure/Frontal: <b>' + nfmt(c, 2) + '</b></div>' : '';
+}
+function vnHtml(o, photos){
+  var tot = 0, pcs = 0, L = sheetLines(o.lines);
+  var rows = L.map(function(l, i){
+    var cat = sheetCat(l);
+    var p = Number(l.factory_price_usd) || 0; tot += p * l.qty; pcs += Number(l.qty) || 0;
+    return '<tr><td>' + (i + 1) + '</td><td>' + esc(cat) + '</td><td>' + esc(l.length) + '"</td><td>' + esc(l.color) + '</td><td class="n">' + nfmt(l.qty, 2) + '</td>' +
+      '<td class="n">' + (p ? nfmt(p, 2) : '') + '</td><td class="n">' + (p ? nfmt(p * l.qty, 2) : '') + '</td></tr>';
+  }).join('');
+  var iv = o.invoice || {};
+  var n = o.lines.length;
+  return '<div class="inv vn' + (n > 22 ? ' many lots' : n > 10 ? ' many' : '') + '" id="invpage">' +
+    '<div class="ivh"><div class="ivl"><img src="data:image/png;base64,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" alt=""><div><div class="ivc">' + esc(String(iv.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
+    '<div class="ivr"><div class="ivt">ĐƠN ĐẶT HÀNG</div><div>Đơn số <b>' + esc(o.no) + '</b></div><div>Ngày đặt: <b>' + dmy(o.date) + '</b></div></div></div>' +
+    '<div class="ivto">KHÁCH HÀNG <b>' + esc(o.customer) + '</b></div>' +
+    '<table class="ivtab"><tr><th>#</th><th>Loại</th><th>Dài</th><th>Màu</th><th class="n">Số lượng</th><th class="n">Giá xưởng<br>($/cái)</th><th class="n">Thành tiền<br>($)</th></tr>' + rows +
+    '<tr class="ivsum"><td colspan="4">Tổng</td><td class="n">' + nfmt(pcs, 2) + '</td><td></td><td class="n">' + (tot ? '$' + nfmt(tot, 2) : '') + '</td></tr></table>' + sheetSplit(L) +
+    (o.notes ? '<div class="ivbank"><div class="k2">Ghi chú cho xưởng</div>' + esc(o.notes) + '</div>' : '') +
+    (photos && photos.length ? '<div class="ivphotos">' + photos.slice(0, 2).map(function(p){ return '<img src="' + p.data + '" alt="">'; }).join('') + '</div>' : '') +
+    '</div>';
+}
+function preVnShow(){
+  var o = OR.cur; toast('Loading…', 4000);
+  api('apiOrderPhotos', o.id).then(function(ph){ invoiceShow(vnHtml(o, ph), 'Don-so-' + o.no + '-' + String(o.customer).replace(/[^A-Za-z0-9]+/g, '_')); });
+}
+/* colour photos: up to 2 per pre-order */
+function prePhotos(){
+  var o = OR.cur; modal('<div class="loading">Loading…</div>');
+  api('apiOrderPhotos', o.id).then(function(ph){ prePhotosDraw(ph); }).catch(function(){ closeModal(); });
+}
+function prePhotosDraw(ph){
+  var o = OR.cur;
+  modal('<h3 style="margin:0 0 4px">Colour photos · ' + esc(o.no) + '</h3><div class="muted">1–2 photos for the whole order (the wig, or the style and colour). They go on the sheet for Vietnam.</div>' +
+    '<div class="prephotos">' + ph.map(function(p){ return '<div><img src="' + p.data + '" alt=""><button class="btn sec sm" onclick="prePhotoDel(\'' + p.id + '\')">✕ Remove</button></div>'; }).join('') + '</div>' +
+    (ph.length < 2 ? '<label>Add a photo</label><input type="file" accept="image/*" onchange="prePhotoAdd(this)">' : '') +
+    '<div id="phprog" class="muted"></div><div style="height:12px"></div><button class="btn sec full" onclick="orderOpen(OR.cur.id)">Done</button>');
+}
+function photoDataUrl(f){
+  return new Promise(function(res, rej){
+    var img = new Image(), url = URL.createObjectURL(f);
+    img.onload = function(){ var k = Math.min(1, 1280 / Math.max(img.width, img.height)), c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(url); res(c.toDataURL('image/jpeg', 0.85)); };
+    img.onerror = function(){ URL.revokeObjectURL(url); rej(new Error('Not a picture')); }; img.src = url;
+  });
+}
+function prePhotoAdd(inp){
+  var f = inp.files && inp.files[0]; if (!f) return; $('phprog').textContent = 'Uploading…'; inp.disabled = true;
+  photoDataUrl(f).then(function(d){ return api('apiOrderPhotoAdd', OR.cur.id, d); }).then(function(ph){ toast('Photo saved'); prePhotosDraw(ph); }).catch(function(){ inp.disabled = false; $('phprog').textContent = ''; });
+}
+function prePhotoDel(id){ if (!confirm('Remove this photo?')) return; api('apiOrderPhotoDel', OR.cur.id, id).then(prePhotosDraw); }
+/* goods arrived for a pre-order */
+function preReceive(){
+  var o = OR.cur;
+  var rows = o.lines.map(function(l, i){ var left = Math.max(0, l.qty - (l.received || 0));
+    return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td><td class="n">' + (l.received || 0) + '</td><td class="n"><input type="number" inputmode="decimal" min="0" id="pr' + i + '" value="' + left + '" style="width:70px"></td></tr>'; }).join('');
+  modal('<h3 style="margin:0 0 4px">Goods arrived · pre-order ' + esc(o.no) + '</h3><div class="muted">Check what came. All there → save as it is. Fewer → change the number (e.g. 10 → 8).</div>' +
+    '<table style="margin-top:10px"><tr><th>Item</th><th class="n">Ordered</th><th class="n">Arrived before</th><th class="n">Now</th></tr>' + rows + '</table>' +
+    '<label>Note (optional)</label><input id="prnote" maxlength="200">' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="preReceiveSave(this)">Save stock in</button><div style="height:8px"></div><button class="btn sec full" onclick="orderDetail(OR.cur)">Back</button>');
+}
+function preReceiveSave(btn){
+  var o = OR.cur, lines = [];
+  o.lines.forEach(function(l, i){ var q = Number($('pr' + i).value) || 0; if (q) lines.push({ grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color, qty: q }); });
+  if (!lines.length) { toast('Enter how many pieces came'); return; }
+  btn.disabled = true;
+  api('apiStockIn', { preorder_id: o.id, lines: lines, note: $('prnote').value }).then(function(r){
+    toast(S.user.role === 'Boss' ? 'Saved in stock' : 'Sent to Boss for approval'); orderOpen(o.id); STK.list = r;
+  }).catch(function(){ btn.disabled = false; });
+}
+/* deliver: a normal order (number by date), quantities suggested, prices from the latest price list */
+function preDeliver(btn){
+  var o = OR.cur; btn.disabled = true;
+  api('apiPreorderPrices', o.id).then(function(pr){
+    closeModal();
+    OR.editing = { id: null, draft: false, preorder_id: o.id, pre_no: o.no };
+    OR.f = { customer_id: o.customer_id, staff_id: o.staff_id, closed_by: 'Boss', date: '', rate: '', notes: '',
+      lines: o.lines.map(function(l, i){ return { grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color,
+        qty: Math.max(0, l.qty - (l.delivered || 0)), unit_price_usd: pr[i] && pr[i].price != null ? pr[i].price : '' }; }).filter(function(l){ return l.qty > 0; }) };
+    if (!OR.f.lines.length) OR.f.lines = o.lines.map(function(l){ return { grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color, qty: '', unit_price_usd: '' }; });
+    if (S.tab !== 'orders') go('orders'); else drawOrderForm();
+  }).catch(function(){ btn.disabled = false; });
+}
+
+/* ---------------- stock in (Nhập kho) ---------------- */
+var STK = { list: null, lines: null, note: '' };
+function stkBlank(prev){ return prev ? { grade: prev.grade, texture: prev.texture, type: prev.type, lace_size: prev.lace_size, length: '', color: prev.color, wig: prev.wig || '', qty: '' } : { grade: 'SD', texture: 'Bone Straight', type: 'Bundle', lace_size: '', length: '', color: 'Natural', wig: '', qty: '' }; }
+function renderStockIn(){
+  if (!OR.form) { $('app').innerHTML = '<div class="loading">Loading…</div>'; cached('apiOrderForm', [], function(d){ OR.form = d; if (S.tab === 'stockin') renderStockIn(); }).catch(function(){}); return; }
+  if (!STK.lines) STK.lines = [stkBlank()];
+  var d = OR.form, boss = S.user.role === 'Boss';
+  var h = '<div class="card"><h3 style="margin:0 0 4px">📦 Stock in</h3><div class="muted">Goods for a pre-order: open the pre-order (Orders → Pre-orders) and tap "Goods arrived". This screen is for normal stock.' + (boss ? '' : ' Boss approves before it counts.') + '</div></div>';
+  h += '<datalist id="stkcolors">' + d.colors.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
+  STK.lines.forEach(function(l, i){
+    var sel = function(list, v, key){ return '<select onchange="stkLine(' + i + ',\'' + key + '\',this.value)">' + list.map(function(x){ return '<option' + (String(x) === String(v) ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; };
+    var types = d.types.indexOf('Wig') < 0 ? d.types.concat(['Wig']) : d.types;
+    h += '<div class="card oline"><div class="row" style="justify-content:space-between"><b>Item ' + (i + 1) + '</b>' + (STK.lines.length > 1 ? '<button class="btn sec sm" onclick="STK.lines.splice(' + i + ',1);renderStockIn()">✕</button>' : '') + '</div><div class="ogrid">' +
+      '<div><label>Type</label>' + sel(types, l.type, 'type') + '</div>' +
+      (l.type === 'Wig' ? '<div><label>Wig model</label><input value="' + esc(l.wig) + '" onchange="stkLine(' + i + ',\'wig\',this.value,1)"></div>' :
+        '<div><label>Grade</label>' + sel(d.grades, l.grade, 'grade') + '</div><div><label>Texture</label>' + sel(d.textures, l.texture, 'texture') + '</div>' +
+        (l.type !== 'Bundle' ? '<div><label>Lace</label>' + sel([''].concat(d.laces), l.lace_size, 'lace_size') + '</div>' : '') +
+        '<div><label>Length</label><select onchange="stkLine(' + i + ',\'length\',this.value)"><option value="">–</option>' + d.lengths.map(function(x){ return '<option value="' + x + '"' + (Number(l.length) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select></div>' +
+        '<div><label>Colour</label><input list="stkcolors" value="' + esc(l.color) + '" onchange="stkLine(' + i + ',\'color\',this.value,1)"></div>') +
+      '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="stkLine(' + i + ',\'qty\',this.value,1)"></div></div></div>';
+  });
+  h += '<div class="card"><button class="btn sec full" onclick="STK.lines.push(stkBlank(STK.lines[STK.lines.length-1]));renderStockIn()">＋ Add item</button>' +
+    '<label>Note (optional)</label><input maxlength="200" value="' + esc(STK.note) + '" oninput="STK.note=this.value">' +
+    '<div style="height:12px"></div><button class="btn green full" style="padding:14px;font-size:16px" onclick="stkSave(this)">' + (boss ? 'Save stock in' : 'Send to Boss for approval') + '</button></div>';
+  h += '<div class="card"><h3>Waiting approval</h3><div id="stkpend" class="loading">Loading…</div></div><div class="card"><h3>Recent stock in</h3><div id="stkrecent" class="loading">Loading…</div></div>';
+  $('app').innerHTML = isWide() ? '<div style="max-width:900px">' + h + '</div>' : h;
+  stkLoad();
+}
+function stkLine(i, k, v, soft){ var l = STK.lines[i]; l[k] = v; if (k === 'type' && v === 'Bundle') l.lace_size = ''; if (!soft) renderStockIn(); }
+function stkSave(btn){
+  var lines = STK.lines.filter(function(l){ return Number(l.qty); });
+  if (!lines.length) { toast('Enter how many pieces came'); return; }
+  btn.disabled = true;
+  api('apiStockIn', { lines: lines, note: STK.note }).then(function(r){ STK.list = r; STK.lines = null; STK.note = ''; toast(S.user.role === 'Boss' ? 'Saved in stock' : 'Sent to Boss for approval'); renderStockIn(); }).catch(function(){ btn.disabled = false; });
+}
+function stkLoad(){
+  var draw = function(r){
+    STK.list = r; var boss = S.user.role === 'Boss';
+    var row = function(x, act){ return '<div class="it"><div><b>' + esc(x.label) + '</b> × ' + x.qty + '<div class="muted">' + dmy(x.date) + ' · ' + esc(x.kind) + (x.pre ? ' ' + esc(x.pre) : '') + ' · ' + esc(x.by) + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>' +
+      (act ? '<div class="n" style="white-space:nowrap"><button class="btn sm" onclick="stkOk(\'' + x.lid + '\',1)">✔</button> <button class="btn sec sm" onclick="stkOk(\'' + x.lid + '\',0)">✕</button></div>' : '') + '</div>'; };
+    if ($('stkpend')) { $('stkpend').className = 'list'; $('stkpend').innerHTML = r.pending.map(function(x){ return row(x, boss); }).join('') || '<div class="muted">Nothing waiting ✓</div>'; }
+    if ($('stkrecent')) { $('stkrecent').className = 'list'; $('stkrecent').innerHTML = r.recent.slice(0, 30).map(function(x){ return row(x, false); }).join('') || '<div class="muted">Nothing yet</div>'; }
+  };
+  if (STK.list) draw(STK.list);
+  api('apiStockInList').then(draw).catch(function(){});
+}
+function stkOk(lid, yes){ if (!yes && !confirm('Remove this stock-in row?')) return; api('apiStockInApprove', [lid], !!yes).then(function(r){ STK.list = r; toast(yes ? 'Approved – counted in stock' : 'Removed'); stkLoad(); homeStockCard(); }); }
+function homeStockCard(){
+  var el = $('homestk'); if (!el || !(S.user.role === 'Boss' || S.user.role === 'Warehouse')) return;
+  api('apiStockInList').then(function(r){
+    STK.list = r; var n = r.pending.length; if (!$('homestk')) return;
+    $('homestk').innerHTML = n ? '<div class="card" onclick="go(\'stockin\')" style="cursor:pointer"><h3>📦 ' + (S.user.role === 'Boss' ? 'Stock in waiting approval' : 'Stock in sent to Boss') + ' <span class="chip amb">' + n + '</span></h3><div class="muted">' +
+      r.pending.slice(0, 3).map(function(x){ return esc(x.label) + ' × ' + x.qty; }).join(', ') + (n > 3 ? '…' : '') + '</div></div>' : '';
+  }).catch(function(){});
 }
 
 /* ----- home card ----- */
@@ -1461,10 +1655,10 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi)$/.test(t) ? 'more' : t;
+  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -1541,7 +1735,7 @@ function priceCard(list, title, selector){
   return h + '<div class="muted" style="margin-top:8px">Other textures / colours: bundles +$3 each, closures & frontals +$2 each.</div></div>';
 }
 function renderHome(){
-  var b = S.boot, h = '<div id="homeorders"></div><div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
+  var b = S.boot, h = '<div id="homeorders"></div><div id="homestk"></div><div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
   if (S.user.role === 'Boss') {
     var s = b.summary;
     h += '<div class="card"><h3>Overview</h3><div class="tiles">' +
@@ -1565,7 +1759,7 @@ function renderHome(){
   $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
   homeTasksCard();
   homeExtras();
-  homeOrdersCard();
+  homeOrdersCard(); homeStockCard();
 }
 
 /* ---------------- customers ---------------- */
@@ -1730,7 +1924,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '27';
+var APP_V = '28';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -1750,6 +1944,7 @@ function moreLinks(){
     '<button onclick="go(\'chat\')">💬<span>Chat</span></button>' +
     '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
     '<button onclick="go(\'samples\')">📦<span>Samples</span></button>' +
+    (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button>' : '') +
     (boss ? '' : '<button onclick="logout()">🚪<span>Log out</span></button>') + '</div>' +
     '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>';
 }
