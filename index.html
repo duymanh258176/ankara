@@ -260,7 +260,9 @@ var VI = {
   'Sync now': 'Đồng bộ ngay', 'Syncing…': 'Đang đồng bộ…', 'Staff & PINs': 'Nhân viên & mã PIN', 'Google login': 'Đăng nhập Google',
   'Reset PIN': 'Đặt lại PIN', 'Create PIN': 'Tạo PIN', 'Choose customer…': 'Chọn khách…', 'Assign': 'Gán',
   'Already counted as paid in XUẤT KHO (keep debt unchanged)': 'Đã tính là đã trả trong XUẤT KHO (giữ nguyên nợ)',
-  'All payments are linked ✓': 'Tất cả tiền đã có khách ✓', 'Language': 'Ngôn ngữ', 'Exact full name': 'Tên đầy đủ chính xác',
+  'All payments are linked ✓': 'Tất cả tiền đã có khách ✓', 'Language': 'Ngôn ngữ', 'Staff see colour stock': 'Nhân viên xem hàng màu', 'Off': 'Tắt', 'On': 'Bật',
+  'Off: staff see natural black only. On: staff also see colour stock. You always see all colours.': 'Tắt: nhân viên chỉ thấy hàng đen. Bật: nhân viên thấy cả hàng màu. Anh luôn thấy tất cả màu.',
+  'Staff can now see colour stock': 'Nhân viên đã xem được hàng màu', 'Staff see natural black only': 'Nhân viên chỉ thấy hàng đen', 'Exact full name': 'Tên đầy đủ chính xác',
   'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
   '🎂 Upcoming birthdays': '🎂 Sinh nhật sắp tới', 'Today': 'Hôm nay', 'Tomorrow': 'Ngày mai', 'Birthday': 'Ngày sinh', 'Home address': 'Địa chỉ nhà',
   'Google Maps link': 'Link Google Maps', 'Home location': 'Vị trí nhà', 'Open home in Maps': 'Mở nhà trên bản đồ', 'Open map link': 'Mở link bản đồ',
@@ -342,6 +344,15 @@ var _obs = new MutationObserver(function(muts){
 function setLang(l){
   S.lang = l;
   api('apiSetLanguage', l).then(function(){ start(); });
+}
+function colorCard(){
+  var on = !!S.boot.staffColors;
+  return '<div class="card"><h3>Staff see colour stock</h3><div class="muted">Off: staff see natural black only. On: staff also see colour stock. You always see all colours.</div><div class="tabs" style="margin-top:8px">' +
+    '<button class="' + (on ? '' : 'on') + '" onclick="setStaffColors(0)">Off</button>' +
+    '<button class="' + (on ? 'on' : '') + '" onclick="setStaffColors(1)">On</button></div></div>';
+}
+function setStaffColors(on){
+  api('apiSetStaffColors', !!on).then(function(r){ S.boot.staffColors = r; toast(r ? 'Staff can now see colour stock' : 'Staff see natural black only'); renderMore(); });
 }
 function langCard(){
   return '<div class="card"><h3>Language</h3><div class="tabs">' +
@@ -1681,11 +1692,12 @@ function stockCard(){
   var s = S.boot.stock || [];
   var h = '<div class="card"><h3>In stock <span class="muted">available to sell</span></h3>';
   if (!s.length) return h + '<div class="muted">Waiting for the first stock count by Advice. Stock will show here after it is approved.</div></div>';
-  var grades = [];
-  s.forEach(function(x){ if (grades.indexOf(x.grade) < 0) grades.push(x.grade); });
-  grades.forEach(function(g){
-    var b = s.filter(function(x){ return x.grade === g && x.type === 'Bundle'; });
-    var c = s.filter(function(x){ return x.grade === g && x.type !== 'Bundle'; });
+  var grades = [];   // one block per grade + colour (natural black first)
+  s.forEach(function(x){ var k = x.grade + '|' + x.color; if (grades.indexOf(k) < 0) grades.push(k); });
+  grades.forEach(function(gk){
+    var g = gk.split('|')[0], col = gk.split('|')[1];
+    var b = s.filter(function(x){ return x.grade === g && x.color === col && x.type === 'Bundle'; });
+    var c = s.filter(function(x){ return x.grade === g && x.color === col && x.type !== 'Bundle'; });
     if (b.length) {
       h += '<table><tr><th>Product</th><th class="n">Qty</th></tr>';
       b.forEach(function(x){ h += '<tr><td>' + esc(x.label) + '</td><td class="n"><b>' + x.qty + '</b></td></tr>'; });
@@ -1701,7 +1713,7 @@ function stockCard(){
       });
       sizes.sort(function(a, b){ var pa = a.split('x').map(Number), pb = b.split('x').map(Number); return pa[0] - pb[0] || pa[1] - pb[1]; });
       lens.sort(function(a, b){ return a - b; });
-      h += '<div class="muted" style="margin:12px 0 4px"><b>' + esc(g) + ' Bone Straight Natural</b> · Closure / Frontal</div><div style="overflow-x:auto"><table><tr><th>Length</th>' +
+      h += '<div class="muted" style="margin:12px 0 4px"><b>' + esc(g) + ' Bone Straight ' + esc(col) + '</b> · Closure / Frontal</div><div style="overflow-x:auto"><table><tr><th>Length</th>' +
         sizes.map(function(z){ return '<th class="n">' + esc(z) + '</th>'; }).join('') + '</tr>';
       lens.forEach(function(L){
         h += '<tr><td>' + L + '"</td>' + sizes.map(function(z){ var v = q[L + '|' + z]; return '<td class="n">' + (v ? '<b>' + v + '</b>' : '') + '</td>'; }).join('') + '</tr>';
@@ -1924,7 +1936,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '28';
+var APP_V = '29';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -1950,7 +1962,7 @@ function moreLinks(){
 }
 function renderMore(){
   if (S.user.role !== 'Boss') { $('app').innerHTML = moreLinks() + pushMoreCard(); return; }
-  var h = moreLinks() + langCard() + pushMoreCard() + '<div class="card"><h3>My PIN</h3><div class="muted">For signing in again on a new phone. 6 digits.</div>' +
+  var h = moreLinks() + langCard() + pushMoreCard() + colorCard() + '<div class="card"><h3>My PIN</h3><div class="muted">For signing in again on a new phone. 6 digits.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><input id="mypin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" style="flex:1">' +
     '<button class="btn" onclick="setMyPin(this)">Save</button></div></div>' + '<div class="card"><h3>Sync from old files</h3><div class="muted">Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.</div>' +
     '<div class="muted" style="margin:6px 0">Last sync: ' + (dmyt(S.boot.lastSync) || 'never') + '</div><button class="btn" onclick="syncNow(this)">Sync now</button></div>';
