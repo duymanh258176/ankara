@@ -281,7 +281,7 @@ var VI = {
   '✓ reached': '✓ đạt', 'Goal': 'Chỉ tiêu', 'Target': 'Mức cần đạt', 'Reward when reached (optional)': 'Thưởng khi đạt (không bắt buộc)', 'Edit target': 'Sửa chỉ tiêu', 'New target': 'Chỉ tiêu mới', 'Delete target': 'Xoá chỉ tiêu',
   'Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.': 'Số cái = số cái trên đơn của khách mình trong tháng. Tiền thu = tiền khách của mình trả trong tháng. Đi thu nợ = số việc đã xong.',
   '← Debts': '← Công nợ',
-  'Orders': 'Đơn hàng', '＋ New order': '＋ Tạo đơn mới', '＋ Quotation for customer': '＋ Báo giá cho khách', 'Quotations': 'Báo giá', 'Quotation': 'Báo giá', 'New quotation': 'Báo giá mới', 'Save quotation': 'Lưu báo giá', '✔ Customer agreed – make order': '✔ Khách đồng ý – lên đơn', 'Discard quotation': 'Bỏ báo giá', 'Quotation discarded': 'Đã bỏ báo giá', 'Waiting approval': 'Chờ duyệt', 'To release': 'Chờ xuất kho', 'Recent': 'Gần đây', 'Delivered': 'Đã giao', 'released': 'đã xuất kho', 'price needed': 'thiếu giá',
+  'Orders': 'Đơn hàng', '＋ New order': '＋ Tạo đơn mới', '＋ Quotation for customer': '＋ Báo giá cho khách', 'Quotations': 'Báo giá', 'Quotation': 'Báo giá', 'New quotation': 'Báo giá mới', 'Save quotation': 'Lưu báo giá', '✔ Customer agreed – make order': '✔ Khách đồng ý – lên đơn', 'Discard quotation': 'Bỏ báo giá', 'Return': 'Hoàn hàng', '↩ Customer return': '↩ Khách hoàn hàng', 'Pieces that come back are taken off the debt and the staff KPI.': 'Số cái khách trả sẽ được trừ vào công nợ và KPI nhân viên.', 'Sold': 'Đã bán', 'Reason': 'Lý do', 'Defective – do not put back into stock': 'Hàng lỗi – không cộng lại vào kho', 'Save return': 'Lưu hoàn hàng', 'Back': 'Quay lại', 'Enter how many pieces come back': 'Nhập số cái khách trả', 'Write the reason for the return': 'Ghi lý do hoàn hàng', 'Quotation discarded': 'Đã bỏ báo giá', 'Waiting approval': 'Chờ duyệt', 'To release': 'Chờ xuất kho', 'Recent': 'Gần đây', 'Delivered': 'Đã giao', 'released': 'đã xuất kho', 'price needed': 'thiếu giá',
   '🧾 Invoice': '🧾 Hoá đơn', '✔ Approve order': '✔ Duyệt đơn', '📦 Goods released': '📦 Đã xuất kho', 'Cancel order': 'Huỷ đơn', 'From XUẤT KHO – change it there.': 'Đơn từ XUẤT KHO – sửa trong XUẤT KHO.',
   'New order': 'Đơn mới', 'Search customer': 'Tìm khách', 'Closed by': 'Người chốt', 'Boss closed': 'Sếp chốt', 'Staff closed': 'Nhân viên chốt', 'Rate (₦ per $1)': 'Tỉ giá (₦ / $1)',
   'Lace': 'Lace', 'Price $/pc': 'Giá $/cái', '＋ Add item': '＋ Thêm hàng', 'Save order': 'Lưu đơn', 'Save changes': 'Lưu thay đổi',
@@ -303,7 +303,7 @@ var VI_RX = [
   [/^Yesterday (.+)$/, 'Hôm qua $1'], [/^Since (.+) \((\d+) days\)$/, 'Từ $1 ($2 ngày)'], [/^(\d+) held more than (\d+) days$/, '$1 mẫu giữ quá $2 ngày'], [/^(\d+) request\(s\) waiting$/, '$1 yêu cầu đang chờ'],
   [/^(\d+) held > (\d+) days$/, '$1 mẫu giữ > $2 ngày'], [/^You hold (\d+) pcs$/, 'Bạn đang giữ $1 cái'], [/^(\d+) to return$/, '$1 cần trả'], [/^Requested (.+)$/, 'Xin ngày $1'], [/^(\d+) new$/, '$1 mới'],
   [/^(\d\d:\d\d) · ✓✓ Read$/, '$1 · ✓✓ Đã xem'], [/^(\d\d:\d\d) · ✓ Sent$/, '$1 · ✓ Đã gửi'], [/^You: (.+)$/, 'Anh: $1'], [/^Saved – (.+) is notified$/, 'Đã lưu – đã báo $1'], [/^Edit target · (.+)$/, 'Sửa chỉ tiêu · $1'], [/^New target · (.+)$/, 'Chỉ tiêu mới · $1'], [/^🎯 My targets (.+)$/, '🎯 Chỉ tiêu của tôi $1'],
-  [/^Order (\d+) sent to Boss$/, 'Đơn $1 đã gửi sếp'], [/^Quotation (N\d+) saved$/, 'Đã lưu báo giá $1'], [/^Quotation (N\d+)$/, 'Báo giá $1'], [/^Edit quotation (.+)$/, 'Sửa báo giá $1'], [/^Not counted in debt or stock\. Valid until (.+) – when the customer agrees, make it an order\.$/, 'Không tính công nợ, không trừ kho. Hiệu lực đến $1 – khách đồng ý thì lên đơn.'], [/^Order (\d+) saved$/, 'Đã lưu đơn $1'], [/^Edit order (.+)$/, 'Sửa đơn $1'], [/^Item (\d+)$/, 'Hàng $1'], [/^(\d+) item\(s\) · (.+) pcs$/, '$1 mặt hàng · $2 cái'],
+  [/^Order (\d+) sent to Boss$/, 'Đơn $1 đã gửi sếp'], [/^Quotation (N\d+) saved$/, 'Đã lưu báo giá $1'], [/^Customer return · order (.+)$/, 'Khách hoàn hàng · đơn $1'], [/^Return (\S+) sent to Boss$/, 'Phiếu hoàn $1 đã gửi sếp'], [/^Return (\S+) saved – debt reduced$/, 'Đã lưu phiếu hoàn $1 – đã trừ công nợ'], [/^([\d.]+) already returned$/, 'đã trả $1'], [/^Order (R\S+)$/, 'Phiếu hoàn $1'], [/^Quotation (N\d+)$/, 'Báo giá $1'], [/^Edit quotation (.+)$/, 'Sửa báo giá $1'], [/^Not counted in debt or stock\. Valid until (.+) – when the customer agrees, make it an order\.$/, 'Không tính công nợ, không trừ kho. Hiệu lực đến $1 – khách đồng ý thì lên đơn.'], [/^Order (\d+) saved$/, 'Đã lưu đơn $1'], [/^Edit order (.+)$/, 'Sửa đơn $1'], [/^Item (\d+)$/, 'Hàng $1'], [/^(\d+) item\(s\) · (.+) pcs$/, '$1 mặt hàng · $2 cái'],
   [/^(\d+) item\(s\) without price$/, '$1 mặt hàng chưa có giá'], [/^(\d+) item\(s\) without price – Boss will add the price$/, '$1 mặt hàng chưa có giá – sếp sẽ điền giá'], [/^Rate ₦(.+) \/ \$1$/, 'Tỉ giá ₦$1 / $$1'], [/^by (.+)$/, 'bởi $1'],
   [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
   [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
@@ -988,6 +988,7 @@ function fmtUsd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLoc
 function ordChip(o){
   if (o.status === 'Cancelled') return '<span class="chip">Cancelled</span>';
   if (o.status === 'Draft') return '<span class="chip amb">Quotation</span>';
+  if (/^R\d/.test(String(o.no))) return (o.status === 'Pending' ? '<span class="chip amb">Waiting approval</span>' : '') + '<span class="chip red">Return</span>';
   if (o.status === 'Pending') return '<span class="chip amb">Waiting approval</span>' + (o.released ? '<span class="chip grn">released</span>' : '');
   return '<span class="chip grn">Delivered</span>';
 }
@@ -1046,6 +1047,7 @@ function orderDetail(o){
   if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Approve order</button>');
   if (o.can.release) b.push('<button class="btn full" onclick="orderAct(\'release\')">📦 Goods released</button>');
   if (o.can.edit) b.push('<button class="btn sec full" onclick="orderEdit()">Edit</button>');
+  if (o.can.ret) b.push('<button class="btn sec full" onclick="returnForm()">↩ Customer return</button>');
   if (o.can.cancel) b.push('<button class="btn sec full" style="color:var(--red)" onclick="orderAct(\'cancel\')">Cancel order</button>');
   if (o.can.discard) b.push('<button class="btn sec full" style="color:var(--red)" onclick="orderAct(\'discard\')">Discard quotation</button>');
   if (!o.app && !wh) h += '<div class="muted" style="margin-top:8px">From XUẤT KHO – change it there.</div>';
@@ -1060,6 +1062,30 @@ function orderAct(a){
     if (a === 'confirm') OR.view = o.status === 'Pending' ? 'pending' : 'recent';
     orderDetail(o); orderRefresh();
   });
+}
+function returnForm(){
+  var o = OR.cur;
+  var rows = o.lines.map(function(l, i){
+    var left = Math.round((l.qty - (l.returned || 0)) * 100) / 100;
+    return '<tr><td>' + esc(l.label) + (l.returned ? '<div class="muted">' + l.returned + ' already returned</div>' : '') + '</td><td class="n">' + left + '</td>' +
+      '<td class="n"><input type="number" inputmode="decimal" min="0" max="' + left + '" step="1" id="rq' + i + '" style="width:64px"' + (left > 0 ? '' : ' disabled') + '></td></tr>';
+  }).join('');
+  modal('<h3 style="margin:0 0 4px">Customer return · order ' + esc(o.no) + '</h3><div class="muted">Pieces that come back are taken off the debt and the staff KPI.</div>' +
+    '<table style="margin-top:10px"><tr><th>Item</th><th class="n">Sold</th><th class="n">Return</th></tr>' + rows + '</table>' +
+    '<label>Reason</label><input id="rreason" placeholder="e.g. quality, wrong colour">' +
+    '<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="rdef" style="width:auto"> Defective – do not put back into stock</label>' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="returnSave(this)">Save return</button><div style="height:8px"></div><button class="btn sec full" onclick="orderDetail(OR.cur)">Back</button>');
+}
+function returnSave(btn){
+  var o = OR.cur, lines = [];
+  o.lines.forEach(function(l, i){ var el = $('rq' + i); var q = el ? Number(el.value) : 0; if (q > 0) lines.push({ line_id: l.line_id, qty: q }); });
+  if (!lines.length) { toast('Enter how many pieces come back'); return; }
+  if (!$('rreason').value.trim()) { toast('Write the reason for the return'); return; }
+  btn.disabled = true;
+  api('apiOrderReturn', o.id, { lines: lines, reason: $('rreason').value.trim(), defective: $('rdef').checked }).then(function(r){
+    OR.cur = r; toast(r.status === 'Pending' ? 'Return ' + r.no + ' sent to Boss' : 'Return ' + r.no + ' saved – debt reduced');
+    orderDetail(r); orderRefresh();
+  }).catch(function(){ btn.disabled = false; });
 }
 function orderRefresh(){ OR.list = null; cacheSet(cacheKey('apiOrders', ['all']), null); if (S.tab === 'orders' && !OR.editing) renderOrders(); S.debts = null; }
 
@@ -1674,7 +1700,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '24';
+var APP_V = '25';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
