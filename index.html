@@ -285,7 +285,7 @@ var VI = {
   '🧾 Invoice': '🧾 Hoá đơn', '✔ Approve order': '✔ Duyệt đơn', '📦 Goods released': '📦 Đã xuất kho', 'Cancel order': 'Huỷ đơn', 'From XUẤT KHO – change it there.': 'Đơn từ XUẤT KHO – sửa trong XUẤT KHO.',
   'New order': 'Đơn mới', 'Search customer': 'Tìm khách', 'Closed by': 'Người chốt', 'Boss closed': 'Sếp chốt', 'Staff closed': 'Nhân viên chốt', 'Rate (₦ per $1)': 'Tỉ giá (₦ / $1)',
   'Lace': 'Lace', 'Price $/pc': 'Giá $/cái', '＋ Add item': '＋ Thêm hàng', 'Save order': 'Lưu đơn', 'Save changes': 'Lưu thay đổi',
-  'Send to Boss for approval': 'Gửi sếp duyệt', '← Back': '← Quay lại', 'Share image': 'Gửi ảnh', 'Print / PDF': 'In / PDF', 'Orders waiting approval': 'Đơn chờ duyệt', 'Orders to release': 'Đơn chờ xuất kho',
+  'Send to Boss for approval': 'Gửi sếp duyệt', '← Back': '← Quay lại', 'Share image': 'Gửi ảnh', 'Share PDF': 'Gửi PDF', 'Print': 'In', 'Print / PDF': 'In / PDF', 'Preparing PDF…': 'Đang tạo PDF…', 'File saved': 'Đã lưu file', 'Orders waiting approval': 'Đơn chờ duyệt', 'Orders to release': 'Đơn chờ xuất kho',
   '✓ Goods released by the warehouse': '✓ Kho đã xuất hàng', 'Not released from the warehouse yet': 'Kho chưa xuất hàng', 'Boss approval needed': 'Cần sếp duyệt', 'Approved – counted in the debt': 'Đã duyệt – đã cộng vào công nợ',
   'Marked as released': 'Đã đánh dấu xuất kho', '(customer\'s staff)': '(nhân viên của khách)',
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
@@ -1230,7 +1230,7 @@ function invoiceShow(){
   var o = OR.cur; closeModal();
   var ov = $('invov'); if (!ov) { ov = document.createElement('div'); ov.id = 'invov'; document.body.appendChild(ov); }
   ov.innerHTML = '<div class="invbar"><button class="btn sec sm" onclick="invoiceClose()">← Back</button><span style="flex:1"></span>' +
-    '<button class="btn green sm" onclick="invoiceShare(this)">Share image</button><button class="btn sm" onclick="window.print()">Print / PDF</button></div>' +
+    '<button class="btn green sm" onclick="invoiceShare(this)">Share image</button><button class="btn green sm" onclick="invoiceSharePdf(this)">Share PDF</button><button class="btn sec sm" onclick="window.print()">Print</button></div>' +
     '<div class="invwrap"><div class="invscale">' + invoiceHtml(o) + '</div></div>';
   ov.style.display = 'block'; document.body.classList.add('invmode'); invoiceFit();
 }
@@ -1241,22 +1241,38 @@ function invoiceFit(){
 window.addEventListener('resize', function(){ if (document.body.classList.contains('invmode')) invoiceFit(); });
 function invoiceClose(){ var ov = $('invov'); if (ov) ov.style.display = 'none'; document.body.classList.remove('invmode'); }
 function loadJs(src){ return new Promise(function(res, rej){ var s = document.createElement('script'); s.src = src; s.onload = res; s.onerror = function(){ rej(new Error('Could not load ' + src)); }; document.head.appendChild(s); }); }
-function invoiceShare(btn){
-  var o = OR.cur; btn.disabled = true; toast('Preparing image…', 8000);
+/* invoice as a sharp picture: drawn at 3× and saved as PNG; the PDF keeps it sharp on WhatsApp (sent as a document, not compressed) */
+function invoiceCanvas(){
   var p = window.html2canvas ? Promise.resolve() : loadJs('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-  p.then(function(){
+  return p.then(function(){
     var src = $('invpage'), clone = src.cloneNode(true), box = document.createElement('div');
     box.style.cssText = 'position:fixed;left:-10000px;top:0;width:794px;background:#fff'; box.appendChild(clone); document.body.appendChild(box);
-    return html2canvas(clone, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function(c){ document.body.removeChild(box); return c; });
-  }).then(function(canvas){
-    return new Promise(function(res){ canvas.toBlob(res, 'image/jpeg', 0.92); });
+    return html2canvas(clone, { scale: 3, backgroundColor: '#ffffff', useCORS: true }).then(function(c){ document.body.removeChild(box); return c; }, function(e){ document.body.removeChild(box); throw e; });
+  });
+}
+function invoiceName(o, ext){ return (o.status === 'Draft' ? 'Quotation-' : 'Invoice-') + o.no + '-' + String(o.customer).replace(/[^A-Za-z0-9]+/g, '_') + '.' + ext; }
+function shareFile(blob, name, type, title){
+  var file = new File([blob], name, { type: type });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: title }).then(function(){ toast('Shared'); }).catch(function(){});
+  var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('File saved');
+}
+function invoiceShare(btn){
+  var o = OR.cur; btn.disabled = true; toast('Preparing image…', 8000);
+  invoiceCanvas().then(function(canvas){
+    return new Promise(function(res){ canvas.toBlob(res, 'image/png'); });
   }).then(function(blob){
-    var name = (o.status === 'Draft' ? 'Quotation-' : 'Invoice-') + o.no + '-' + String(o.customer).replace(/[^A-Za-z0-9]+/g, '_') + '.jpg';
-    var file = new File([blob], name, { type: 'image/jpeg' });
-    btn.disabled = false;
-    if (navigator.canShare && navigator.canShare({ files: [file] })) return navigator.share({ files: [file], title: 'Invoice ' + o.no }).then(function(){ toast('Shared'); }).catch(function(){});
-    var a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove(); toast('Image saved');
+    btn.disabled = false; return shareFile(blob, invoiceName(o, 'png'), 'image/png', 'Invoice ' + o.no);
   }).catch(function(e){ btn.disabled = false; toast('Could not make the image: ' + (e.message || e), 5000); });
+}
+function invoiceSharePdf(btn){
+  var o = OR.cur; btn.disabled = true; toast('Preparing PDF…', 8000);
+  var p = window.jspdf ? Promise.resolve() : loadJs('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js');
+  Promise.all([p, invoiceCanvas()]).then(function(r){
+    var canvas = r[1], w = 210, h = Math.max(297, Math.round(w * canvas.height / canvas.width));
+    var doc = new window.jspdf.jsPDF({ unit: 'mm', format: [w, h], compress: true });
+    doc.addImage(canvas.toDataURL('image/jpeg', 0.95), 'JPEG', 0, 0, w, w * canvas.height / canvas.width);
+    btn.disabled = false; return shareFile(doc.output('blob'), invoiceName(o, 'pdf'), 'application/pdf', 'Invoice ' + o.no);
+  }).catch(function(e){ btn.disabled = false; toast('Could not make the PDF: ' + (e.message || e), 5000); });
 }
 
 /* ----- home card ----- */
@@ -1408,8 +1424,20 @@ function start(){
     else toast('Offline – showing saved data', 3000);
   });
 }
+/* after start-up, quietly load the main screens so they open instantly from the phone's memory */
+function warmCache(){
+  var r = S.user && S.user.role, list = [['apiOrderForm', []]];
+  if (r === 'Boss') list = list.concat([['apiDebts', []], ['apiCustomers', []], ['apiOrders', ['all']], ['apiStaff', []]]);
+  else if (r === 'Sales') list = list.concat([['apiDebts', []], ['apiCustomers', []]]);
+  else if (r === 'Warehouse') list = list.concat([['apiOrders', ['all']]]);
+  list.reduce(function(p, x){
+    return p.then(function(){ var k = cacheKey(x[0], x[1]); if (cacheGet(k)) return; return rpcQuiet(x[0], x[1]).then(function(d){ cacheSet(k, d); }, function(){}); });
+  }, Promise.resolve());
+}
+function rpcQuiet(fn, args){ return rpc(fn, args); }
 function onBoot(b){
   var again = !!S.boot;
+  if (!again) setTimeout(warmCache, 2500);
   {
     S.boot = b; S.user = b.user; S.lang = b.lang || 'en';
     _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
@@ -1702,7 +1730,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '26';
+var APP_V = '27';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
