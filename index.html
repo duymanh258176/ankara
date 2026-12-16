@@ -240,7 +240,7 @@ function cached(fn, args, cb){
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
   "Today's rate": 'Tỉ giá hôm nay', 'No rate yet': 'Chưa có tỉ giá', 'Save': 'Lưu', 'Overview': 'Tổng quan',
-  '🙈 Hide prices on staff phones': '🙈 Ẩn giá trên điện thoại nhân viên', 'Show prices': 'Hiện giá', 'Hide prices': 'Ẩn giá', 'Prices hidden on staff phones': 'Đã ẩn giá trên điện thoại nhân viên', 'Staff see prices again': 'Nhân viên đã thấy giá lại', 'On: staff (and Advice) see ••• instead of every price and money amount – price list, orders, debts, invoices. Use it when visitors from Vietnam are around. Your phone always shows prices. Staff phones follow within about 30 seconds.': 'Bật: nhân viên (cả Advice) thấy ••• thay cho mọi giá và số tiền – bảng giá, đơn hàng, công nợ, hoá đơn. Dùng khi có người Việt Nam sang. Điện thoại của anh luôn thấy giá. Điện thoại nhân viên đổi theo trong khoảng 30 giây.', 'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách', 'Receipts to check': 'Biên lai cần kiểm', '💵 Payment receipts': '💵 Biên lai khách trả', 'Receipts': 'Biên lai', 'Confirm': 'Xác nhận', 'Reject': 'Từ chối', 'Nothing waiting ✓': 'Không có gì chờ ✓', 'Last 90 days': '90 ngày gần đây', 'Waiting for Boss': 'Chờ sếp', 'Not accepted': 'Không nhận', '🧾 Photo': '🧾 Ảnh', 'Rows in the income/expense file with the same amount:': 'Các dòng trong file thu chi có cùng số tiền:', 'Not in the income/expense file yet (same amount). It waits here until you enter the money.': 'Chưa thấy trong file thu chi (cùng số tiền). Biên lai chờ ở đây đến khi anh ghi khoản tiền.', 'Receipts sent by staff. When the money is in the income/expense file, pick its row and confirm: the debt goes down and the row\'s description becomes "Đơn hàng staff – customer".': 'Biên lai nhân viên gửi. Khi tiền đã có trong file thu chi, chọn đúng dòng rồi Xác nhận: nợ khách giảm và Nội dung dòng đó thành "Đơn hàng nhân viên – khách".',
+  '🙈 Hide prices on staff phones': '🙈 Ẩn giá trên điện thoại nhân viên', 'Show prices': 'Hiện giá', 'Hide prices': 'Ẩn giá', 'Prices hidden on staff phones': 'Đã ẩn giá trên điện thoại nhân viên', 'Staff see prices again': 'Nhân viên đã thấy giá lại', 'On: staff (and Advice) see ••• instead of every price and money amount – price list, orders, debts, invoices. Use it when visitors from Vietnam are around. Your phone always shows prices. Staff phones follow within about 30 seconds.': 'Bật: nhân viên (cả Advice) thấy ••• thay cho mọi giá và số tiền – bảng giá, đơn hàng, công nợ, hoá đơn. Dùng khi có người Việt Nam sang. Điện thoại của anh luôn thấy giá. Điện thoại nhân viên đổi theo trong khoảng 30 giây.', 'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách', 'Receipts to check': 'Biên lai cần kiểm', 'Commission': 'Hoa hồng', 'Earned (customers paid)': 'Đã có (khách đã trả)', 'Still to come when customers pay': 'Sẽ có thêm khi khách trả', 'Pieces this month': 'Số cái tháng này', 'Earned': 'Đã có', 'Still to come': 'Sẽ có thêm', 'Paid out': 'Đã chi trả', 'Balance to pay': 'Còn phải trả', 'Record a payout': 'Ghi chi trả hoa hồng', 'Save payout': 'Lưu chi trả', 'Payout history': 'Lịch sử chi trả', 'Start month': 'Tháng bắt đầu', 'Staff': 'Nhân viên', 'No payouts yet.': 'Chưa có chi trả.', '💵 Payment receipts': '💵 Biên lai khách trả', 'Receipts': 'Biên lai', 'Confirm': 'Xác nhận', 'Reject': 'Từ chối', 'Nothing waiting ✓': 'Không có gì chờ ✓', 'Last 90 days': '90 ngày gần đây', 'Waiting for Boss': 'Chờ sếp', 'Not accepted': 'Không nhận', '🧾 Photo': '🧾 Ảnh', 'Rows in the income/expense file with the same amount:': 'Các dòng trong file thu chi có cùng số tiền:', 'Not in the income/expense file yet (same amount). It waits here until you enter the money.': 'Chưa thấy trong file thu chi (cùng số tiền). Biên lai chờ ở đây đến khi anh ghi khoản tiền.', 'Receipts sent by staff. When the money is in the income/expense file, pick its row and confirm: the debt goes down and the row\'s description becomes "Đơn hàng staff – customer".': 'Biên lai nhân viên gửi. Khi tiền đã có trong file thu chi, chọn đúng dòng rồi Xác nhận: nợ khách giảm và Nội dung dòng đó thành "Đơn hàng nhân viên – khách".',
   'In stock': 'Tồn kho', 'available to sell': 'còn bán được', 'Product': 'Sản phẩm', 'Qty': 'SL', 'Length': 'Chiều dài',
   'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
   'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
@@ -1264,6 +1264,7 @@ function orderSave(btn){
     OR.editing = null; OR.cur = o; OR.form = null; cacheSet(cacheKey('apiOrderForm', []), null);
     toast(o.status === 'Draft' ? 'Quotation ' + o.no + ' saved' : o.status === 'Preordered' ? 'Pre-order ' + o.no + ' saved' : o.status === 'Pending' ? 'Order ' + o.no + ' sent to Boss' : 'Order ' + o.no + ' saved');
     OR.view = o.status === 'Draft' ? 'quotes' : o.status === 'Preordered' ? 'pre' : o.status === 'Pending' ? 'pending' : 'recent'; orderRefresh(); renderOrders(); orderDetail(o); $('modal').style.display = 'flex';
+    commAfterSave(o);
   }).catch(function(){ btn.disabled = false; });
 }
 
@@ -1699,10 +1700,10 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts)$/.test(t) ? 'more' : t;
+  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -1785,7 +1786,7 @@ function priceCard(list, title, selector){
   return h + '<div class="muted" style="margin-top:8px">Other textures / colours: bundles +$3 each, closures & frontals +$2 each.</div></div>';
 }
 function renderHome(){
-  var b = S.boot, h = '<div id="homeorders"></div><div id="homestk"></div><div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
+  var b = S.boot, h = '<div id="homecomm"></div><div id="homeorders"></div><div id="homestk"></div><div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
   if (S.user.role === 'Boss') {
     var s = b.summary;
     h += '<div class="card"><h3>Overview</h3><div class="tiles">' +
@@ -1810,7 +1811,7 @@ function renderHome(){
   $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
   homeTasksCard();
   homeExtras();
-  homeOrdersCard(); homeStockCard();
+  homeOrdersCard(); homeStockCard(); commHome();
 }
 
 /* ---------------- customers ---------------- */
@@ -1975,7 +1976,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '34';
+var APP_V = '35';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -1995,6 +1996,7 @@ function moreLinks(){
     '<button onclick="go(\'chat\')">💬<span>Chat</span></button>' +
     '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
     '<button onclick="go(\'samples\')">📦<span>Samples</span></button>' +
+    (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'comm\')">💰<span>Commission</span></button>') +
     '<button onclick="go(\'receipts\')">💵<span>Receipts' + (boss && S.boot.summary && S.boot.summary.pendingReceipts ? ' (' + S.boot.summary.pendingReceipts + ')' : '') + '</span></button>' +
     (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button>' : '') +
     (boss ? '' : '<button onclick="logout()">🚪<span>Log out</span></button>') + '</div>' +
@@ -2134,6 +2136,91 @@ function rcReject(id){
     '<div class="row" style="margin-top:12px"><button class="btn" style="flex:1;background:#c5280c" onclick="rcRejectGo(\'' + id + '\')">Reject</button><button class="btn sec" onclick="closeModal()">Cancel</button></div>');
 }
 function rcRejectGo(id){ var w = $('rc_why').value; closeModal(); api('apiReceiptReject', id, w).then(function(){ toast('Rejected'); rcLoad(); }); }
+
+/* ---------------- staff commission ---------------- */
+var CM = { month: null, data: null, sid: null };
+function mlabel(m){ return m ? m.slice(5, 7) + '/' + m.slice(0, 4) : ''; }
+function commBar(g){
+  var pct = g.threshold ? Math.min(100, Math.round(g.pieces / g.threshold * 100)) : 100;
+  return g.threshold ? '<div style="background:#eee;border-radius:8px;height:10px;margin:6px 0"><div style="width:' + pct + '%;height:10px;border-radius:8px;background:' + (g.to_kpi ? '#f1a33c' : '#1a8a4a') + '"></div></div>' +
+    '<div class="muted">' + (g.to_kpi ? '<b>' + nfmt(g.pieces, 2) + '/' + g.threshold + '</b> pcs – <b>' + nfmt(g.to_kpi, 2) + '</b> more pcs and you start earning commission' : '✓ KPI ' + g.threshold + ' pcs reached – every piece now earns commission') + '</div>' : '';
+}
+/** Home: staff see their month at the very top. */
+function commHome(){
+  if (S.user.role === 'Boss' || S.user.role === 'Warehouse') return;
+  var m = lagosToday().slice(0, 7);
+  cached('apiCommission', [m], function(d){
+    var el = $('homecomm'); if (!el || S.tab !== 'home') return;
+    var g = d.active && d.staff && d.staff[0]; if (!g) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="card" onclick="go(\'comm\')" style="cursor:pointer;border-left:4px solid #1a8a4a"><h3>💰 My commission ' + mlabel(m) + ' <span class="muted">›</span></h3>' +
+      '<div class="tiles"><div class="tile"><b class="grn">' + ngn(g.earned_ngn) + '</b><span>Earned (customers paid)</span></div>' +
+      '<div class="tile"><b>' + ngn(g.max_ngn - g.earned_ngn) + '</b><span>Still to come when customers pay</span></div>' +
+      '<div class="tile"><b>' + nfmt(g.pieces, 2) + '</b><span>Pieces this month</span></div></div>' + commBar(g) + '</div>';
+    if (window.translateDom) translateDom(el);
+  }).catch(function(){});
+}
+function renderComm(){
+  CM.month = CM.month || lagosToday().slice(0, 7);
+  var boss = S.user.role === 'Boss';
+  $('app').innerHTML = '<div class="card"><div class="row" style="justify-content:space-between;align-items:center"><button class="btn sec sm" onclick="commMonth(-1)">‹</button><h3 style="margin:0">💰 Commission ' + mlabel(CM.month) + '</h3><button class="btn sec sm" onclick="commMonth(1)">›</button></div>' +
+    '<div class="muted" style="margin-top:6px">Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs · first KPI pieces of the month free (from Boss-closed orders first) · only the part the customer paid counts (oldest debt first) · at the order\'s rate.</div></div>' +
+    '<div id="commbody"><div class="card loading">Loading…</div></div>';
+  var args = [CM.month].concat(boss && CM.sid ? [CM.sid] : []);
+  cached('apiCommission', args, function(d){ CM.data = d; commDraw(); }).catch(function(){});
+}
+function commMonth(n){ CM.month = monthAdd(CM.month, n); renderComm(); }
+function commDraw(){
+  var el = $('commbody'), d = CM.data; if (!el || !d) return;
+  var boss = S.user.role === 'Boss', h = '';
+  if (boss) h += '<div class="card"><h3>Start month</h3><div class="muted">Commission counts from this month on.' + (d.start ? ' Now: <b>' + mlabel(d.start) + '</b>' : ' <span class="amb">Not set yet – staff do not see commission.</span>') + '</div>' +
+    '<div class="row" style="margin-top:8px"><input type="month" id="cm_start" value="' + esc(d.start || '') + '"><button class="btn sm" onclick="commStart()">Save</button></div></div>';
+  if (!d.active) { el.innerHTML = h + '<div class="card muted">' + (d.start ? 'Commission starts from ' + mlabel(d.start) + '.' : 'Commission has not started yet.') + '</div>' + commPays(d); return; }
+  if (boss && !CM.sid) {
+    h += '<div class="card"><h3>Staff</h3><table><tr><th>Staff</th><th class="n">Pcs</th><th class="n">Earned</th><th class="n">Paid out</th><th class="n">Balance</th></tr>' + d.staff.map(function(g){
+      return '<tr onclick="CM.sid=\'' + g.staff_id + '\';renderComm()" style="cursor:pointer"><td><b>' + esc(g.name) + '</b> ›<div class="muted">max ' + ngn(g.max_ngn) + (g.to_kpi ? ' · ' + nfmt(g.to_kpi, 2) + ' pcs to KPI' : '') + '</div></td><td class="n">' + nfmt(g.pieces, 2) + '</td><td class="n grn">' + ngn(g.earned_ngn) + '</td><td class="n">' + ngn(g.paid_out_ngn) + '</td><td class="n"><b>' + ngn(g.balance_ngn) + '</b></td></tr>';
+    }).join('') + '</table></div>';
+    el.innerHTML = h; return;
+  }
+  var g = d.staff[0];
+  if (!g) { el.innerHTML = h + '<div class="card muted">No data</div>'; return; }
+  if (boss) h += '<div class="card"><button class="btn sec sm" onclick="CM.sid=null;renderComm()">← All staff</button> <b>' + esc(g.name) + '</b></div>';
+  h += '<div class="card"><div class="tiles"><div class="tile"><b class="grn">' + ngn(g.earned_ngn) + '</b><span>Earned</span></div><div class="tile"><b>' + ngn(g.max_ngn - g.earned_ngn) + '</b><span>Still to come</span></div>' +
+    '<div class="tile"><b>' + ngn(g.paid_out_ngn) + '</b><span>Paid out</span></div><div class="tile"><b>' + ngn(g.balance_ngn) + '</b><span>Balance to pay</span></div></div>' + commBar(g) +
+    (g.pending_ngn ? '<div class="muted">Includes orders waiting for Boss approval: ' + ngn(g.pending_ngn) + '</div>' : '') + '</div>';
+  if (boss) h += '<div class="card"><h3>Record a payout</h3><div class="row" style="flex-wrap:wrap"><input type="number" inputmode="decimal" id="cm_amt" placeholder="Amount ₦" value="' + Math.max(0, Math.round(g.balance_ngn)) + '" style="flex:1;min-width:120px">' +
+    '<input type="date" id="cm_day" value="' + lagosToday() + '"><input id="cm_note" placeholder="Note (optional)" style="flex:2;min-width:140px"><button class="btn green" onclick="commPay(\'' + g.staff_id + '\', this)">Save payout</button></div></div>';
+  h += '<div class="card"><h3>Orders ' + mlabel(d.month) + '</h3>' + (g.orders.length ? '<table><tr><th>Order</th><th class="n">Pcs</th><th class="n">Commission</th><th class="n">Paid</th><th class="n">Earned</th></tr>' + g.orders.map(function(x){
+    return '<tr><td><b>' + esc(x.no) + '</b> ' + (x.closed === 'Staff' ? '<span class="chip grn">Staff closed</span>' : '<span class="chip">Boss closed</span>') + (x.pending ? ' <span class="chip amb">waiting approval</span>' : '') +
+      '<div class="muted">' + dmy(x.date) + ' · ' + esc(x.customer) + (x.free ? ' · ' + nfmt(x.free, 2) + ' pcs in KPI' : '') + ' · $' + nfmt(x.comm_usd, 2) + ' × ₦' + nfmt(x.rate) + '</div></td>' +
+      '<td class="n">' + nfmt(x.pieces, 2) + '</td><td class="n">' + ngn(x.max_ngn) + '</td><td class="n">' + Math.round(x.paid * 100) + '%</td><td class="n grn"><b>' + ngn(x.earned_ngn) + '</b></td></tr>';
+  }).join('') + '</table>' : '<div class="muted">No orders this month yet.</div>') + '</div>';
+  el.innerHTML = h + commPays(d);
+}
+function commPays(d){
+  var list = d.payouts || []; if (!list.length && S.user.role !== 'Boss') return '';
+  if (S.user.role === 'Boss' && !CM.sid) return '';
+  return '<div class="card"><h3>Payout history</h3>' + (list.length ? '<table><tr><th>Date</th><th>For month</th><th class="n">Amount</th><th></th></tr>' + list.map(function(p){
+    return '<tr><td>' + dmy(p.date) + (p.note ? '<div class="muted">' + esc(p.note) + '</div>' : '') + '</td><td>' + mlabel(p.month) + '</td><td class="n">' + ngn(p.amount) + '</td><td class="n">' +
+      (S.user.role === 'Boss' ? '<button class="btn sec sm" onclick="commPayDel(\'' + p.id + '\')">✕</button>' : '') + '</td></tr>';
+  }).join('') + '</table>' : '<div class="muted">No payouts yet.</div>') + '</div>';
+}
+function commStart(){ api('apiCommSetStart', $('cm_start').value).then(function(){ toast('Saved'); renderComm(); }); }
+function commPay(sid, btn){
+  var p = { staff_id: sid, month: CM.month, amount_ngn: $('cm_amt').value, date: $('cm_day').value, note: $('cm_note').value };
+  if (!(Number(p.amount_ngn) > 0)) { toast('Enter the amount'); return; }
+  btn.disabled = true;
+  api('apiCommPay', p).then(function(d){ toast('Payout saved'); CM.data = d; commDraw(); }).catch(function(){ btn.disabled = false; });
+}
+function commPayDel(id){ if (!confirm('Delete this payout?')) return; api('apiCommPayDel', id).then(function(d){ toast('Deleted'); CM.data = d; commDraw(); }); }
+/** After a staff member saves an order: what it can bring. */
+function commAfterSave(o){
+  if (S.user.role === 'Boss' || S.user.role === 'Warehouse' || !o || o.status === 'Draft' || o.status === 'Preordered') return;
+  api('apiCommOrder', o.id).then(function(c){
+    if (!c) return;
+    toast(c.counted > 0 ? '💰 This order: ' + nfmt(c.pieces, 2) + ' pcs → up to ' + ngn(c.max_ngn) + ' commission when the customer pays in full' :
+      '🎯 This order brings you to ' + nfmt(c.month_pieces, 2) + '/' + c.threshold + ' pcs – ' + nfmt(c.to_kpi, 2) + ' more pcs to start earning commission', 7000);
+  }).catch(function(){});
+}
 
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 start();
