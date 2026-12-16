@@ -110,7 +110,7 @@
   .ivr{text-align:right;font-size:14px} .ivt{font-size:30px;font-weight:800;letter-spacing:2px;margin-bottom:4px}
   .ivto{margin:22px 0 14px;font-size:16px} .ivto b{font-size:20px} .ivto span{color:#555}
   .ivtab{width:100%;border-collapse:collapse;font-size:13px} .ivtab th{background:#111;color:#fff;padding:8px 6px;text-align:left;font-weight:700;font-size:12px}
-  .ivtab td{padding:8px 6px;border-bottom:1px solid #ddd} .ivtab .n{text-align:right;white-space:nowrap} .ivtab tr.ivsum td{font-weight:800;border-top:2px solid #111;border-bottom:0;background:#f3f3f3}
+  .ivtab td{padding:8px 6px;border-bottom:1px solid #ddd} .ivtab .n{text-align:right;white-space:nowrap} .ivtab tr.ivsum td{font-weight:800;border-top:2px solid #111;border-bottom:0;background:#f3f3f3} .ivtab tr.ivdisc td{color:#b42318;font-weight:700;border-bottom:0}
   .ivtot{margin:18px 0 0 auto;width:330px;font-size:15px} .ivtot div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ddd} .ivtot .big{font-size:19px;border-bottom:3px double #111}
   .ivbank{margin-top:30px;padding:14px 16px;border:1px solid #bbb;border-radius:8px;width:360px;font-size:14px} .ivbank .k2{color:#666;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
   .ivsig{display:flex;gap:40px;margin-top:70px;font-size:13px;color:#444} .ivsig > div{flex:1} .ivsig .line{border-bottom:1px solid #111;height:40px;margin-bottom:6px}
@@ -1064,6 +1064,7 @@ function orderDetail(o){
     (o.notes ? '<div class="muted">📝 ' + esc(o.notes) + '</div>' : '') +
     '<table style="margin-top:10px"><tr><th>Item</th><th class="n">Qty</th>' + (wh ? '' : '<th class="n">$/pc</th><th class="n">Naira</th>') + '</tr>' +
     o.lines.map(function(l){ return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td>' + (wh ? '' : '<td class="n">' + (l.unit_price_usd ? fmtUsd(l.unit_price_usd) : '<span class="red">?</span>') + '</td><td class="n">' + ngn(l.amount_ngn) + '</td>') + '</tr>'; }).join('') +
+    (!wh && o.discount_ngn ? '<tr><td class="muted">Discount</td><td></td><td class="n muted">−' + fmtUsd(o.discount_usd || (o.rate ? o.discount_ngn / o.rate : 0)) + '</td><td class="n muted">−' + ngn(o.discount_ngn) + '</td></tr>' : '') +
     '<tr><td><b>Total</b></td><td class="n"><b>' + o.pieces + '</b></td>' + (wh ? '' : '<td class="n"><b>' + fmtUsd(o.total_usd) + '</b></td><td class="n"><b>' + ngn(o.total_ngn) + '</b></td>') + '</tr></table>';
   if (o.status === 'Draft') h += '<div class="muted" style="margin-top:8px">Not counted in debt or stock. Valid until ' + dmy(o.valid_until) + ' – when the customer agrees, make it an order.</div>';
   if (o.status === 'Pending') h += '<div class="muted" style="margin-top:8px">' + (o.released ? '✓ Goods released by the warehouse' : 'Not released from the warehouse yet') + ' · ' + 'Boss approval needed</div>';
@@ -1121,13 +1122,14 @@ function orderRefresh(){ OR.list = null; cacheSet(cacheKey('apiOrders', ['all'])
 
 /* ----- form ----- */
 function orderNew(cid, draft, pre){
-  OR.editing = { id: null, draft: !!draft, pre: !!pre }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', notes: '', deposit_ngn: '', lines: [] };
+  OR.editing = { id: null, draft: !!draft, pre: !!pre }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', notes: '', deposit_ngn: '', disc_mode: 'ngn', disc: '', lines: [] };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
 }
 function orderEdit(){
   var o = OR.cur; closeModal();
   OR.editing = { id: o.id, no: o.no, draft: o.status === 'Draft', pre: !!o.is_pre };
   OR.f = { customer_id: o.customer_id, staff_id: o.staff_id, closed_by: o.closed_by === 'Staff' ? 'Staff' : 'Boss', date: o.date, rate: o.rate || '', notes: o.notes || '', deposit_ngn: o.deposit_ngn || '',
+    disc_mode: o.discount_usd ? 'usd' : 'ngn', disc: o.discount_usd ? o.discount_usd : (o.discount_ngn || ''),
     lines: o.lines.map(function(l){ return { grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color, qty: l.qty, unit_price_usd: l.unit_price_usd == null ? '' : l.unit_price_usd, factory_price_usd: l.factory_price_usd == null ? '' : l.factory_price_usd }; }) };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
 }
@@ -1176,6 +1178,9 @@ function drawOrderForm(){
   h += '<div class="card"><button class="btn sec full" onclick="orderLineAdd()">＋ Add item</button>' +
     '<label>' + (OR.editing.pre ? 'Note for the factory (optional)' : 'Note (optional)') + '</label><input maxlength="300" value="' + esc(f.notes) + '" oninput="OR.f.notes=this.value">' +
     (OR.editing.pre && !wh ? '<label>Deposit ₦ (optional)</label><input type="number" inputmode="decimal" value="' + esc(f.deposit_ngn) + '" oninput="OR.f.deposit_ngn=this.value"><div class="muted">The deposit is taken off the debt when you record it in the income/expense file with the customer name (like any payment).</div>' : '') +
+    (boss ? '<label>Discount (only Boss)</label><div class="row" style="align-items:center"><div class="tabs" style="margin:0">' +
+      ['ngn', 'usd'].map(function(k){ return '<button class="' + (f.disc_mode === k ? 'on' : '') + '" onclick="OR.f.disc_mode=\'' + k + '\';drawOrderForm()">' + (k === 'ngn' ? '₦' : '$') + '</button>'; }).join('') +
+      '</div><input type="number" inputmode="decimal" min="0" style="flex:1;min-width:0" placeholder="0" value="' + esc(f.disc) + '" oninput="OR.f.disc=this.value;orderTotals()"></div>' : '') +
     (OR.editing.preorder_id ? '<div class="muted" style="margin-top:8px">🛫 Delivery for pre-order ' + esc(OR.editing.pre_no) + ' – quantities and prices are suggested (latest price list); change them if needed.</div>' : '') +
     '<div id="oftot" style="margin:14px 0 10px"></div>' +
     '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderSave(this)">' + (OR.editing.id ? 'Save changes' : OR.editing.pre ? 'Save pre-order quotation' : OR.editing.draft ? 'Save quotation' : boss ? 'Save order' : 'Send to Boss for approval') + '</button>' +
@@ -1219,8 +1224,10 @@ function orderTotals(){
   var el = $('oftot'); if (!el) return;
   var f = OR.f, wh = S.user.role === 'Warehouse', rate = Number(f.rate || (OR.form.rate && OR.form.rate.rate)) || 0, pcs = 0, usdT = 0, miss = 0;
   f.lines.forEach(function(l){ var q = Number(l.qty) || 0, p = Number(l.unit_price_usd) || 0; pcs += q; usdT += q * p; if (q && !p) miss++; });
+  var dv = S.user.role === 'Boss' ? Number(f.disc) || 0 : 0, dN = dv ? (f.disc_mode === 'usd' ? Math.round(dv * rate) : Math.round(dv)) : 0, dU = dv ? (f.disc_mode === 'usd' ? dv : (rate ? dN / rate : 0)) : 0;
   el.innerHTML = '<div class="row" style="justify-content:space-between"><span class="muted">' + f.lines.length + ' item(s) · ' + pcs + ' pcs</span>' +
     (wh ? '' : '<span><b>' + fmtUsd(Math.round(usdT * 100) / 100) + '</b>' + (rate ? ' · <b>' + ngn(usdT * rate) + '</b>' : '') + '</span>') + '</div>' +
+    (dv && !wh ? '<div class="row" style="justify-content:space-between;margin-top:4px"><span class="muted">Discount −' + ngn(dN) + (f.disc_mode === 'usd' ? ' ($' + nfmt(dU, 2) + ')' : '') + '</span><span>Total after discount <b>' + ngn(Math.round(usdT * rate) - dN) + '</b></span></div>' : '') +
     (!wh && miss ? '<div class="amb" style="margin-top:4px">' + miss + ' item(s) without price' + (S.user.role === 'Boss' ? '' : ' – Boss will add the price') + '</div>' : '');
 }
 function orderSave(btn){
@@ -1229,6 +1236,7 @@ function orderSave(btn){
   btn.disabled = true;
   var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: f.lines, draft: !!OR.editing.draft,
     preorder: !!OR.editing.pre, deposit_ngn: f.deposit_ngn, preorder_id: OR.editing.preorder_id || '' };
+  if (S.user.role === 'Boss') { p.discount_ngn = f.disc_mode === 'ngn' ? (Number(f.disc) || 0) : ''; p.discount_usd = f.disc_mode === 'usd' ? (Number(f.disc) || 0) : ''; }
   var call = OR.editing.id ? api('apiOrderUpdate', OR.editing.id, p) : api('apiOrderCreate', p);
   call.then(function(o){
     OR.editing = null; OR.cur = o; OR.form = null; cacheSet(cacheKey('apiOrderForm', []), null);
@@ -1253,7 +1261,9 @@ function invoiceHtml(o){
     '<div class="ivr"><div class="ivt">' + (o.status === 'Draft' ? 'QUOTATION' : o.status === 'Preordered' ? 'PRE-ORDER' : 'INVOICE') + '</div><div>No. <b>' + esc(o.no) + '</b></div><div>Date: <b>' + dmy(o.date) + '</b></div>' + (o.status === 'Draft' ? '<div>Valid until: <b>' + dmy(o.valid_until) + '</b></div>' : '') + '<div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div></div></div>' +
     '<div class="ivto">' + (o.status === 'Draft' ? 'QUOTATION FOR' : o.status === 'Preordered' ? 'PRE-ORDER FOR' : 'INVOICE TO') + ' <b>' + esc(o.customer) + '</b>' + (o.customer_full && o.customer_full.toLowerCase() !== String(o.customer).toLowerCase() ? ' <span>(' + esc(o.customer_full) + ')</span>' : '') + '</div>' +
     '<table class="ivtab"><tr><th>#</th><th>Category</th><th>Length</th><th>Colour</th><th class="n">Price<br>($/pc)</th><th class="n">Price<br>(₦/pc)</th><th class="n">Qty</th><th class="n">Amount<br>($)</th><th class="n">Amount<br>(₦)</th></tr>' + rows +
-    '<tr class="ivsum"><td colspan="6">Total</td><td class="n">' + nfmt(o.pieces, 2) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' + sheetSplit(L) +
+    (o.discount_ngn ? '<tr class="ivsum"><td colspan="6">Subtotal</td><td class="n">' + nfmt(o.pieces, 2) + '</td><td class="n">$' + nfmt(o.total_usd + (o.discount_usd || (rate ? o.discount_ngn / rate : 0)), 2) + '</td><td class="n">₦' + nfmt(o.total_ngn + o.discount_ngn) + '</td></tr>' +
+      '<tr class="ivdisc"><td colspan="7">Discount</td><td class="n">−$' + nfmt(o.discount_usd || (rate ? o.discount_ngn / rate : 0), 2) + '</td><td class="n">−₦' + nfmt(o.discount_ngn) + '</td></tr>' : '') +
+    '<tr class="ivsum"><td colspan="6">Total</td><td class="n">' + (o.discount_ngn ? '' : nfmt(o.pieces, 2)) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' + sheetSplit(L) +
     '<div class="ivtot"><div>Total in Dollar <b>$' + nfmt(o.total_usd, 2) + '</b></div><div class="big">Total in Naira <b>₦' + nfmt(o.total_ngn) + '</b></div></div>' +
     '<div class="ivbank"><div class="k2">Payment to</div><b>' + esc(iv.bank_name) + '</b><br>Account no: <b>' + esc(iv.bank_account_no) + '</b><br>Account name: <b>' + esc(iv.bank_account_name) + '</b></div>' +
     (o.status === 'Preordered' ? (o.deposit_ngn ? '<div class="ivbank"><div class="k2">Deposit</div><b>₦' + nfmt(o.deposit_ngn) + '</b></div>' : '') : '<div class="ivsig"><div><div class="line"></div>Goods received by (name &amp; signature)</div><div><div class="line"></div>Date</div></div>') +
@@ -1942,7 +1952,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '31';
+var APP_V = '32';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
