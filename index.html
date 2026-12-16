@@ -350,7 +350,7 @@ function setLang(l){
 }
 function hideCard(){
   var on = !!S.boot.hidePrices;
-  return '<div class="card"><h3>🙈 Hide prices on staff phones</h3><div class="muted">On: staff (and Advice) see ••• instead of every price and money amount – price list, orders, debts, invoices. Use it when visitors from Vietnam are around. Your phone always shows prices. Staff phones follow within about 30 seconds.</div><div class="tabs" style="margin-top:8px">' +
+  return '<div class="card"><h3>🙈 Hide prices on staff phones</h3><div class="tabs" style="margin-top:8px">' +
     '<button class="' + (on ? '' : 'on') + '" onclick="setHidePrices(0)">Show prices</button>' +
     '<button class="' + (on ? 'on' : '') + '" onclick="setHidePrices(1)">Hide prices</button></div></div>';
 }
@@ -359,7 +359,7 @@ function setHidePrices(on){
 }
 function colorCard(){
   var on = !!S.boot.staffColors;
-  return '<div class="card"><h3>Show colour stock</h3><div class="muted">Off: everyone (you and staff) sees natural black only. On: everyone also sees colour stock.</div><div class="tabs" style="margin-top:8px">' +
+  return '<div class="card"><h3>Show colour stock</h3><div class="tabs" style="margin-top:8px">' +
     '<button class="' + (on ? '' : 'on') + '" onclick="setStaffColors(0)">Off</button>' +
     '<button class="' + (on ? 'on' : '') + '" onclick="setStaffColors(1)">On</button></div></div>';
 }
@@ -1976,7 +1976,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '36';
+var APP_V = '37';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
