@@ -257,7 +257,7 @@ var VI = {
   'Staff': 'Nhân viên', 'Shop location': 'Vị trí shop', 'Open in Maps': 'Mở bản đồ', 'Map link': 'Link bản đồ', 'Not saved': 'Chưa lưu',
   '📍 Save shop location (stand at the shop)': '📍 Lưu vị trí shop (đứng tại shop)', 'History': 'Lịch sử', 'Date': 'Ngày', 'Item': 'Nội dung',
   'Amount': 'Số tiền', 'Debt': 'Nợ', 'Opening': 'Nợ đầu kỳ', 'Payment': 'Khách trả', 'Deposit': 'Tiền cọc', 'Close': 'Đóng', 'Cancel': 'Huỷ',
-  'All owing': 'Tất cả đang nợ', 'Total': 'Tổng', 'Nothing here': 'Không có', 'Sync from old files': 'Đồng bộ từ file cũ', 'Sync': 'Đồng bộ',
+  'All owing': 'Tất cả đang nợ', 'Total': 'Tổng', 'Nothing here': 'Không có', 'Sync from old files': 'Đồng bộ từ file cũ', 'Sync': 'Đồng bộ', 'Factory rate (₦ per $1)': 'Tỉ giá báo xưởng (₦/$1)', 'Blank = same as rate': 'Để trống = bằng tỉ giá bán', '= price': '= giá bán',
   'Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.': 'Mỗi giờ chép dòng mới từ XUẤT KHO, NHẬP KHO và THU CHI. File cũ chỉ được đọc.',
   'Sync now': 'Đồng bộ ngay', 'Syncing…': 'Đang đồng bộ…', 'Staff & PINs': 'Nhân viên & mã PIN', 'Google login': 'Đăng nhập Google',
   'Reset PIN': 'Đặt lại PIN', 'Create PIN': 'Tạo PIN', 'Choose customer…': 'Chọn khách…', 'Assign': 'Gán',
@@ -334,7 +334,7 @@ function translateDom(root){
   while ((n = w.nextNode())) list.push(n);
   list.forEach(function(t){ if (t.parentNode && t.parentNode.closest && t.parentNode.closest('.tx,.chprev,.inv')) return; var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
   Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function(el){
-    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…', 'Search customer: name, other name or phone': 'Tìm khách: tên, tên khác hoặc SĐT', 'Search customer': 'Tìm khách' }[p];
+    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…', 'Search customer: name, other name or phone': 'Tìm khách: tên, tên khác hoặc SĐT', 'Search customer': 'Tìm khách', 'Blank = same as rate': 'Trống = bằng tỉ giá bán', '= price': '= giá bán' }[p];
     if (m) el.setAttribute('placeholder', m);
   });
 }
@@ -1144,13 +1144,13 @@ function orderRefresh(){ OR.list = null; cacheSet(cacheKey('apiOrders', ['all'])
 
 /* ----- form ----- */
 function orderNew(cid, draft, pre){
-  OR.editing = { id: null, draft: !!draft, pre: !!pre }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', notes: '', deposit_ngn: '', disc_mode: 'ngn', disc: '', lines: [] };
+  OR.editing = { id: null, draft: !!draft, pre: !!pre }; OR.f = { customer_id: cid || '', staff_id: '', closed_by: 'Boss', date: '', rate: '', factory_rate: '', notes: '', deposit_ngn: '', disc_mode: 'ngn', disc: '', lines: [] };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
 }
 function orderEdit(){
   var o = OR.cur; closeModal();
   OR.editing = { id: o.id, no: o.no, draft: o.status === 'Draft', pre: !!o.is_pre };
-  OR.f = { customer_id: o.customer_id, staff_id: o.staff_id, closed_by: o.closed_by === 'Staff' ? 'Staff' : 'Boss', date: o.date, rate: o.rate || '', notes: o.notes || '', deposit_ngn: o.deposit_ngn || '',
+  OR.f = { customer_id: o.customer_id, staff_id: o.staff_id, closed_by: o.closed_by === 'Staff' ? 'Staff' : 'Boss', date: o.date, rate: o.rate || '', factory_rate: o.factory_rate || '', notes: o.notes || '', deposit_ngn: o.deposit_ngn || '',
     disc_mode: o.discount_usd ? 'usd' : 'ngn', disc: o.discount_usd ? o.discount_usd : (o.discount_ngn || ''),
     lines: o.lines.map(function(l){ return { grade: l.grade, texture: l.texture, type: l.type, lace_size: l.lace_size, length: l.length, color: l.color, qty: l.qty, unit_price_usd: l.unit_price_usd == null ? '' : l.unit_price_usd, factory_price_usd: l.factory_price_usd == null ? '' : l.factory_price_usd }; }) };
   if (S.tab !== 'orders') go('orders'); else drawOrderForm();
@@ -1177,7 +1177,8 @@ function drawOrderForm(){
   if (boss) {
     h += '<label>Closed by</label><div class="tabs" style="margin:0">' + ['Boss', 'Staff'].map(function(k){ return '<button class="' + (f.closed_by === k ? 'on' : '') + '" onclick="OR.f.closed_by=\'' + k + '\';drawOrderForm()">' + k + ' closed</button>'; }).join('') + '</div>' +
       '<div class="row" style="align-items:flex-end"><div style="flex:1;min-width:0"><label>Date</label>' + dateBox('ofd', f.date, 'OR.f.date=this.value') + '</div>' +
-      '<div style="flex:1;min-width:0"><label>Rate (₦ per $1)</label><input type="number" inputmode="decimal" value="' + esc(f.rate) + '" oninput="OR.f.rate=this.value;orderTotals()"></div></div>';
+      '<div style="flex:1;min-width:0"><label>Rate (₦ per $1)</label><input type="number" inputmode="decimal" value="' + esc(f.rate) + '" oninput="OR.f.rate=this.value;orderTotals()"></div></div>' +
+      '<label>Factory rate (₦ per $1)</label><input type="number" inputmode="decimal" placeholder="Blank = same as rate" value="' + esc(f.factory_rate) + '" oninput="OR.f.factory_rate=this.value">';
   } else if (!wh && d.rate) h += '<div class="muted" style="margin-top:8px">Rate: ₦' + Number(d.rate.rate).toLocaleString('en-US') + ' / $1' + (d.rate.isToday ? '' : ' (latest, ' + dmy(d.rate.date) + ')') + '</div>';
   h += '</div>';
   h += '<datalist id="ofcolors">' + d.colors.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
@@ -1194,7 +1195,7 @@ function drawOrderForm(){
       '<div><label>Colour</label><input list="ofcolors" value="' + esc(l.color) + '" onchange="orderLine(' + i + ',\'color\',this.value)"></div>' +
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="orderLine(' + i + ',\'qty\',this.value,1)"></div>' +
       (wh || HIDE() ? '' : '<div><label>Price $/pc</label><input type="number" inputmode="decimal" id="olp' + i + '" value="' + esc(l.unit_price_usd) + '" oninput="orderLine(' + i + ',\'unit_price_usd\',this.value,1)"></div>') +
-      (boss && OR.editing.pre ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
+      (boss ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" placeholder="= price" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
       '</div>' + (wh ? '' : '<div class="muted" id="olh' + i + '">' + lineHint(l) + '</div>') + '</div>';
   });
   h += '<div class="card"><button class="btn sec full" onclick="orderLineAdd()">＋ Add item</button>' +
@@ -1258,7 +1259,7 @@ function orderSave(btn){
   btn.disabled = true;
   var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: f.lines, draft: !!OR.editing.draft,
     preorder: !!OR.editing.pre, deposit_ngn: f.deposit_ngn, preorder_id: OR.editing.preorder_id || '' };
-  if (S.user.role === 'Boss') { p.discount_ngn = f.disc_mode === 'ngn' ? (Number(f.disc) || 0) : ''; p.discount_usd = f.disc_mode === 'usd' ? (Number(f.disc) || 0) : ''; }
+  if (S.user.role === 'Boss') { p.factory_rate = f.factory_rate; p.discount_ngn = f.disc_mode === 'ngn' ? (Number(f.disc) || 0) : ''; p.discount_usd = f.disc_mode === 'usd' ? (Number(f.disc) || 0) : ''; }
   var call = OR.editing.id ? api('apiOrderUpdate', OR.editing.id, p) : api('apiOrderCreate', p);
   call.then(function(o){
     OR.editing = null; OR.cur = o; OR.form = null; cacheSet(cacheKey('apiOrderForm', []), null);
@@ -1976,7 +1977,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '38';
+var APP_V = '39';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
