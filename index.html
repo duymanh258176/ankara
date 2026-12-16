@@ -257,7 +257,7 @@ var VI = {
   'Staff': 'Nhân viên', 'Shop location': 'Vị trí shop', 'Open in Maps': 'Mở bản đồ', 'Map link': 'Link bản đồ', 'Not saved': 'Chưa lưu',
   '📍 Save shop location (stand at the shop)': '📍 Lưu vị trí shop (đứng tại shop)', 'History': 'Lịch sử', 'Date': 'Ngày', 'Item': 'Nội dung',
   'Amount': 'Số tiền', 'Debt': 'Nợ', 'Opening': 'Nợ đầu kỳ', 'Payment': 'Khách trả', 'Deposit': 'Tiền cọc', 'Close': 'Đóng', 'Cancel': 'Huỷ',
-  'All owing': 'Tất cả đang nợ', 'Total': 'Tổng', 'Nothing here': 'Không có', 'Sync from old files': 'Đồng bộ từ file cũ', 'Sync': 'Đồng bộ', 'Factory rate (₦ per $1)': 'Tỉ giá báo xưởng (₦/$1)', 'Blank = same as rate': 'Để trống = bằng tỉ giá bán', '= price': '= giá bán',
+  'All owing': 'Tất cả đang nợ', 'Total': 'Tổng', 'Nothing here': 'Không có', 'Sync from old files': 'Đồng bộ từ file cũ', 'Sync': 'Đồng bộ', 'Factory rate (₦ per $1)': 'Tỉ giá báo xưởng (₦/$1)', 'Blank = same as rate': 'Để trống = bằng tỉ giá bán', '= price': '= giá bán', 'Count debt in $': 'Tính nợ theo đô', 'Debt in $ – change': 'Nợ tính theo đô – sửa', 'Debt counted in $ from here': 'Từ đây nợ tính theo đô', 'From': 'Từ ngày', 'Rate for the ₦ still owed (₦ per $1)': 'Tỉ giá đổi số nợ ₦ còn lại (₦/$1)', 'Back to ₦': 'Quay lại tính bằng ₦', 'Rate for this payment': 'Tỉ giá cho lần trả này', 'Debt counted in $': 'Đã chuyển nợ sang tính theo đô', 'Debt back in ₦': 'Nợ đã quay lại tính bằng ₦', 'Choose the day': 'Chọn ngày', '✎ rate': '✎ tỉ giá', 'From this day the ₦ still owed is turned into $. Orders add their $ total; each ₦ payment takes off ₦ ÷ the rate of the day it was paid. What is owed in ₦ = $ left × today\'s rate.': 'Từ ngày này số ₦ còn nợ được đổi ra đô. Đơn mới cộng theo tổng đô; mỗi lần khách trả ₦ thì trừ ₦ ÷ tỉ giá ngày trả. Số ₦ phải trả = số đô còn lại × tỉ giá hôm nay.',
   'Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.': 'Mỗi giờ chép dòng mới từ XUẤT KHO, NHẬP KHO và THU CHI. File cũ chỉ được đọc.',
   'Sync now': 'Đồng bộ ngay', 'Syncing…': 'Đang đồng bộ…', 'Staff & PINs': 'Nhân viên & mã PIN', 'Google login': 'Đăng nhập Google',
   'Reset PIN': 'Đặt lại PIN', 'Create PIN': 'Tạo PIN', 'Choose customer…': 'Chọn khách…', 'Assign': 'Gán',
@@ -316,7 +316,9 @@ var VI_RX = [
   [/^Order (\d+) sent to Boss$/, 'Đơn $1 đã gửi sếp'], [/^Quotation (N\d+) saved$/, 'Đã lưu báo giá $1'], [/^Customer return · order (.+)$/, 'Khách hoàn hàng · đơn $1'], [/^Return (\S+) sent to Boss$/, 'Phiếu hoàn $1 đã gửi sếp'], [/^Return (\S+) saved – debt reduced$/, 'Đã lưu phiếu hoàn $1 – đã trừ công nợ'], [/^([\d.]+) already returned$/, 'đã trả $1'], [/^Order (R\S+)$/, 'Phiếu hoàn $1'], [/^Quotation (N\d+)$/, 'Báo giá $1'], [/^Edit quotation (.+)$/, 'Sửa báo giá $1'], [/^Not counted in debt or stock\. Valid until (.+) – when the customer agrees, make it an order\.$/, 'Không tính công nợ, không trừ kho. Hiệu lực đến $1 – khách đồng ý thì lên đơn.'], [/^Order (\d+) saved$/, 'Đã lưu đơn $1'], [/^Edit order (.+)$/, 'Sửa đơn $1'], [/^Item (\d+)$/, 'Hàng $1'], [/^(\d+) item\(s\) · (.+) pcs$/, '$1 mặt hàng · $2 cái'],
   [/^(\d+) item\(s\) without price$/, '$1 mặt hàng chưa có giá'], [/^(\d+) item\(s\) without price – Boss will add the price$/, '$1 mặt hàng chưa có giá – sếp sẽ điền giá'], [/^Rate ₦(.+) \/ \$1$/, 'Tỉ giá ₦$1 / $$1'], [/^by (.+)$/, 'bởi $1'],
   [/^Last sync: never$/, 'Lần cuối: chưa có'], [/^Last sync: (.+)$/, 'Lần cuối: $1'],
-  [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
+  [/^Goods (.+) · Paid (.+?)( · oldest unpaid (\d+) days)?( · ≈ (.+) at ₦(.+))?$/, function(m, a, b, c, d, e, f, g){ return 'Tiền hàng ' + a + ' · Đã trả ' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : '') + (f ? ' · ≈ ' + f + ' theo tỉ giá ₦' + g : ''); }],
+  [/^= (.+) at today's rate ₦(.+?)( · oldest unpaid (\d+) days)?$/, function(m, a, b, c, d){ return '= ' + a + ' theo tỉ giá hôm nay ₦' + b + (d ? ' · nợ lâu nhất ' + d + ' ngày' : ''); }],
+  [/^\$ since (.+)$/, 'Tính đô từ $1'], [/^💵 Count debt in \$$/, '💵 Tính nợ theo đô'], [/^💵 Debt in \$ – change$/, '💵 Nợ tính theo đô – sửa'],
   [/^Order (.+)$/, 'Đơn $1'], [/^saved (.+)$/, 'lưu $1'], [/^Price: (.+) · Factory tier: (.+)$/, 'Giá bán: $1 · Giá xưởng: $2'],
   [/^Prices not set yet for (\w+)\. Boss will update the price list\.$/, 'Chưa có giá cho $1. Cần cập nhật bảng giá.'],
   [/^(.+) · last paid (.+)$/, '$1 · trả lần cuối $2'], [/^Closure (.+) · Natural \(per piece\)$/, 'Closure $1 · Natural (mỗi cái)'],
@@ -334,7 +336,7 @@ function translateDom(root){
   while ((n = w.nextNode())) list.push(n);
   list.forEach(function(t){ if (t.parentNode && t.parentNode.closest && t.parentNode.closest('.tx,.chprev,.inv')) return; var r = trText(t.nodeValue); if (r != null && r !== t.nodeValue) t.nodeValue = r; });
   Array.prototype.forEach.call(root.querySelectorAll ? root.querySelectorAll('[placeholder]') : [], function(el){
-    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…', 'Search customer: name, other name or phone': 'Tìm khách: tên, tên khác hoặc SĐT', 'Search customer': 'Tìm khách', 'Blank = same as rate': 'Trống = bằng tỉ giá bán', '= price': '= giá bán' }[p];
+    var p = el.getAttribute('placeholder'), m = { "Enter today's rate e.g. 1300": 'Nhập tỉ giá hôm nay, ví dụ 1300', 'Search name, other name or phone': 'Tìm theo tên, tên khác hoặc SĐT', 'e.g. 30 inch natural': 'VD: 30 inch natural', 'Write a message…': 'Nhập tin nhắn…', 'Search customer: name, other name or phone': 'Tìm khách: tên, tên khác hoặc SĐT', 'Search customer': 'Tìm khách', 'Blank = same as rate': 'Trống = bằng tỉ giá bán', '= price': '= giá bán', 'Blank = rate of that day': 'Trống = tỉ giá ngày đó' }[p];
     if (m) el.setAttribute('placeholder', m);
   });
 }
@@ -1864,8 +1866,12 @@ function drawCustomer(d){
   S.cur = d;
   var c = d.customer, h = '<div class="row only-narrow" style="margin-bottom:10px"><button class="btn sec sm" onclick="custBack()">' + (S.backTab === 'debts' ? '← Debts' : '← Customers') + '</button></div>';
   h += '<div class="card"><h3>' + esc(c.display_name) + (c.account_type === 'Walk-in' ? '<span class="chip grn">Walk-in</span>' : '') + '</h3>';
-  if (d.balance != null) h += '<div class="k">Total debt</div><div class="bal ' + (d.balance > 1 ? 'red' : 'grn') + '">' + ngn(d.balance) + '</div>' +
-    '<div class="muted">Goods ' + ngn(d.totals.orders) + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') + '</div>';
+  if (d.balance != null && d.usd) h += '<div class="k">Total debt <span class="chip">$ since ' + dmy(d.usd.from) + '</span></div><div class="bal ' + (d.usd.balance_usd > 0.01 ? 'red' : 'grn') + '">' + usd(d.usd.balance_usd) + '</div>' +
+    '<div class="muted">= ' + ngn(d.balance) + ' at today\'s rate ₦' + nfmt(d.usd.today_rate) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') + '</div>';
+  else if (d.balance != null) h += '<div class="k">Total debt</div><div class="bal ' + (d.balance > 1 ? 'red' : 'grn') + '">' + ngn(d.balance) + '</div>' +
+    '<div class="muted">Goods ' + ngn(d.totals.orders) + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') +
+    (d.balance_usd && Math.abs(d.balance) > 1 ? ' · ≈ ' + usd(d.balance_usd) + ' at ₦' + nfmt(d.today_rate) : '') + '</div>';
+  if (S.user.role === 'Boss' && d.balance != null) h += '<button class="btn sec sm" style="margin-top:8px" onclick="custUsd()">💵 ' + (d.usd ? 'Debt in $ – change' : 'Count debt in $') + '</button>';
   h += '</div><div class="card"><h3>Customer info <button class="btn sec sm" onclick="editCustomer()">Edit info</button></h3>' +
     '<div class="k">Full name</div><div class="v">' + (esc(c.full_name) || '<span class="muted">–</span>') + '</div>' +
     '<div class="k">Other names</div><div class="v">' + (esc(c.other_names) || '<span class="muted">–</span>') + '</div>' +
@@ -1877,14 +1883,45 @@ function drawCustomer(d){
   h += '</div>';
   if (d.ledger) {
     h += '<div class="card"><h3>History</h3><table class="led"><tr><th>Date</th><th>Item</th><th class="n">Amount</th><th class="n">Debt</th></tr>';
+    var bossU = S.user.role === 'Boss' && d.usd;
     d.ledger.slice().reverse().forEach(function(x){
+      if (x.kind === 'Today') return;
+      if (x.kind === 'To $') { h += '<tr><td>' + dmy(x.date) + '</td><td colspan="2"><b>' + 'Debt counted in $ from here' + '</b> · ₦' + nfmt(x.rate) + '/$</td><td class="n"><b>' + usd(x.balance_usd) + '</b><div class="muted">' + ngn(x.balance) + '</div></td></tr>'; return; }
       var item = x.kind === 'Order' ? '<a href="#" onclick="showOrder(\'' + x.order_id + '\',\'' + esc(x.ref) + '\');return false">Order ' + esc(x.ref) + '</a>' : esc(x.kind);
       var amt = x.debit ? '<span class="red">+' + ngn(x.debit) + '</span>' : '<span class="grn">−' + ngn(x.credit) + '</span>';
-      h += '<tr><td>' + dmy(x.date) + '</td><td>' + item + '</td><td class="n">' + amt + '</td><td class="n">' + ngn(x.balance) + '</td></tr>';
+      if (x.balance_usd != null) {
+        amt = x.debit ? '<span class="red">+' + usd(x.debit_usd) + '</span><div class="muted">' + ngn(x.debit) + '</div>'
+          : '<span class="grn">−' + usd(x.credit_usd) + '</span><div class="muted">' + ngn(x.credit) + ' ÷ ' + nfmt(x.rate) + '</div>';
+        if (bossU && x.credit) item += ' <a href="#" class="muted" onclick="payRate(\'' + x.ref + '\',' + x.rate + ');return false">✎ rate</a>';
+      }
+      h += '<tr><td>' + dmy(x.date) + '</td><td>' + item + '</td><td class="n">' + amt + '</td><td class="n">' + (x.balance_usd != null ? usd(x.balance_usd) : ngn(x.balance)) + '</td></tr>';
     });
     h += '</table></div>';
   }
   custTarget().innerHTML = h;
+}
+/* Boss 16/12: debt in $ for one customer */
+function custUsd(){
+  var c = S.cur.customer, on = !!S.cur.usd;
+  modal('<h3>' + 'Count debt in $' + ' – ' + esc(c.display_name) + '</h3>' +
+    '<div class="muted">' + 'From this day the ₦ still owed is turned into $. Orders add their $ total; each ₦ payment takes off ₦ ÷ the rate of the day it was paid. What is owed in ₦ = $ left × today\'s rate.' + '</div>' +
+    '<label>' + 'From' + '</label>' + dateBox('cuf', c.usd_from || '', '') +
+    '<label>' + 'Rate for the ₦ still owed (₦ per $1)' + '</label><input id="cur" type="number" inputmode="decimal" placeholder="Blank = rate of that day" value="' + esc(c.usd_rate || '') + '">' +
+    '<div style="height:12px"></div><button class="btn full" onclick="custUsdSave(1)">' + 'Save' + '</button>' +
+    (on ? '<div style="height:8px"></div><button class="btn sec full" onclick="custUsdSave(0)">' + 'Back to ₦' + '</button>' : '') +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">' + 'Cancel' + '</button>');
+}
+function custUsdSave(on){
+  var from = on ? ($('cuf').value || '') : '', rate = on ? $('cur').value : '';
+  if (on && !from) { toast('Choose the day'); return; }
+  api('apiCustomerUsd', S.cur.customer.customer_id, from, rate).then(function(d){ closeModal(); S.customers = null; toast(on ? 'Debt counted in $' : 'Debt back in ₦'); drawCustomer(d); });
+}
+function payRate(pid, r){
+  modal('<h3>' + 'Rate for this payment' + '</h3><label>₦ per $1</label><input id="prr" type="number" inputmode="decimal" placeholder="Blank = rate of that day" value="' + esc(r || '') + '">' +
+    '<div style="height:12px"></div><button class="btn full" onclick="payRateSave(\'' + pid + '\')">' + 'Save' + '</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">' + 'Cancel' + '</button>');
+}
+function payRateSave(pid){
+  api('apiPaymentRate', pid, $('prr').value, S.cur.customer.customer_id).then(function(d){ closeModal(); toast('Saved'); drawCustomer(d); });
 }
 function editCustomer(){
   var c = S.cur.customer;
@@ -1924,7 +1961,7 @@ function debtList(){
   var rows;
   if (q) {
     var src = S.customers ? S.customers.map(function(c){ var d = r.rows.filter(function(x){ return x.customer_id === c.customer_id; })[0] || {};
-      return { customer_id: c.customer_id, name: c.display_name, staff: d.staff || (staffNames()[c.staff_id] || ''), balance: c.balance != null ? Number(c.balance) : (d.balance || 0), days_overdue: d.days_overdue != null ? d.days_overdue : c.days_overdue, last_payment: d.last_payment || c.last_payment,
+      return { customer_id: c.customer_id, name: c.display_name, staff: d.staff || (staffNames()[c.staff_id] || ''), balance: c.balance != null ? Number(c.balance) : (d.balance || 0), days_overdue: d.days_overdue != null ? d.days_overdue : c.days_overdue, last_payment: d.last_payment || c.last_payment, usd_mode: d.usd_mode, balance_usd: d.balance_usd,
         key: [c.display_name, c.full_name, c.other_names, c.phone, c.whatsapp].join(' ') }; })
       : r.rows.map(function(d){ return Object.assign({ key: d.name }, d); });
     rows = src.filter(function(d){ return String(d.key).toLowerCase().replace(/\s/g, '').indexOf(q) >= 0; }).sort(function(a, b){ return b.balance - a.balance; });
@@ -1940,7 +1977,7 @@ function debtList(){
         var late = d.days_overdue != null && d.days_overdue > od && d.balance > 1;
         return '<tr onclick="debtOpen(\'' + d.customer_id + '\')"><td class="muted">' + (i + 1) + '</td><td><b>' + esc(d.name) + '</b></td>' +
           (boss ? '<td>' + esc(d.staff || '–') + '</td>' : '') + '<td class="n' + (late ? ' red' : '') + '">' + (d.days_overdue != null && d.balance > 1 ? d.days_overdue + ' days' : '–') + '</td>' +
-          '<td>' + (d.last_payment ? dmy(d.last_payment) : '–') + '</td><td class="n ' + (d.balance > 1 ? 'red' : 'grn') + '"><b>' + ngn(d.balance) + '</b></td></tr>';
+          '<td>' + (d.last_payment ? dmy(d.last_payment) : '–') + '</td><td class="n ' + (d.balance > 1 ? 'red' : 'grn') + '"><b>' + ngn(d.balance) + '</b>' + (d.usd_mode ? '<div class="muted">' + usd(d.balance_usd) + '</div>' : '') + '</td></tr>';
       }).join('') + '</table>' + (rows.length ? '' : none) + '</div>';
     return;
   }
@@ -1948,7 +1985,7 @@ function debtList(){
     var owe = d.balance > 1;
     return '<div class="it" onclick="debtOpen(\'' + d.customer_id + '\')"><div><span class="rank">' + (i + 1) + '</span><b>' + esc(d.name) + '</b>' +
       (owe && d.days_overdue != null ? (d.days_overdue > od ? '<span class="chip red">' + d.days_overdue + ' days</span>' : '<span class="chip">' + d.days_overdue + ' days</span>') : '') +
-      '<div class="muted">' + (boss && d.staff ? '👤 ' + esc(d.staff) : '') + (d.last_payment ? (boss && d.staff ? ' · ' : '') + 'last paid ' + dmy(d.last_payment) : '') + '</div></div><div class="n ' + (owe ? 'red' : 'grn') + '"><b>' + ngn(d.balance) + '</b></div></div>';
+      '<div class="muted">' + (boss && d.staff ? '👤 ' + esc(d.staff) : '') + (d.last_payment ? (boss && d.staff ? ' · ' : '') + 'last paid ' + dmy(d.last_payment) : '') + '</div></div><div class="n ' + (owe ? 'red' : 'grn') + '"><b>' + ngn(d.balance) + '</b>' + (d.usd_mode ? '<div class="muted">' + usd(d.balance_usd) + '</div>' : '') + '</div></div>';
   }).join('') || none) + '</div>';
 }
 function drawDebts(){
@@ -1977,7 +2014,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '39';
+var APP_V = '40';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
