@@ -257,7 +257,7 @@ var VI = {
   'Staff': 'Nhân viên', 'Shop location': 'Vị trí shop', 'Open in Maps': 'Mở bản đồ', 'Map link': 'Link bản đồ', 'Not saved': 'Chưa lưu',
   '📍 Save shop location (stand at the shop)': '📍 Lưu vị trí shop (đứng tại shop)', 'History': 'Lịch sử', 'Date': 'Ngày', 'Item': 'Nội dung',
   'Amount': 'Số tiền', 'Debt': 'Nợ', 'Opening': 'Nợ đầu kỳ', 'Payment': 'Khách trả', 'Deposit': 'Tiền cọc', 'Close': 'Đóng', 'Cancel': 'Huỷ',
-  'All owing': 'Tất cả đang nợ', 'Total': 'Tổng', 'Nothing here': 'Không có', 'Sync from old files': 'Đồng bộ từ file cũ',
+  'All owing': 'Tất cả đang nợ', 'Total': 'Tổng', 'Nothing here': 'Không có', 'Sync from old files': 'Đồng bộ từ file cũ', 'Sync': 'Đồng bộ',
   'Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.': 'Mỗi giờ chép dòng mới từ XUẤT KHO, NHẬP KHO và THU CHI. File cũ chỉ được đọc.',
   'Sync now': 'Đồng bộ ngay', 'Syncing…': 'Đang đồng bộ…', 'Staff & PINs': 'Nhân viên & mã PIN', 'Google login': 'Đăng nhập Google',
   'Reset PIN': 'Đặt lại PIN', 'Create PIN': 'Tạo PIN', 'Choose customer…': 'Chọn khách…', 'Assign': 'Gán',
@@ -1976,7 +1976,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '37';
+var APP_V = '38';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -2006,7 +2006,7 @@ function renderMore(){
   if (S.user.role !== 'Boss') { $('app').innerHTML = moreLinks() + pushMoreCard(); return; }
   var h = moreLinks() + langCard() + pushMoreCard() + hideCard() + colorCard() + '<div class="card"><h3>My PIN</h3><div class="muted">For signing in again on a new phone. 6 digits.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><input id="mypin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" style="flex:1">' +
-    '<button class="btn" onclick="setMyPin(this)">Save</button></div></div>' + '<div class="card"><h3>Sync from old files</h3><div class="muted">Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.</div>' +
+    '<button class="btn" onclick="setMyPin(this)">Save</button></div></div>' + '<div class="card"><h3>Sync</h3>' +
     '<div class="muted" style="margin:6px 0">Last sync: ' + (dmyt(S.boot.lastSync) || 'never') + '</div><button class="btn" onclick="syncNow(this)">Sync now</button></div>';
   h += '<div class="card"><h3>Payments without customer</h3><div id="unl" class="loading">Loading…</div></div>';
   h += '<div class="card"><h3>Staff & PINs</h3><div id="stf" class="loading">Loading…</div></div>';
