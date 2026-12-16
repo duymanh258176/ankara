@@ -260,7 +260,8 @@ var VI = {
   'Sync now': 'Đồng bộ ngay', 'Syncing…': 'Đang đồng bộ…', 'Staff & PINs': 'Nhân viên & mã PIN', 'Google login': 'Đăng nhập Google',
   'Reset PIN': 'Đặt lại PIN', 'Create PIN': 'Tạo PIN', 'Choose customer…': 'Chọn khách…', 'Assign': 'Gán',
   'Already counted as paid in XUẤT KHO (keep debt unchanged)': 'Đã tính là đã trả trong XUẤT KHO (giữ nguyên nợ)',
-  'All payments are linked ✓': 'Tất cả tiền đã có khách ✓', 'Language': 'Ngôn ngữ', 'Show colour stock': 'Hiện hàng màu', 'Off': 'Tắt', 'On': 'Bật',
+  'All payments are linked ✓': 'Tất cả tiền đã có khách ✓', 'No SD straight hair in stock.': 'Hết hàng thẳng SD.', 'No SDD straight hair in stock.': 'Hết hàng thẳng SDD.',
+  'No Single Donor straight hair in stock.': 'Hết hàng thẳng Single Donor.', 'No Baby Thin straight hair in stock.': 'Hết hàng thẳng Baby Thin.', 'Language': 'Ngôn ngữ', 'Show colour stock': 'Hiện hàng màu', 'Off': 'Tắt', 'On': 'Bật',
   'Off: everyone (you and staff) sees natural black only. On: everyone also sees colour stock.': 'Tắt: cả anh và nhân viên chỉ thấy hàng đen. Bật: tất cả mọi người thấy cả hàng màu.',
   'Everyone now sees colour stock': 'Mọi người đã thấy hàng màu', 'Natural black only for everyone': 'Mọi người chỉ thấy hàng đen', 'Exact full name': 'Tên đầy đủ chính xác',
   'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
@@ -1688,10 +1689,15 @@ function saveRate(){
   var v = $('newrate').value; if (!v) return;
   api('apiSetRate', v).then(function(r){ S.boot.rate = r; toast('Rate saved – staff will see ₦' + r.rate); renderHome(); });
 }
+var STK_GRADES = ['SD', 'SDD', 'Single Donor', 'Baby Thin'];
+function stockGrade(g){ S.stkGrade = g; var el = $('stkcard'); if (el) el.outerHTML = stockCard(); }
 function stockCard(){
-  var s = S.boot.stock || [];
-  var h = '<div class="card"><h3>In stock <span class="muted">available to sell</span></h3>';
-  if (!s.length) return h + '<div class="muted">Waiting for the first stock count by Advice. Stock will show here after it is approved.</div></div>';
+  var g0 = S.stkGrade || 'SD', all = S.boot.stock || [];
+  var s = all.filter(function(x){ return x.grade === g0; });
+  var h = '<div class="card" id="stkcard"><h3>In stock <span class="muted">available to sell</span></h3>' +
+    '<div class="tabs">' + STK_GRADES.map(function(x){ return '<button class="' + (g0 === x ? 'on' : '') + '" onclick="stockGrade(\'' + x + '\')">' + x + '</button>'; }).join('') + '</div>';
+  if (!all.length) return h + '<div class="muted">Waiting for the first stock count by Advice. Stock will show here after it is approved.</div></div>';
+  if (!s.length) return h + '<div class="muted">No ' + esc(g0) + ' straight hair in stock.</div></div>';
   var grades = [];   // one block per grade + colour (natural black first)
   s.forEach(function(x){ var k = x.grade + '|' + x.color; if (grades.indexOf(k) < 0) grades.push(k); });
   grades.forEach(function(gk){
@@ -1936,7 +1942,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '30';
+var APP_V = '31';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
