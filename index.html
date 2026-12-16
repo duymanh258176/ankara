@@ -260,9 +260,9 @@ var VI = {
   'Sync now': 'Đồng bộ ngay', 'Syncing…': 'Đang đồng bộ…', 'Staff & PINs': 'Nhân viên & mã PIN', 'Google login': 'Đăng nhập Google',
   'Reset PIN': 'Đặt lại PIN', 'Create PIN': 'Tạo PIN', 'Choose customer…': 'Chọn khách…', 'Assign': 'Gán',
   'Already counted as paid in XUẤT KHO (keep debt unchanged)': 'Đã tính là đã trả trong XUẤT KHO (giữ nguyên nợ)',
-  'All payments are linked ✓': 'Tất cả tiền đã có khách ✓', 'Language': 'Ngôn ngữ', 'Staff see colour stock': 'Nhân viên xem hàng màu', 'Off': 'Tắt', 'On': 'Bật',
-  'Off: staff see natural black only. On: staff also see colour stock. You always see all colours.': 'Tắt: nhân viên chỉ thấy hàng đen. Bật: nhân viên thấy cả hàng màu. Anh luôn thấy tất cả màu.',
-  'Staff can now see colour stock': 'Nhân viên đã xem được hàng màu', 'Staff see natural black only': 'Nhân viên chỉ thấy hàng đen', 'Exact full name': 'Tên đầy đủ chính xác',
+  'All payments are linked ✓': 'Tất cả tiền đã có khách ✓', 'Language': 'Ngôn ngữ', 'Show colour stock': 'Hiện hàng màu', 'Off': 'Tắt', 'On': 'Bật',
+  'Off: everyone (you and staff) sees natural black only. On: everyone also sees colour stock.': 'Tắt: cả anh và nhân viên chỉ thấy hàng đen. Bật: tất cả mọi người thấy cả hàng màu.',
+  'Everyone now sees colour stock': 'Mọi người đã thấy hàng màu', 'Natural black only for everyone': 'Mọi người chỉ thấy hàng đen', 'Exact full name': 'Tên đầy đủ chính xác',
   'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
   '🎂 Upcoming birthdays': '🎂 Sinh nhật sắp tới', 'Today': 'Hôm nay', 'Tomorrow': 'Ngày mai', 'Birthday': 'Ngày sinh', 'Home address': 'Địa chỉ nhà',
   'Google Maps link': 'Link Google Maps', 'Home location': 'Vị trí nhà', 'Open home in Maps': 'Mở nhà trên bản đồ', 'Open map link': 'Mở link bản đồ',
@@ -347,12 +347,12 @@ function setLang(l){
 }
 function colorCard(){
   var on = !!S.boot.staffColors;
-  return '<div class="card"><h3>Staff see colour stock</h3><div class="muted">Off: staff see natural black only. On: staff also see colour stock. You always see all colours.</div><div class="tabs" style="margin-top:8px">' +
+  return '<div class="card"><h3>Show colour stock</h3><div class="muted">Off: everyone (you and staff) sees natural black only. On: everyone also sees colour stock.</div><div class="tabs" style="margin-top:8px">' +
     '<button class="' + (on ? '' : 'on') + '" onclick="setStaffColors(0)">Off</button>' +
     '<button class="' + (on ? 'on' : '') + '" onclick="setStaffColors(1)">On</button></div></div>';
 }
 function setStaffColors(on){
-  api('apiSetStaffColors', !!on).then(function(r){ S.boot.staffColors = r; toast(r ? 'Staff can now see colour stock' : 'Staff see natural black only'); renderMore(); });
+  api('apiSetStaffColors', !!on).then(function(r){ S.boot.staffColors = r; toast(r ? 'Everyone now sees colour stock' : 'Natural black only for everyone'); renderMore(); });
 }
 function langCard(){
   return '<div class="card"><h3>Language</h3><div class="tabs">' +
@@ -1936,7 +1936,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '29';
+var APP_V = '30';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
