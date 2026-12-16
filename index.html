@@ -195,8 +195,10 @@ function $(id){ return document.getElementById(id); }
 function isWide(){ return window.matchMedia && window.matchMedia('(min-width:840px)').matches; }
 try { window.matchMedia('(min-width:840px)').addEventListener('change', function(){ if (S.boot && S.tab && !$('mbox').offsetParent) go(S.tab); }); } catch (e) {}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function ngn(v){ if (v == null || v === '') return '–'; var n = Math.round(Number(v)); return (n < 0 ? '-₦' : '₦') + Math.abs(n).toLocaleString('en-US'); }
-function usd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 2}); }
+/* Boss switch "Hide prices": staff phones show ••• for every price and money amount (Boss's own phone is never hidden). */
+function HIDE(){ return !!(S.boot && S.boot.hidePrices && S.user && S.user.role !== 'Boss'); }
+function ngn(v){ if (HIDE()) return '•••'; if (v == null || v === '') return '–'; var n = Math.round(Number(v)); return (n < 0 ? '-₦' : '₦') + Math.abs(n).toLocaleString('en-US'); }
+function usd(v){ return HIDE() ? '•••' : v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 2}); }
 function dmy(d){ if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d; }
 function toast(m, ms){ var t = $('toast'); t.textContent = m; t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(function(){ t.style.display = 'none'; }, ms || 2600); }
 function modal(html){ $('mbox').innerHTML = html; $('modal').style.display = 'flex'; }
@@ -238,7 +240,7 @@ function cached(fn, args, cb){
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
   "Today's rate": 'Tỉ giá hôm nay', 'No rate yet': 'Chưa có tỉ giá', 'Save': 'Lưu', 'Overview': 'Tổng quan',
-  'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách', 'Receipts to check': 'Biên lai cần kiểm', '💵 Payment receipts': '💵 Biên lai khách trả', 'Receipts': 'Biên lai', 'Confirm': 'Xác nhận', 'Reject': 'Từ chối', 'Nothing waiting ✓': 'Không có gì chờ ✓', 'Last 90 days': '90 ngày gần đây', 'Waiting for Boss': 'Chờ sếp', 'Not accepted': 'Không nhận', '🧾 Photo': '🧾 Ảnh', 'Rows in the income/expense file with the same amount:': 'Các dòng trong file thu chi có cùng số tiền:', 'Not in the income/expense file yet (same amount). It waits here until you enter the money.': 'Chưa thấy trong file thu chi (cùng số tiền). Biên lai chờ ở đây đến khi anh ghi khoản tiền.', 'Receipts sent by staff. When the money is in the income/expense file, pick its row and confirm: the debt goes down and the row\'s description becomes "Đơn hàng staff – customer".': 'Biên lai nhân viên gửi. Khi tiền đã có trong file thu chi, chọn đúng dòng rồi Xác nhận: nợ khách giảm và Nội dung dòng đó thành "Đơn hàng nhân viên – khách".',
+  '🙈 Hide prices on staff phones': '🙈 Ẩn giá trên điện thoại nhân viên', 'Show prices': 'Hiện giá', 'Hide prices': 'Ẩn giá', 'Prices hidden on staff phones': 'Đã ẩn giá trên điện thoại nhân viên', 'Staff see prices again': 'Nhân viên đã thấy giá lại', 'On: staff (and Advice) see ••• instead of every price and money amount – price list, orders, debts, invoices. Use it when visitors from Vietnam are around. Your phone always shows prices. Staff phones follow within about 30 seconds.': 'Bật: nhân viên (cả Advice) thấy ••• thay cho mọi giá và số tiền – bảng giá, đơn hàng, công nợ, hoá đơn. Dùng khi có người Việt Nam sang. Điện thoại của anh luôn thấy giá. Điện thoại nhân viên đổi theo trong khoảng 30 giây.', 'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách', 'Receipts to check': 'Biên lai cần kiểm', '💵 Payment receipts': '💵 Biên lai khách trả', 'Receipts': 'Biên lai', 'Confirm': 'Xác nhận', 'Reject': 'Từ chối', 'Nothing waiting ✓': 'Không có gì chờ ✓', 'Last 90 days': '90 ngày gần đây', 'Waiting for Boss': 'Chờ sếp', 'Not accepted': 'Không nhận', '🧾 Photo': '🧾 Ảnh', 'Rows in the income/expense file with the same amount:': 'Các dòng trong file thu chi có cùng số tiền:', 'Not in the income/expense file yet (same amount). It waits here until you enter the money.': 'Chưa thấy trong file thu chi (cùng số tiền). Biên lai chờ ở đây đến khi anh ghi khoản tiền.', 'Receipts sent by staff. When the money is in the income/expense file, pick its row and confirm: the debt goes down and the row\'s description becomes "Đơn hàng staff – customer".': 'Biên lai nhân viên gửi. Khi tiền đã có trong file thu chi, chọn đúng dòng rồi Xác nhận: nợ khách giảm và Nội dung dòng đó thành "Đơn hàng nhân viên – khách".',
   'In stock': 'Tồn kho', 'available to sell': 'còn bán được', 'Product': 'Sản phẩm', 'Qty': 'SL', 'Length': 'Chiều dài',
   'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
   'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
@@ -345,6 +347,15 @@ var _obs = new MutationObserver(function(muts){
 function setLang(l){
   S.lang = l;
   api('apiSetLanguage', l).then(function(){ start(); });
+}
+function hideCard(){
+  var on = !!S.boot.hidePrices;
+  return '<div class="card"><h3>🙈 Hide prices on staff phones</h3><div class="muted">On: staff (and Advice) see ••• instead of every price and money amount – price list, orders, debts, invoices. Use it when visitors from Vietnam are around. Your phone always shows prices. Staff phones follow within about 30 seconds.</div><div class="tabs" style="margin-top:8px">' +
+    '<button class="' + (on ? '' : 'on') + '" onclick="setHidePrices(0)">Show prices</button>' +
+    '<button class="' + (on ? 'on' : '') + '" onclick="setHidePrices(1)">Hide prices</button></div></div>';
+}
+function setHidePrices(on){
+  api('apiSetHidePrices', !!on).then(function(r){ S.boot.hidePrices = r; toast(r ? 'Prices hidden on staff phones' : 'Staff see prices again', 3000); go(S.tab); });
 }
 function colorCard(){
   var on = !!S.boot.staffColors;
@@ -708,7 +719,10 @@ function chatBadge(n){
 function chatUnread(force){
   if (!S.user || (!force && Date.now() - CH.unreadAt < 30000)) return;
   CH.unreadAt = Date.now();
-  api('apiChatUnread').then(function(r){ chatBadge(r.unread); }).catch(function(){});
+  api('apiChatUnread').then(function(r){
+    chatBadge(r.unread);
+    if (r.hp != null && S.boot && !!S.boot.hidePrices !== !!r.hp) { S.boot.hidePrices = !!r.hp; if (S.user.role !== 'Boss' && S.tab !== 'chat' && !$('modal').style.display.match(/flex/)) go(S.tab); }
+  }).catch(function(){});
 }
 function chatFill(on){ var a = $('app'); if (a) a.classList.toggle('chatfill', !!on); vvFit(); }
 var VV_BASE = 0;
@@ -1009,7 +1023,7 @@ function homeExtras(){
 
 /* ---------------- orders & invoices ---------------- */
 var OR = { list: null, view: 'pending', form: null, f: null, lp: {}, cur: null };
-function fmtUsd(v){ return v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
+function fmtUsd(v){ return HIDE() ? '•••' : v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
 function ordChip(o){
   if (o.status === 'Preordered') return '<span class="chip blu">Pre-order</span>';
   if (o.status === 'PreCancelled') return '<span class="chip">Pre-order cancelled</span>';
@@ -1077,7 +1091,7 @@ function orderDetail(o){
   if (o.status === 'Draft') h += '<div class="muted" style="margin-top:8px">Not counted in debt or stock. Valid until ' + dmy(o.valid_until) + ' – when the customer agrees, make it an order.</div>';
   if (o.status === 'Pending') h += '<div class="muted" style="margin-top:8px">' + (o.released ? '✓ Goods released by the warehouse' : 'Not released from the warehouse yet') + ' · ' + 'Boss approval needed</div>';
   var b = [];
-  if (o.can.invoice) b.push('<button class="btn green full" onclick="invoiceShow()">🧾 ' + (o.status === 'Draft' ? 'Quotation' : 'Invoice') + '</button>');
+  if (o.can.invoice && !HIDE()) b.push('<button class="btn green full" onclick="invoiceShow()">🧾 ' + (o.status === 'Draft' ? 'Quotation' : 'Invoice') + '</button>');
   if (o.can.confirm) b.push(o.is_pre ? '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – confirm pre-order</button>' : '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – make order</button>');
   if (o.is_pre && o.status === 'Draft' && (S.user.role === 'Boss' || wh)) b.push('<button class="btn sec full" onclick="prePhotos()">🖼 Colour photos</button>');
   if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Approve order</button>');
@@ -1179,7 +1193,7 @@ function drawOrderForm(){
       '<div><label>Length</label><select onchange="orderLine(' + i + ',\'length\',this.value)"><option value="">–</option>' + lens.map(function(x){ return '<option value="' + x + '"' + (Number(l.length) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select></div>' +
       '<div><label>Colour</label><input list="ofcolors" value="' + esc(l.color) + '" onchange="orderLine(' + i + ',\'color\',this.value)"></div>' +
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="orderLine(' + i + ',\'qty\',this.value,1)"></div>' +
-      (wh ? '' : '<div><label>Price $/pc</label><input type="number" inputmode="decimal" id="olp' + i + '" value="' + esc(l.unit_price_usd) + '" oninput="orderLine(' + i + ',\'unit_price_usd\',this.value,1)"></div>') +
+      (wh || HIDE() ? '' : '<div><label>Price $/pc</label><input type="number" inputmode="decimal" id="olp' + i + '" value="' + esc(l.unit_price_usd) + '" oninput="orderLine(' + i + ',\'unit_price_usd\',this.value,1)"></div>') +
       (boss && OR.editing.pre ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
       '</div>' + (wh ? '' : '<div class="muted" id="olh' + i + '">' + lineHint(l) + '</div>') + '</div>';
   });
@@ -1784,7 +1798,7 @@ function renderHome(){
   }
   if (S.user.role === 'Boss') h += birthdayCard();
   h += pushCard() + stockCard();
-  if (S.user.role === 'Sales') h += priceCard(b.priceList, 'My price list');
+  if (S.user.role === 'Sales' && !HIDE()) h += priceCard(b.priceList, 'My price list');
   if (S.user.role === 'Boss') {
     var lists = (b.priceLists || []);
     if (!S.listId && lists.length) S.listId = lists[0].list_id;
@@ -1961,7 +1975,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '33';
+var APP_V = '34';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -1988,7 +2002,7 @@ function moreLinks(){
 }
 function renderMore(){
   if (S.user.role !== 'Boss') { $('app').innerHTML = moreLinks() + pushMoreCard(); return; }
-  var h = moreLinks() + langCard() + pushMoreCard() + colorCard() + '<div class="card"><h3>My PIN</h3><div class="muted">For signing in again on a new phone. 6 digits.</div>' +
+  var h = moreLinks() + langCard() + pushMoreCard() + hideCard() + colorCard() + '<div class="card"><h3>My PIN</h3><div class="muted">For signing in again on a new phone. 6 digits.</div>' +
     '<div style="display:flex;gap:8px;margin-top:8px"><input id="mypin" type="password" inputmode="numeric" maxlength="6" placeholder="••••••" style="flex:1">' +
     '<button class="btn" onclick="setMyPin(this)">Save</button></div></div>' + '<div class="card"><h3>Sync from old files</h3><div class="muted">Copies new rows from XUẤT KHO, NHẬP KHO and THU CHI every hour. Old files are only read.</div>' +
     '<div class="muted" style="margin:6px 0">Last sync: ' + (dmyt(S.boot.lastSync) || 'never') + '</div><button class="btn" onclick="syncNow(this)">Sync now</button></div>';
