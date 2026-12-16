@@ -238,7 +238,7 @@ function cached(fn, args, cb){
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
   "Today's rate": 'Tỉ giá hôm nay', 'No rate yet': 'Chưa có tỉ giá', 'Save': 'Lưu', 'Overview': 'Tổng quan',
-  'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách',
+  'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách', 'Receipts to check': 'Biên lai cần kiểm', '💵 Payment receipts': '💵 Biên lai khách trả', 'Receipts': 'Biên lai', 'Confirm': 'Xác nhận', 'Reject': 'Từ chối', 'Nothing waiting ✓': 'Không có gì chờ ✓', 'Last 90 days': '90 ngày gần đây', 'Waiting for Boss': 'Chờ sếp', 'Not accepted': 'Không nhận', '🧾 Photo': '🧾 Ảnh', 'Rows in the income/expense file with the same amount:': 'Các dòng trong file thu chi có cùng số tiền:', 'Not in the income/expense file yet (same amount). It waits here until you enter the money.': 'Chưa thấy trong file thu chi (cùng số tiền). Biên lai chờ ở đây đến khi anh ghi khoản tiền.', 'Receipts sent by staff. When the money is in the income/expense file, pick its row and confirm: the debt goes down and the row\'s description becomes "Đơn hàng staff – customer".': 'Biên lai nhân viên gửi. Khi tiền đã có trong file thu chi, chọn đúng dòng rồi Xác nhận: nợ khách giảm và Nội dung dòng đó thành "Đơn hàng nhân viên – khách".',
   'In stock': 'Tồn kho', 'available to sell': 'còn bán được', 'Product': 'Sản phẩm', 'Qty': 'SL', 'Length': 'Chiều dài',
   'Waiting for the first stock count by Advice. Stock will show here after it is approved.': 'Đang chờ Advice kiểm kê lần đầu. Tồn kho sẽ hiện ở đây sau khi được duyệt.',
   'Price lists': 'Bảng giá', 'My price list': 'Bảng giá của tôi', 'Bone Straight · Natural · Bundles (per 100g)': 'Bone Straight · Natural · Bundle (mỗi 100g)',
@@ -757,7 +757,7 @@ function chatOpen(sid){
   var boss = S.user.role === 'Boss', th = (CH.threads || []).filter(function(t){ return t.staff_id === sid; })[0];
   var name = boss ? (th ? th.name : '') : 'Boss';
   el.innerHTML = '<div class="card chat"><div class="chhead">' + (boss && !isWide() ? '<button class="btn sec sm" onclick="chatBack()">←</button>' : '') +
-    '<div style="flex:1;min-width:0"><b id="chname">' + esc(name) + '</b><div class="muted" id="chseen"></div></div></div>' +
+    '<div style="flex:1;min-width:0"><b id="chname">' + esc(name) + '</b><div class="muted" id="chseen"></div></div>' + (boss ? '' : '<button class="btn sec sm" onclick="go(\'receipts\')">💵 Receipt</button>') + '</div>' +
     '<div id="chmsgs" class="chmsgs"><div class="loading">Loading…</div></div>' +
     '<div class="chin"><textarea id="chtext" rows="1" maxlength="2000" placeholder="Write a message…" onfocus="[100, 350, 700].forEach(function(t){ setTimeout(vvFit, t); })" onblur="setTimeout(vvFit, 300)" oninput="this.style.height=\'auto\';this.style.height=Math.min(this.scrollHeight,120)+\'px\'" onkeydown="if(event.key===\'Enter\'&&!event.shiftKey&&isWide()){event.preventDefault();chatSend()}"></textarea>' +
     '<button class="btn green" id="chsend" onclick="chatSend()">Send</button></div></div>';
@@ -782,7 +782,7 @@ function chatLoad(sid, first){
 }
 function chatDraw(){
   var box = $('chmsgs'); if (!box || !CH.data) return;
-  var me = S.user.staff_id, boss = S.user.role === 'Boss', lastDay = '', msgs = CH.data.messages;
+  var me = S.user.staff_id, boss = S.user.role === 'Boss', lastDay = '', tail = CH.data.messages.slice(-8), msgs = CH.data.messages.concat((CH.pend || []).filter(function(x){ return x.staff_id === CH.sid && (x.failed || !tail.some(function(m){ return m.text === x.text && m.from === x.from; })); }));
   var nearBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 80;
   if (!msgs.length) { box.innerHTML = '<div class="muted" style="text-align:center;padding:30px 10px">No messages yet. Say hello 👋</div>'; return; }
   var lastMine = -1; msgs.forEach(function(m, i){ if (mine(m)) lastMine = i; });
@@ -792,20 +792,28 @@ function chatDraw(){
     if (day !== lastDay) { lastDay = day; sep = '<div class="chday">' + (day === lagosToday() ? 'Today' : dmy(day)) + '</div>'; }
     var my = mine(m);
     return sep + '<div class="bub ' + (my ? 'me' : 'them') + '"><div class="tx">' + esc(m.text).replace(/\n/g, '<br>').replace(/(https?:\/\/[^\s<]+)/g, '<a href="$1" target="_blank" rel="noopener">$1</a>') + '</div>' +
-      '<div class="tm">' + hm(m.at) + (my && i === lastMine ? (m.read ? ' · ✓✓ Read' : ' · ✓ Sent') : '') + '</div></div>';
+      '<div class="tm">' + hm(m.at) + (m.failed ? ' · <a href="#" onclick="chatRetry(\'' + m.id + '\');return false" style="color:#c5280c">⚠ Not sent – tap to retry</a>' : m.pending ? ' · Sending…' : my && i === lastMine ? (m.read ? ' · ✓✓ Read' : ' · ✓ Sent') : '') + '</div></div>';
   }).join('');
   if (nearBottom || !box._drawn) box.scrollTop = box.scrollHeight;
   box._drawn = true;
 }
-function chatSend(){
-  var t = $('chtext'), txt = t.value.trim(); if (!txt) return;
-  var b = $('chsend'); b.disabled = true;
-  api('apiChatSend', CH.sid, txt).then(function(m){
-    t.value = ''; t.style.height = 'auto'; b.disabled = false;
-    if (CH.data) { CH.data.messages.push(m); chatDraw(); var box = $('chmsgs'); box.scrollTop = box.scrollHeight; }
+/* Send shows the message at once ("Sending…"); the server saves it in the background, then phones are notified in a second call. */
+function lagosNow(){ return new Date(Date.now() + 3600000).toISOString().replace('T', ' ').slice(0, 19); }
+function chatSend(retry){
+  var t = $('chtext'), txt = retry ? retry.text : t.value.trim(); if (!txt) return;
+  var sid = CH.sid, tmp = retry || { id: 'tmp' + Date.now() + Math.random(), staff_id: sid, from: S.user.role === 'Boss' ? S.user.staff_id : S.user.staff_id, text: txt, at: lagosNow(), read: false, pending: true };
+  tmp.pending = true; tmp.failed = false;
+  if (!retry) { t.value = ''; t.style.height = 'auto'; t.focus(); CH.pend = (CH.pend || []).concat([tmp]); }
+  chatDraw(); var box = $('chmsgs'); if (box) box.scrollTop = box.scrollHeight;
+  api('apiChatSend', sid, txt, true).then(function(m){
+    CH.pend = (CH.pend || []).filter(function(x){ return x !== tmp; });
+    if (CH.data && CH.sid === sid && !CH.data.messages.some(function(x){ return x.id === m.id; })) CH.data.messages.push(m);
+    chatDraw();
     if (S.user.role === 'Boss' && isWide()) chatThreads();
-  }).catch(function(){ b.disabled = false; });
+    api('apiChatPush', sid, txt).catch(function(){});
+  }).catch(function(){ tmp.pending = false; tmp.failed = true; chatDraw(); });
 }
+function chatRetry(id){ var m = (CH.pend || []).filter(function(x){ return x.id === id; })[0]; if (m) chatSend(m); }
 function onPushMsg(n){
   var tag = String((n && n.tag) || '');
   if (tag.indexOf('chat') === 0) {
@@ -1677,10 +1685,10 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin)$/.test(t) ? 'more' : t;
+  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -1771,6 +1779,7 @@ function renderHome(){
       '<div class="tile"><b>' + s.owing + '</b><span>Customers owing</span></div>' +
       '<div class="tile"><b class="' + (s.overdue ? 'red' : '') + '">' + s.overdue + '</b><span>Overdue &gt; ' + b.overdueDays + ' days</span></div>' +
       '<div class="tile" onclick="go(\'more\')"><b class="' + (s.unlinkedPayments ? 'amb' : '') + '">' + s.unlinkedPayments + '</b><span>Payments without customer</span></div>' +
+      '<div class="tile" onclick="go(\'receipts\')"><b class="' + (s.pendingReceipts ? 'amb' : '') + '">' + (s.pendingReceipts || 0) + '</b><span>Receipts to check</span></div>' +
       '</div><div class="muted" style="margin-top:10px">Last sync from old files: ' + (dmyt(b.lastSync) || 'never') + '</div></div>';
   }
   if (S.user.role === 'Boss') h += birthdayCard();
@@ -1952,7 +1961,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '32';
+var APP_V = '33';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -1972,6 +1981,7 @@ function moreLinks(){
     '<button onclick="go(\'chat\')">💬<span>Chat</span></button>' +
     '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
     '<button onclick="go(\'samples\')">📦<span>Samples</span></button>' +
+    '<button onclick="go(\'receipts\')">💵<span>Receipts' + (boss && S.boot.summary && S.boot.summary.pendingReceipts ? ' (' + S.boot.summary.pendingReceipts + ')' : '') + '</span></button>' +
     (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button>' : '') +
     (boss ? '' : '<button onclick="logout()">🚪<span>Log out</span></button>') + '</div>' +
     '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>';
@@ -1999,7 +2009,7 @@ function renderMore(){
     $('unl').innerHTML = pays.length ? pays.map(function(p){
       return '<div style="border-bottom:1px solid #eee;padding:8px 0"><b>' + ngn(p.amount_ngn) + '</b> <span class="muted">' + dmy(p.date) + ' · ' + esc(p.note || '(no description)') + '</span>' +
         '<select id="s_' + p.payment_id + '" style="margin-top:6px">' + opts + '</select>' +
-        '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_' + p.payment_id + '" style="width:auto" checked> Already counted as paid in XUẤT KHO (keep debt unchanged)</label>' +
+        (p.fresh ? '' : '<label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="c_' + p.payment_id + '" style="width:auto" checked> Already counted as paid in XUẤT KHO (keep debt unchanged)</label>') +
         '<button class="btn sm" onclick="linkPay(\'' + p.payment_id + '\')">Assign</button></div>';
     }).join('') : '<div class="muted">All payments are linked ✓</div>';
   });
@@ -2025,8 +2035,91 @@ function resetPin(id){
 }
 function linkPay(pid){
   var cid = $('s_' + pid).value; if (!cid) { toast('Choose a customer'); return; }
-  api('apiLinkPayment', pid, cid, $('c_' + pid).checked).then(function(){ toast('Payment assigned'); S.customers = null; start(); });
+  api('apiLinkPayment', pid, cid, !!($('c_' + pid) && $('c_' + pid).checked)).then(function(){ toast('Payment assigned'); S.customers = null; start(); });
 }
+
+/* ---------------- payment receipts (staff send, Boss confirms against the income/expense file) ---------------- */
+var RC = { list: null, photo: '' };
+function renderReceipts(){
+  var boss = S.user.role === 'Boss';
+  var h = '<div class="card"><h3>💵 Payment receipts</h3><div class="muted">' + (boss
+    ? 'Receipts sent by staff. When the money is in the income/expense file, pick its row and confirm: the debt goes down and the row\'s description becomes "Đơn hàng staff – customer".'
+    : 'Customer paid? Send the receipt here. Boss checks it against the money received; the debt goes down when Boss confirms.') + '</div></div>';
+  if (!boss) h += '<div class="card"><h3>Send a receipt</h3>' +
+    '<label>Customer</label><select id="rc_c"><option value="">Choose customer…</option></select>' +
+    '<label>Amount ₦</label><input id="rc_a" type="number" inputmode="decimal" placeholder="e.g. 2000000">' +
+    '<label>Payment day</label><input id="rc_d" type="date" value="' + lagosToday() + '" max="' + lagosToday() + '">' +
+    '<label>Order code (optional)</label><input id="rc_o" inputmode="numeric" maxlength="6" placeholder="e.g. 161203">' +
+    '<label>Note (optional)</label><input id="rc_n" maxlength="300">' +
+    '<label>Photo of the receipt</label><input id="rc_p" type="file" accept="image/*" onchange="rcPhoto(this)"><div id="rc_pv" class="muted"></div>' +
+    '<button class="btn green full" id="rc_go" style="margin-top:12px" onclick="rcSend()">Send to Boss</button></div>';
+  h += '<div id="rclist"><div class="card loading">Loading…</div></div>';
+  $('app').innerHTML = h;
+  if (!boss) {
+    var fill = function(c){ var el = $('rc_c'); if (!el) return; var v = el.value; el.innerHTML = '<option value="">Choose customer…</option>' + c.map(function(x){ return '<option value="' + x.customer_id + '">' + esc(x.display_name) + '</option>'; }).join(''); el.value = v; };
+    if (S.customers) fill(S.customers);
+    cached('apiCustomers', [], function(c){ S.customers = c; fill(c); }).catch(function(){});
+  }
+  rcLoad();
+}
+function rcLoad(){
+  return cached('apiReceipts', [], function(list){ RC.list = list; rcDraw(); }).catch(function(){});
+}
+function rcStatus(r){
+  if (r.status === 'Pending') return '<span class="chip amb">Waiting for Boss</span>';
+  if (r.status === 'Matched') return '<span class="chip grn">✓ Confirmed' + (r.by === 'auto' ? ' (auto)' : '') + '</span>';
+  if (r.status === 'Rejected') return '<span class="chip red">Not accepted</span>';
+  return '<span class="chip">Removed</span>';
+}
+function rcDraw(){
+  var el = $('rclist'); if (!el || !RC.list) return;
+  var boss = S.user.role === 'Boss', pend = RC.list.filter(function(r){ return r.status === 'Pending'; }), done = RC.list.filter(function(r){ return r.status !== 'Pending'; });
+  var card = function(r){
+    var h = '<div style="border-bottom:1px solid #eee;padding:10px 0"><div style="display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(r.customer) + '</b> · <b>' + ngn(r.amount) + '</b>' +
+      '<div class="muted">' + (boss ? '👤 ' + esc(r.staff) + ' · ' : '') + 'paid ' + dmy(r.date) + (r.code ? ' · order ' + esc(r.code) : '') + (r.note ? ' · ' + esc(r.note) : '') + '</div>' +
+      (r.row ? '<div class="muted">Row: ' + dmy(r.row.date) + ' · ' + esc(r.row.note) + '</div>' : '') + '</div><div>' + rcStatus(r) + '</div></div>' +
+      (r.photo ? '<button class="btn sec sm" style="margin-top:6px" onclick="rcShow(\'' + r.id + '\')">🧾 Photo</button> ' : '');
+    if (r.status === 'Pending' && boss) {
+      h += '<div style="margin-top:8px">' + (r.cands && r.cands.length ? '<div class="muted">Rows in the income/expense file with the same amount:</div>' + r.cands.map(function(c, i){
+        return '<label style="display:flex;gap:8px;align-items:flex-start;margin:4px 0"><input type="radio" name="rc_' + r.id + '" value="' + c.id + '"' + (i === 0 ? ' checked' : '') + ' style="width:auto;margin-top:3px"><span>' + dmy(c.date) + ' · ' + ngn(c.amount) + ' · ' + esc(c.note || '(no description)') +
+          (c.customer ? ' <span class="muted">(now: ' + esc(c.customer) + ')</span>' : ' <span class="amb">(no customer yet)</span>') + '</span></label>';
+      }).join('') + '<button class="btn green sm" onclick="rcMatch(\'' + r.id + '\', this)">Confirm</button> ' : '<div class="muted">Not in the income/expense file yet (same amount). It waits here until you enter the money.</div>') +
+        '<button class="btn sec sm" onclick="rcReject(\'' + r.id + '\')">Reject</button></div>';
+    } else if (r.status === 'Pending') h += '<button class="btn sec sm" style="margin-top:6px" onclick="rcReject(\'' + r.id + '\')">Remove</button>';
+    return h + '</div>';
+  };
+  el.innerHTML = '<div class="card"><h3>' + (boss ? 'To check' : 'Waiting') + ' (' + pend.length + ')</h3>' + (pend.map(card).join('') || '<div class="muted">Nothing waiting ✓</div>') + '</div>' +
+    (done.length ? '<div class="card"><h3>Last 90 days</h3>' + done.map(card).join('') + '</div>' : '');
+}
+function rcPhoto(inp){
+  var f = inp.files && inp.files[0]; RC.photo = ''; $('rc_pv').textContent = ''; if (!f) return;
+  $('rc_pv').textContent = 'Preparing photo…';
+  photoDataUrl(f).then(function(d){ RC.photo = d; $('rc_pv').innerHTML = '<img src="' + d + '" style="max-width:120px;max-height:120px;border-radius:8px;margin-top:6px">'; }).catch(function(){ $('rc_pv').textContent = 'Could not read this photo'; });
+}
+function rcSend(){
+  var p = { customer_id: $('rc_c').value, amount_ngn: $('rc_a').value, pay_date: $('rc_d').value, order_code: $('rc_o').value, note: $('rc_n').value, photo: RC.photo };
+  if (!p.customer_id) { toast('Choose the customer'); return; }
+  if (!(Number(p.amount_ngn) > 0)) { toast('Enter the amount'); return; }
+  var b = $('rc_go'); b.disabled = true; b.textContent = 'Sending…';
+  api('apiReceiptCreate', p).then(function(r){
+    RC.photo = ''; toast(r.status === 'Matched' ? 'Sent ✓ – already confirmed' : 'Sent to Boss ✓', 3000); renderReceipts();
+  }).catch(function(){ b.disabled = false; b.textContent = 'Send to Boss'; });
+}
+function rcShow(id){
+  modal('<div class="loading">Loading…</div>');
+  api('apiReceiptPhoto', id).then(function(d){ modal((d ? '<img src="' + d + '" style="width:100%;border-radius:8px">' : '<div class="muted">No photo</div>') + '<button class="btn full" style="margin-top:10px" onclick="closeModal()">Close</button>'); }).catch(closeModal);
+}
+function rcMatch(id, btn){
+  var c = document.querySelector('input[name="rc_' + id + '"]:checked'); if (!c) { toast('Pick the row'); return; }
+  btn.disabled = true;
+  api('apiReceiptMatch', id, c.value).then(function(r){ toast(r.wrote ? 'Confirmed ✓ – description written in the file' : 'Confirmed ✓', 3000); S.customers = null; rcLoad(); }).catch(function(){ btn.disabled = false; });
+}
+function rcReject(id){
+  if (S.user.role !== 'Boss') { if (!confirm('Remove this receipt?')) return; api('apiReceiptReject', id, '').then(function(){ toast('Removed'); rcLoad(); }); return; }
+  modal('<h3>Reject this receipt?</h3><label>Reason for the staff member (optional)</label><input id="rc_why" maxlength="200">' +
+    '<div class="row" style="margin-top:12px"><button class="btn" style="flex:1;background:#c5280c" onclick="rcRejectGo(\'' + id + '\')">Reject</button><button class="btn sec" onclick="closeModal()">Cancel</button></div>');
+}
+function rcRejectGo(id){ var w = $('rc_why').value; closeModal(); api('apiReceiptReject', id, w).then(function(){ toast('Rejected'); rcLoad(); }); }
 
 if ('serviceWorker' in navigator) window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
 start();
