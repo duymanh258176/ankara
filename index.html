@@ -239,6 +239,13 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "🚚 Factory shipments": "🚚 Hàng xưởng sang",
+  "Factory shipments": "Hàng xưởng sang",
+  "Goods that came in on the same day = one shipment. Product, length and quantity only.": "Hàng nhập cùng một ngày = một lô. Chỉ có loại hàng, chiều dài và số lượng.",
+  "waiting for approval": "đang chờ duyệt",
+  "items": "loại hàng",
+  "📋 Copy": "📋 Sao chép",
+  "Copied": "Đã sao chép",
   "Told Boss – counts": "Đã báo – vẫn tính",
   "Told Boss": "Đã báo",
   "📝 Told Boss in advance (counts as on time)": "📝 Đã báo trước (tính như đúng giờ)",
@@ -1170,6 +1177,40 @@ function homeExtras(){
   }).catch(function(){});
 }
 
+/* ---------------- factory shipments (Boss 17/12): same day = one lot; product, length, quantity ---------------- */
+var SH = { data: null };
+function renderShip(){
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  cached('apiShipments', [], function(d){ SH.data = d; if (S.tab === 'ship') drawShip(); })
+    .catch(function(e){ if (!SH.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function shLot(L, i){
+  var body = L.groups.map(function(g){
+    return '<div style="margin-top:8px"><div class="row" style="justify-content:space-between"><b>' + esc(g.label) + '</b><b>' + nfmt(g.total, 2) + '</b></div>' +
+      '<table class="led">' + g.rows.map(function(x){ return '<tr><td>' + (x.length ? x.length + '"' : '–') + '</td><td class="n">' + nfmt(x.qty, 2) + '</td></tr>'; }).join('') + '</table></div>';
+  }).join('') + (L.notes.length ? '<div class="muted" style="margin-top:6px">📝 ' + L.notes.map(esc).join(' · ') + '</div>' : '') +
+    (L.pending ? '<div class="amb" style="margin-top:6px">⏳ ' + nfmt(L.pending, 2) + ' <span>waiting for approval</span></div>' : '') +
+    '<div style="height:8px"></div><button class="btn sec sm" onclick="shCopy(' + i + ')">📋 Copy</button>';
+  var head = '<b>' + dmy(L.date) + '</b> · <span>Total</span> <b>' + nfmt(L.total, 2) + '</b> <span class="muted">(' + L.groups.length + ' <span>items</span>)</span>';
+  return '<div class="card"><details' + (i < 2 ? ' open' : '') + '><summary style="cursor:pointer">' + head + '</summary>' + body + '</details></div>';
+}
+function drawShip(){
+  var d = SH.data, yr = {};
+  d.forEach(function(L){ var y = L.date.slice(0, 4); yr[y] = (yr[y] || 0) + L.total; });
+  var h = '<div class="card"><h3>🚚 Factory shipments</h3><div class="muted">Goods that came in on the same day = one shipment. Product, length and quantity only.</div>' +
+    '<div class="muted" style="margin-top:6px">' + Object.keys(yr).sort().reverse().map(function(y){ return y + ': ' + nfmt(yr[y], 2); }).join(' · ') + '</div></div>';
+  if (!d.length) h += '<div class="card"><div class="muted">Nothing here</div></div>';
+  h += d.map(shLot).join('');
+  $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
+}
+function shCopy(i){
+  var L = SH.data[i];
+  var t = 'Lô hàng ' + dmy(L.date) + ' – tổng ' + nfmt(L.total, 2) + '\n' + L.groups.map(function(g){
+    return '\n' + g.label + ' (' + nfmt(g.total, 2) + ')\n' + g.rows.map(function(x){ return (x.length ? x.length + '"' : '–') + ': ' + nfmt(x.qty, 2); }).join('\n');
+  }).join('\n') + (L.notes.length ? '\n\nGhi chú: ' + L.notes.join(' · ') : '');
+  try { navigator.clipboard.writeText(t).then(function(){ toast('Copied'); }, function(){ prompt('Copy:', t); }); } catch (e) { prompt('Copy:', t); }
+}
+
 /* ---------------- attendance & extra pay (Boss 17/12) ---------------- */
 var AT = { month: null, data: null }, ER = { month: null, data: null };
 var AT_ST = { ontime: ['✅', 'On time', 'grn'], late: ['⏰', 'Late', 'amb'], absent: ['❌', 'Absent', 'red'], excused: ['🟦', 'Excused', 'blu'], reported: ['📝', 'Told Boss – counts', 'grn'], holiday: ['🎉', 'Holiday', ''],
@@ -2089,10 +2130,10 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn)$/.test(t) ? 'more' : t;
+  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|ship)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, ship: renderShip})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -2573,7 +2614,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '52';
+var APP_V = '53';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -2596,7 +2637,7 @@ function moreLinks(){
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'comm\')">💰<span>Commission</span></button>') +
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'att\')">⏰<span>Attendance</span></button><button onclick="go(\'earn\')">💸<span>Extra pay</span></button>') +
     '<button onclick="go(\'receipts\')">💵<span>Receipts' + (boss && S.boot.summary && S.boot.summary.pendingReceipts ? ' (' + S.boot.summary.pendingReceipts + ')' : '') + '</span></button>' +
-    (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button>' : '') +
+    (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button><button onclick="go(\'ship\')">🚚<span>Factory shipments</span></button>' : '') +
     (boss ? '<button onclick="go(\'prices\')">🏷<span>Price lists</span></button>' : '') +
     (boss ? '' : '<button onclick="logout()">🚪<span>Log out</span></button>') + '</div>' +
     '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>';
