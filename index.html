@@ -239,6 +239,81 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Attendance": "Chấm công",
+  "Extra pay": "Thu nhập thêm",
+  "⏰ Attendance": "⏰ Chấm công",
+  "💵 Extra pay": "💵 Thu nhập thêm",
+  "💵 My extra pay": "💵 Thu nhập thêm của tôi",
+  "on-time days needed": "ngày đúng giờ cần đạt",
+  "✓ bonus": "✓ đạt thưởng",
+  "not possible": "không còn đạt được",
+  "Workdays": "Ngày làm",
+  "On time": "Đúng giờ",
+  "Late": "Muộn",
+  "late": "muộn",
+  "Absent": "Vắng",
+  "Excused": "Có phép",
+  "Holiday": "Nghỉ lễ",
+  "Coming": "Sắp tới",
+  "Today": "Hôm nay",
+  "Extra day": "Ngày làm thêm",
+  "Before start": "Trước khi tính",
+  "Bonus": "Thưởng",
+  "Checked in": "Đã chấm công",
+  "No work today.": "Hôm nay không phải ngày làm.",
+  "Boss has not saved the office location yet.": "Sếp chưa lưu vị trí công ty.",
+  "📍 Check in now": "📍 Chấm công ngay",
+  "On time until": "Đúng giờ đến",
+  "GPS not available on this phone": "Điện thoại không có GPS",
+  "Checked in – on time ✅": "Đã chấm công – đúng giờ ✅",
+  "Checked in – late ⏰": "Đã chấm công – muộn ⏰",
+  "Settings": "Cài đặt",
+  "Attendance bonus (₦, everyone)": "Thưởng chuyên cần (₦, cho mọi người)",
+  "On time on at least (% of workdays)": "Đúng giờ ít nhất (% số ngày làm)",
+  "Count from": "Bắt đầu tính từ",
+  "Bonus for one person (empty = same as everyone):": "Thưởng riêng từng người (trống = như mọi người):",
+  "Save settings": "Lưu cài đặt",
+  "📍 Office location saved": "📍 Đã lưu vị trí công ty",
+  "Office location not saved yet – staff cannot check in.": "Chưa lưu vị trí công ty – nhân viên chưa chấm công được.",
+  "radius": "bán kính",
+  "📍 Save office location (stand at the office)": "📍 Lưu vị trí công ty (đứng tại công ty)",
+  "Public holidays": "Ngày nghỉ lễ",
+  "Nigerian federal holidays – not counted. Islamic dates follow the moon; fix them here when the government announces.": "Ngày lễ toàn quốc Nigeria – không tính. Lễ Hồi giáo theo trăng; sửa ở đây khi chính phủ công bố.",
+  "Name": "Tên",
+  "+ Add": "+ Thêm",
+  "Days (tap to correct)": "Các ngày (bấm để sửa)",
+  "Note": "Ghi chú",
+  "✅ On time": "✅ Đúng giờ",
+  "⏰ Late": "⏰ Muộn",
+  "❌ Absent": "❌ Vắng",
+  "🟦 Excused (not counted)": "🟦 Có phép (không tính)",
+  "🎉 Day off for everyone (not counted)": "🎉 Nghỉ chung (không tính)",
+  "↺ As checked in": "↺ Theo giờ chấm công",
+  "Choose the day": "Chọn ngày",
+  "Commission earned this month": "Hoa hồng nhận trong tháng",
+  "KPI bonus": "Thưởng KPI",
+  "Attendance bonus": "Thưởng chuyên cần",
+  "Total extra (besides salary)": "Tổng thu nhập thêm (ngoài lương)",
+  "not started": "chưa bắt đầu",
+  "(on track)": "(đang đạt)",
+  "Collect the unpaid orders → up to": "Thu nợ các đơn chưa trả → thêm tối đa",
+  "more commission": "hoa hồng",
+  "more pieces to pass the free KPI pieces": "cái nữa để vượt số cái KPI miễn",
+  "Collect": "Thu thêm",
+  "more →": "→",
+  "still": "còn thiếu",
+  "Attendance bonus not possible this month": "Tháng này không còn đạt thưởng chuyên cần",
+  "To get more": "Để nhận thêm",
+  "Total": "Tổng",
+  "Commission + KPI bonus + attendance bonus, on top of the salary.": "Hoa hồng + thưởng KPI + thưởng chuyên cần, ngoài lương.",
+  "Extra pay this month": "Thu nhập thêm tháng này",
+  "Sun": "CN",
+  "Mon": "T2",
+  "Tue": "T3",
+  "Wed": "T4",
+  "Thu": "T5",
+  "Fri": "T6",
+  "Sat": "T7",
   "Today's rate": 'Tỉ giá hôm nay', 'No rate yet': 'Chưa có tỉ giá', 'Save': 'Lưu', 'Overview': 'Tổng quan',
   '🙈 Hide prices on staff phones': '🙈 Ẩn giá trên điện thoại nhân viên', 'Show prices': 'Hiện giá', 'Hide prices': 'Ẩn giá', 'Prices hidden on staff phones': 'Đã ẩn giá trên điện thoại nhân viên', 'Staff see prices again': 'Nhân viên đã thấy giá lại', 'On: staff (and Advice) see ••• instead of every price and money amount – price list, orders, debts, invoices. Use it when visitors from Vietnam are around. Your phone always shows prices. Staff phones follow within about 30 seconds.': 'Bật: nhân viên (cả Advice) thấy ••• thay cho mọi giá và số tiền – bảng giá, đơn hàng, công nợ, hoá đơn. Dùng khi có người Việt Nam sang. Điện thoại của anh luôn thấy giá. Điện thoại nhân viên đổi theo trong khoảng 30 giây.', 'Total customer debt': 'Tổng công nợ khách', 'Customers owing': 'Khách đang nợ', 'Payments without customer': 'Tiền chưa rõ khách', 'Receipts to check': 'Biên lai cần kiểm', 'Commission': 'Hoa hồng', 'Earned (customers paid)': 'Đã có (khách đã trả)', 'Still to come when customers pay': 'Sẽ có thêm khi khách trả', 'Pieces this month': 'Số cái tháng này', 'Earned': 'Đã có', 'Still to come': 'Sẽ có thêm', 'Paid out': 'Đã chi trả', 'Balance to pay': 'Còn phải trả', 'Record a payout': 'Ghi chi trả hoa hồng', 'Save payout': 'Lưu chi trả', 'Payout history': 'Lịch sử chi trả', 'Statement': 'Sao kê', 'By order': 'Theo đơn', 'By customer': 'Theo khách', 'Break down': 'Ghi rõ', '+ Add item': '+ Thêm hàng', 'Count commission from': 'Tính hoa hồng từ ngày', 'Staff': 'Nhân viên', 'No payouts yet.': 'Chưa có chi trả.', '💵 Payment receipts': '💵 Biên lai khách trả', 'Receipts': 'Biên lai', 'Confirm': 'Xác nhận', 'Reject': 'Từ chối', 'Nothing waiting ✓': 'Không có gì chờ ✓', 'Last 90 days': '90 ngày gần đây', 'Waiting for Boss': 'Chờ sếp', 'Not accepted': 'Không nhận', '🧾 Photo': '🧾 Ảnh', 'Rows in the income/expense file with the same amount:': 'Các dòng trong file thu chi có cùng số tiền:', 'Not in the income/expense file yet (same amount). It waits here until you enter the money.': 'Chưa thấy trong file thu chi (cùng số tiền). Biên lai chờ ở đây đến khi anh ghi khoản tiền.', 'Receipts sent by staff. When the money is in the income/expense file, pick its row and confirm: the debt goes down and the row\'s description becomes "Đơn hàng staff – customer".': 'Biên lai nhân viên gửi. Khi tiền đã có trong file thu chi, chọn đúng dòng rồi Xác nhận: nợ khách giảm và Nội dung dòng đó thành "Đơn hàng nhân viên – khách".',
   'In stock': 'Tồn kho', 'available to sell': 'còn bán được', 'Product': 'Sản phẩm', 'Qty': 'SL', 'Length': 'Chiều dài',
@@ -301,6 +376,10 @@ var VI = {
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
+  [/^Need (\d+) more on-time day\(s\) out of (\d+) left$/, 'Cần thêm $1 ngày đúng giờ trong $2 ngày còn lại'],
+  [/^(Sun|Mon|Tue|Wed|Thu|Fri|Sat) (\d\d\/\d\d(?:\/\d\d)?)$/, function(m, a, b){ return ({Sun:'CN',Mon:'T2',Tue:'T3',Wed:'T4',Thu:'T5',Fri:'T6',Sat:'T7'})[a] + ' ' + b; }],
+  [/^⏰ Need (\d+) more on-time day\(s\) out of (\d+) left → (.+)$/, '⏰ Cần thêm $1 ngày đúng giờ trong $2 ngày còn lại → $3'],
+  [/^Office location saved \(±(\d+) m\)$/, 'Đã lưu vị trí công ty (±$1 m)'],
   [/^Set today, (.+)$/, 'Đã nhập hôm nay, $1'],
   [/^Latest rate from (.+) – today's rate not entered yet$/, 'Tỉ giá gần nhất ngày $1 – chưa nhập tỉ giá hôm nay'],
   [/^Overdue > (\d+) days$/, 'Quá hạn > $1 ngày'], [/^(\d+) days$/, '$1 ngày'], [/^(\d+) customers$/, '$1 khách'],
@@ -1054,7 +1133,8 @@ function homeExtras(){
   var el = $('homeextra'); if (!el) return;
   var boss = S.user.role === 'Boss';
   // chat / targets / samples links live in More (and chat in the header), so Home only shows alerts
-  el.innerHTML = '<div id="homekpi"></div><div id="homesm"></div>';
+  el.innerHTML = '<div id="homeatt"></div><div id="homekpi"></div><div id="homesm"></div>';
+  atHomeCard();
   if (!boss) {
     cached('apiKpi', [lagosToday().slice(0, 7)], function(d){
       var k = $('homekpi'); if (!k || !d.items.length) return;
@@ -1069,6 +1149,157 @@ function homeExtras(){
     else if (out.length) parts.push('You hold ' + out.reduce(function(a, x){ return a + x.qty; }, 0) + ' pcs' + (late.length ? ' · <span class="red">' + late.length + ' to return</span>' : ''));
     k.innerHTML = parts.length ? '<div class="card" onclick="go(\'samples\')" style="cursor:pointer"><h3>📦 Samples</h3><div class="muted">' + parts.join(' · ') + '</div></div>' : '';
   }).catch(function(){});
+}
+
+/* ---------------- attendance & extra pay (Boss 17/12) ---------------- */
+var AT = { month: null, data: null }, ER = { month: null, data: null };
+var AT_ST = { ontime: ['✅', 'On time', 'grn'], late: ['⏰', 'Late', 'amb'], absent: ['❌', 'Absent', 'red'], excused: ['🟦', 'Excused', 'blu'], holiday: ['🎉', 'Holiday', ''],
+  future: ['·', 'Coming', ''], today: ['•', 'Today', ''], extra: ['➕', 'Extra day', ''], before: ['·', 'Before start', ''] };
+var AT_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function atDay(d){ var p = d.split('-'); return AT_DOW[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()] + ' ' + p[2] + '/' + p[1]; }
+function atSum(a){
+  var c = a.counts, col = a.reached ? 'var(--g)' : a.possible ? '#d8a200' : '#b3261e', pc = a.need ? Math.min(100, Math.round(c.ontime / a.need * 100)) : 0;
+  return '<div class="row" style="justify-content:space-between"><div><b>' + c.ontime + ' / ' + a.need + '</b> <span>on-time days needed</span></div>' + (a.reached ? '<span class="chip grn">✓ bonus</span>' : !a.possible ? '<span class="chip red">not possible</span>' : '') + '</div>' +
+    '<div class="bar"><i style="width:' + pc + '%;background:' + col + '"></i></div>' +
+    '<div class="muted"><span>Workdays</span> ' + c.workdays + ' · <span>On time</span> ' + c.ontime + ' · <span>Late</span> ' + c.late + ' · <span>Absent</span> ' + c.absent + (c.excused ? ' · <span>Excused</span> ' + c.excused : '') +
+    ' · <span>Bonus</span> ' + ngn(a.bonus) + ' (' + a.pct_needed + '%)</div>' +
+    (!a.reached && a.possible && a.more ? '<div class="amb" style="margin-top:4px">' + atMore(a.more, c.left) + '</div>' : '');
+}
+function atMore(more, left){ return 'Need ' + more + ' more on-time day(s) out of ' + left + ' left'; }
+function atHomeCard(){
+  var k = $('homeatt'); if (!k || S.user.role !== 'Sales') return;
+  api('apiAtt', lagosToday().slice(0, 7)).then(function(d){ AT.data = d; AT.month = d.month; var k = $('homeatt'); if (!k) return; k.innerHTML = '<div class="card"><h3>⏰ Attendance</h3>' + atCheckBox(d) + atSum(d.staff[0]) + '<div id="homeearn"></div></div>';
+    cached('apiEarnings', [d.month], function(e){ var x = $('homeearn'), g = e.staff[0]; if (x && g) x.innerHTML = '<div onclick="go(\'earn\')" style="cursor:pointer;margin-top:10px;border-top:1px solid #eee;padding-top:8px">💸 <span>Extra pay this month</span>: <b>' + ngn(g.total) + '</b> ›</div>'; }).catch(function(){}); }).catch(function(){});
+}
+function atCheckBox(d){
+  if (d.checked) return '<div class="' + (d.checked.ontime ? 'grn' : 'amb') + '" style="margin-bottom:8px"><b>' + (d.checked.ontime ? '✅' : '⏰') + ' <span>Checked in</span> ' + d.checked.time.slice(0, 5) + '</b>' + (d.checked.ontime ? '' : ' · <span>late</span>') + '</div>';
+  if (!d.workday) return '<div class="muted" style="margin-bottom:8px">No work today.</div>';
+  if (!d.office) return '<div class="muted" style="margin-bottom:8px">Boss has not saved the office location yet.</div>';
+  return '<button class="btn green full" style="margin-bottom:8px" onclick="atCheckin(this)">📍 Check in now</button><div class="muted" style="margin-bottom:8px"><span>On time until</span> ' + d.cutoff + '</div>';
+}
+function atGps(cb){
+  if (!navigator.geolocation) { toast('GPS not available on this phone'); return; }
+  toast('Getting GPS…', 15000);
+  navigator.geolocation.getCurrentPosition(function(pos){ cb(pos.coords); }, function(err){ toast('GPS failed: ' + err.message, 4000); }, { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 });
+}
+function atCheckin(b){
+  atGps(function(c){
+    if (b) b.disabled = true;
+    api('apiAttCheckin', c.latitude, c.longitude, c.accuracy).then(function(d){
+      AT.data = d; toast(d.checked && d.checked.ontime ? 'Checked in – on time ✅' : 'Checked in – late ⏰', 3500);
+      if (S.tab === 'att') drawAtt(); else atHomeCard();
+    }).catch(function(e){ if (b) b.disabled = false; toast(e.message || String(e), 5000); });
+  });
+}
+function renderAtt(){
+  AT.month = AT.month || lagosToday().slice(0, 7);
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  api('apiAtt', AT.month).then(function(d){ AT.data = d; if (S.tab === 'att') drawAtt(); })
+    .catch(function(e){ $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function atMonth(n){ AT.month = monthAdd(AT.month, n); renderAtt(); }
+function atDays(a, boss){
+  return '<table class="led">' + a.days.map(function(x){
+    var s = AT_ST[x.status] || ['', x.status, ''];
+    return '<tr' + (boss ? ' onclick="atMarkForm(\'' + a.staff_id + '\',\'' + x.date + '\')" style="cursor:pointer"' : '') + '><td>' + atDay(x.date) + '</td><td>' + s[0] + ' <span class="' + s[2] + '">' + s[1] + '</span>' +
+      (x.holiday ? ' <span class="muted">' + esc(x.holiday) + '</span>' : '') + (x.note ? ' <span class="muted">· ' + esc(x.note) + '</span>' : '') + '</td><td class="n">' + (x.time ? x.time.slice(0, 5) : '') + (x.dist != null && x.time ? ' <span class="muted">' + x.dist + ' m</span>' : '') + '</td></tr>';
+  }).join('') + '</table>';
+}
+function drawAtt(){
+  var d = AT.data, boss = S.user.role === 'Boss';
+  var h = '<div class="card"><h3>⏰ Attendance</h3><div class="row" style="justify-content:space-between"><button class="btn sec sm" onclick="atMonth(-1)">‹</button><b>' + monthName(d.month) + '</b><button class="btn sec sm" onclick="atMonth(1)">›</button></div>' +
+    '<div class="muted" style="margin-top:6px"><span>Workdays</span>: ' + d.days.map(function(x){ return AT_DOW[x]; }).join(', ') + ' · <span>On time until</span> ' + d.cutoff + '</div></div>';
+  if (!boss) {
+    var a = d.staff[0];
+    h += '<div class="card">' + (d.month === d.today.slice(0, 7) ? atCheckBox(d) : '') + atSum(a) + '</div><div class="card">' + atDays(a, false) + '</div>';
+  } else {
+    var c = d.cfg;
+    h += '<div class="card"><h3>Settings</h3>' +
+      '<label>Attendance bonus (₦, everyone)</label><input id="atb" type="number" inputmode="numeric" value="' + (c.bonus || '') + '" placeholder="e.g. 20000">' +
+      '<label>On time on at least (% of workdays)</label><input id="atp" type="number" inputmode="numeric" value="' + c.pct + '">' +
+      '<label>On time until</label><input id="atc" value="' + c.cutoff + '" placeholder="10:00">' +
+      '<label>Workdays</label><div class="row" id="atd">' + [1, 2, 3, 4, 5, 6, 0].map(function(i){ return '<label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" value="' + i + '"' + (c.days.indexOf(i) >= 0 ? ' checked' : '') + '>' + AT_DOW[i] + '</label>'; }).join('') + '</div>' +
+      '<label>Count from</label><input id="ats" type="date" value="' + c.start + '">' +
+      '<div class="muted" style="margin:6px 0">Bonus for one person (empty = same as everyone):</div><table>' + d.staff.map(function(a){
+        var p = c.per[a.staff_id] || {};
+        return '<tr><td>' + esc(a.name) + '</td><td><input class="atpb" data-s="' + a.staff_id + '" type="number" inputmode="numeric" value="' + (p.bonus != null ? p.bonus : '') + '" placeholder="₦" style="width:110px"></td><td><input class="atpp" data-s="' + a.staff_id + '" type="number" inputmode="numeric" value="' + (p.pct != null ? p.pct : '') + '" placeholder="%" style="width:60px"></td></tr>'; }).join('') + '</table>' +
+      '<div style="height:10px"></div><button class="btn green full" onclick="atSave(this)">Save settings</button>' +
+      '<div style="height:14px"></div><div class="muted">' + (c.office ? '📍 Office location saved' : '<span class="red">Office location not saved yet – staff cannot check in.</span>') + ' · <span>radius</span> ' + c.radius + ' m</div>' +
+      '<div style="height:6px"></div><button class="btn sec full" onclick="atOffice(this)">📍 Save office location (stand at the office)</button></div>';
+    h += '<div class="card"><h3>Public holidays</h3><div class="muted">Nigerian federal holidays – not counted. Islamic dates follow the moon; fix them here when the government announces.</div><table class="led">' +
+      c.holidays.filter(function(x){ return x.d >= d.month + '-01'; }).map(function(x){
+        return '<tr><td>' + atDay(x.d) + '/' + x.d.slice(2, 4) + '</td><td>' + esc(x.n) + '</td><td class="n"><button class="btn sec sm" onclick="atHolDel(\'' + x.d + '\')">✕</button></td></tr>'; }).join('') + '</table>' +
+      '<div class="row" style="gap:6px;margin-top:8px"><input id="ath" type="date" style="flex:1"><input id="athn" placeholder="Name" style="flex:1"><button class="btn sm" onclick="atHolAdd()">+ Add</button></div></div>';
+    d.staff.forEach(function(a){ h += '<div class="card"><h3>👤 ' + esc(a.name) + '</h3>' + atSum(a) + '<details style="margin-top:6px"><summary class="muted">Days (tap to correct)</summary>' + atDays(a, true) + '</details></div>'; });
+  }
+  $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
+}
+function atSave(b){
+  var c = AT.data.cfg, per = {};
+  Array.prototype.forEach.call(document.querySelectorAll('.atpb'), function(i){ (per[i.dataset.s] = per[i.dataset.s] || {}).bonus = i.value; });
+  Array.prototype.forEach.call(document.querySelectorAll('.atpp'), function(i){ (per[i.dataset.s] = per[i.dataset.s] || {}).pct = i.value; });
+  var days = Array.prototype.filter.call(document.querySelectorAll('#atd input'), function(i){ return i.checked; }).map(function(i){ return +i.value; });
+  b.disabled = true;
+  api('apiAttSet', { bonus: $('atb').value || 0, pct: $('atp').value, cutoff: $('atc').value, days: days, start: $('ats').value || c.start, per: per }, AT.month)
+    .then(function(d){ AT.data = d; toast('Saved'); drawAtt(); }).catch(function(e){ b.disabled = false; toast(e.message || String(e), 4000); });
+}
+function atOffice(b){
+  atGps(function(g){
+    api('apiAttSet', { office: { lat: g.latitude, lng: g.longitude, accuracy: g.accuracy } }, AT.month)
+      .then(function(d){ AT.data = d; toast('Office location saved (±' + Math.round(g.accuracy) + ' m)', 3500); drawAtt(); }).catch(function(e){ toast(e.message || String(e), 5000); });
+  });
+}
+function atHolSave(list){ api('apiAttSet', { holidays: list }, AT.month).then(function(d){ AT.data = d; toast('Saved'); drawAtt(); }).catch(function(e){ toast(e.message || String(e), 4000); }); }
+function atHolDel(day){ atHolSave(AT.data.cfg.holidays.filter(function(x){ return x.d !== day; })); }
+function atHolAdd(){
+  var day = $('ath').value; if (!day) { toast('Choose the day'); return; }
+  atHolSave(AT.data.cfg.holidays.filter(function(x){ return x.d !== day; }).concat([{ d: day, n: $('athn').value || 'Holiday' }]));
+}
+function atMarkForm(sid, day){
+  var a = AT.data.staff.filter(function(x){ return x.staff_id === sid; })[0], x = a.days.filter(function(y){ return y.date === day; })[0];
+  modal('<h3 style="margin:0 0 6px">' + esc(a.name) + ' · ' + atDay(day) + '</h3>' + (x.time ? '<div class="muted"><span>Checked in</span> ' + x.time.slice(0, 5) + (x.dist != null ? ' · ' + x.dist + ' m' : '') + '</div>' : '') +
+    '<label>Note</label><input id="atmn" maxlength="200" value="' + esc(x.note) + '">' +
+    '<div style="height:8px"></div>' + [['ontime', '✅ On time'], ['late', '⏰ Late'], ['absent', '❌ Absent'], ['excused', '🟦 Excused (not counted)'], ['off', '🎉 Day off for everyone (not counted)'], ['', '↺ As checked in']].map(function(o){
+      return '<button class="btn ' + (o[0] === 'ontime' ? 'green' : 'sec') + ' full" style="margin-bottom:6px" onclick="atMark(this,\'' + sid + '\',\'' + day + '\',\'' + o[0] + '\')">' + o[1] + '</button>'; }).join('') +
+    '<button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function atMark(b, sid, day, st){
+  b.disabled = true;
+  api('apiAttMark', sid, day, st, $('atmn').value).then(function(d){ AT.data = d; closeModal(); toast('Saved'); drawAtt(); }).catch(function(e){ b.disabled = false; toast(e.message || String(e), 4000); });
+}
+
+function renderEarn(){
+  ER.month = ER.month || lagosToday().slice(0, 7);
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  cached('apiEarnings', [ER.month], function(d){ ER.data = d; if (S.tab === 'earn') drawEarn(); })
+    .catch(function(e){ if (!ER.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function erMonth(n){ ER.month = monthAdd(ER.month, n); ER.data = null; renderEarn(); }
+function erCard(g, boss){
+  var c = g.commission, a = g.att, tips = [];
+  var h = '<div class="card"><h3>' + (boss ? '👤 ' + esc(g.name) : '💵 My extra pay') + '<b>' + ngn(g.total) + '</b></h3><table class="led">' +
+    '<tr><td>💰 <span>Commission earned this month</span></td><td class="n">' + (c.active ? ngn(c.earned) : '<span class="muted">not started</span>') + '</td></tr>' +
+    '<tr><td>🎯 <span>KPI bonus</span></td><td class="n">' + ngn(g.kpi_bonus) + '</td></tr>' +
+    '<tr><td>⏰ <span>Attendance bonus</span></td><td class="n">' + (a.reached ? ngn(g.att_bonus) + (a.final ? '' : ' <span class="muted">(on track)</span>') : ngn(0)) + '</td></tr>' +
+    '<tr><td><b>Total extra (besides salary)</b></td><td class="n"><b>' + ngn(g.total) + '</b></td></tr></table>';
+  if (c.active && c.unpaid_orders > 0) tips.push('💰 <span>Collect the unpaid orders → up to</span> ' + ngn(c.unpaid_orders) + ' <span>more commission</span>');
+  if (c.active && c.to_kpi > 0 && ER.data.month === ER.data.today.slice(0, 7)) tips.push('💰 ' + c.to_kpi + ' <span>more pieces to pass the free KPI pieces</span> (' + c.threshold + ')');
+  g.kpis.forEach(function(k){
+    if (k.metric === 'debts') { if (k.next) tips.push('🎯 <span>Collect</span> ' + ngn(k.next.amount) + ' <span>more →</span> ' + k.next.pct + '% = ' + ngn(k.next.bonus)); }
+    else if (!k.done) tips.push('🎯 ' + esc(k.label) + (k.customer ? ' – ' + esc(k.customer) : '') + ': <span>still</span> ' + (k.metric === 'pieces' || k.metric === 'visits' ? nfmt(k.left) : ngn(k.left)) + (k.reward ? ' · 🎁 ' + esc(k.reward) : ''));
+  });
+  if (!a.reached && a.bonus > 0) tips.push(a.possible ? '⏰ ' + atMore(a.more, a.left) + ' → ' + ngn(a.bonus) : '⏰ <span>Attendance bonus not possible this month</span> (' + a.ontime + '/' + a.need + ')');
+  if (tips.length) h += '<div style="margin-top:8px"><b>To get more</b>' + tips.map(function(t){ return '<div class="muted" style="margin-top:4px">' + t + '</div>'; }).join('') + '</div>';
+  return h + '</div>';
+}
+function drawEarn(){
+  var d = ER.data, boss = S.user.role === 'Boss';
+  var h = '<div class="card"><h3>💵 Extra pay</h3><div class="row" style="justify-content:space-between"><button class="btn sec sm" onclick="erMonth(-1)">‹</button><b>' + monthName(d.month) + '</b><button class="btn sec sm" onclick="erMonth(1)">›</button></div>' +
+    '<div class="muted" style="margin-top:6px">Commission + KPI bonus + attendance bonus, on top of the salary.</div></div>';
+  if (boss) h += '<div class="card"><table class="led">' + d.staff.map(function(g){ return '<tr><td>' + esc(g.name) + '</td><td class="n"><b>' + ngn(g.total) + '</b></td></tr>'; }).join('') +
+    '<tr><td><b>Total</b></td><td class="n"><b>' + ngn(d.staff.reduce(function(s, g){ return s + g.total; }, 0)) + '</b></td></tr></table></div>';
+  h += d.staff.map(function(g){ return erCard(g, boss); }).join('');
+  $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
 }
 
 /* ---------------- orders & invoices ---------------- */
@@ -1819,10 +2050,10 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices)$/.test(t) ? 'more' : t;
+  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -2303,7 +2534,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '50';
+var APP_V = '51';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -2324,6 +2555,7 @@ function moreLinks(){
     '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
     '<button onclick="go(\'samples\')">📦<span>Samples</span></button>' +
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'comm\')">💰<span>Commission</span></button>') +
+    (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'att\')">⏰<span>Attendance</span></button><button onclick="go(\'earn\')">💸<span>Extra pay</span></button>') +
     '<button onclick="go(\'receipts\')">💵<span>Receipts' + (boss && S.boot.summary && S.boot.summary.pendingReceipts ? ' (' + S.boot.summary.pendingReceipts + ')' : '') + '</span></button>' +
     (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button>' : '') +
     (boss ? '<button onclick="go(\'prices\')">🏷<span>Price lists</span></button>' : '') +
