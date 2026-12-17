@@ -2258,7 +2258,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '48';
+var APP_V = '49';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -2444,12 +2444,17 @@ function commHome(){
 }
 function renderComm(){
   var boss = S.user.role === 'Boss';
-  $('app').innerHTML = '<div class="card"><h3>💰 Commission</h3><div class="muted">Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs · first KPI pieces of each month free (from Boss-closed orders first) · only the part the customer paid counts (oldest debt first) · at today\'s rate.</div></div>' +
+  $('app').innerHTML = '<div class="card"><h3>💰 Commission</h3><div class="muted"><span id="commrule">Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs</span> · first KPI pieces of each month free (from Boss-closed orders first) · only the part the customer paid counts (oldest debt first) · at today\'s rate.</div></div>' +
     '<div id="commbody"><div class="card loading">Loading…</div></div>';
   cached('apiCommission', boss && CM.sid ? [CM.sid] : [], function(d){ CM.data = d; commDraw(); }).catch(function(){});
 }
 function commDraw(){
   var el = $('commbody'), d = CM.data; if (!el || !d) return;
+  if ($('commrule') && d.staff) {   // Boss 17/12: Baba has his own rate
+    var own = d.staff.filter(function(g){ return g.r_staff != null && (g.r_staff !== 3 || g.r_boss !== 2); });
+    $('commrule').textContent = S.user.role !== 'Boss' && d.staff[0] && d.staff[0].r_staff != null ? 'Staff-closed $' + d.staff[0].r_staff + ' / 10 pcs · Boss-closed $' + d.staff[0].r_boss + ' / 10 pcs'
+      : 'Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs' + own.map(function(g){ return ' · ' + g.name + ': $' + g.r_staff + ' / $' + g.r_boss; }).join('');
+  }
   var boss = S.user.role === 'Boss', h = '';
   if (boss && !CM.sid) {
     el.innerHTML = '<div class="card"><h3>Staff</h3><div class="muted">Rate now ₦' + nfmt(d.rate) + ' / $1. Tap a name to set the start date, see the statement and record payouts.</div><table><tr><th>Staff</th><th class="n">Earned</th><th class="n">Paid out</th><th class="n">Balance</th></tr>' + d.staff.map(function(g){
