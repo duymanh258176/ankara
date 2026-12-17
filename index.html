@@ -286,7 +286,7 @@ var VI = {
   'Grade': 'Loại tóc', 'Lace size': 'Size lace', 'Length (inch)': 'Chiều dài (inch)', 'Colour': 'Màu', 'Note (optional)': 'Ghi chú (không bắt buộc)',
   'Save & notify staff': 'Lưu & báo nhân viên', 'Send request to Boss': 'Gửi yêu cầu cho sếp', 'Request sent to Boss': 'Đã gửi yêu cầu cho sếp',
   '+ Add target': '+ Thêm chỉ tiêu', 'No targets for this month yet. Tap “+ Add target”.': 'Tháng này chưa có chỉ tiêu. Bấm “+ Thêm chỉ tiêu”.', 'No targets for this month yet.': 'Tháng này chưa có chỉ tiêu.',
-  'Pieces sold': 'Số cái bán được', 'Money collected (₦)': 'Tiền thu được (₦)', 'Collect from one customer (₦)': 'Thu nợ một khách (₦)', 'Collection visits done': 'Số lần đi thu nợ',
+  'Pieces sold': 'Số cái bán được', 'Money collected (₦)': 'Tiền thu được (₦)', 'Collect from one customer (₦)': 'Thu nợ một khách (₦)', 'Debt collection – chosen customers (₦)': 'Chỉ tiêu đòi nợ – khách được chọn (₦)', 'Customers and amount to collect this month': 'Khách và số tiền cần đòi trong tháng', 'Bonus by progress': 'Thưởng theo tiến độ', '+ Add level': '+ Thêm mức', 'Total to collect': 'Tổng cần đòi', 'Bonus now': 'Thưởng hiện tại', 'This staff member has no customers owing money.': 'Nhân viên này không có khách nào đang nợ.', 'Collection visits done': 'Số lần đi thu nợ',
   '✓ reached': '✓ đạt', 'Goal': 'Chỉ tiêu', 'Target': 'Mức cần đạt', 'Reward when reached (optional)': 'Thưởng khi đạt (không bắt buộc)', 'Edit target': 'Sửa chỉ tiêu', 'New target': 'Chỉ tiêu mới', 'Delete target': 'Xoá chỉ tiêu',
   'Pieces = pieces on orders of your customers this month. Money collected = payments from your customers this month. Visits = collection visits done.': 'Số cái = số cái trên đơn của khách mình trong tháng. Tiền thu = tiền khách của mình trả trong tháng. Đi thu nợ = số việc đã xong.',
   '← Debts': '← Công nợ',
@@ -954,11 +954,23 @@ function renderKpi(){
 }
 function kpiMonth(n){ KP.month = monthAdd(KP.month, n); KP.data = null; renderKpi(); }
 function kpiBar(x){
+  if (x.metric === 'debts') return kpiDebtBar(x);
   return '<div class="kpi" ' + (S.user.role === 'Boss' ? 'onclick="kpiForm(\'' + x.id + '\')" style="cursor:pointer"' : '') + '>' +
     '<div class="row" style="justify-content:space-between"><div><b>' + esc(x.metric_label) + '</b>' + (x.customer ? ' – ' + esc(x.customer) : '') + (x.done ? ' <span class="chip grn">✓ reached</span>' : '') + '</div>' +
     '<div class="muted">' + x.pct + '%</div></div>' +
     '<div class="bar"><i style="width:' + x.pct + '%;background:' + (x.done ? 'var(--g)' : x.pct >= 60 ? '#d8a200' : '#303030') + '"></i></div>' +
     '<div class="muted">' + kpiVal(x, x.actual) + ' of ' + kpiVal(x, x.target) + (x.reward ? ' · 🎁 ' + esc(x.reward) : '') + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>';
+}
+/* Boss 17/12: debt collection target – each customer has its own amount; bonus by progress level */
+function kpiDebtBar(x){
+  var col = x.done ? 'var(--g)' : x.pct >= 60 ? '#d8a200' : '#303030';
+  return '<div class="kpi" ' + (S.user.role === 'Boss' ? 'onclick="kpiForm(\'' + x.id + '\')" style="cursor:pointer"' : '') + '>' +
+    '<div class="row" style="justify-content:space-between"><div><b>' + esc(x.metric_label) + '</b>' + (x.done ? ' <span class="chip grn">✓ reached</span>' : '') + '</div><div class="muted">' + x.pct + '%</div></div>' +
+    '<div class="bar"><i style="width:' + x.pct + '%;background:' + col + '"></i></div>' +
+    '<table class="led" style="margin-top:6px">' + (x.items || []).map(function(i){
+      return '<tr><td>' + esc(i.customer) + (i.done ? ' ✓' : '') + '</td><td class="n">' + ngn(i.paid) + ' / ' + ngn(i.target) + '</td><td class="n muted">' + i.pct + '%</td></tr>'; }).join('') + '</table>' +
+    '<div class="muted">' + (x.tiers && x.tiers.length ? '🎁 ' + x.tiers.map(function(t){ return t.pct + '% → ' + ngn(t.bonus); }).join(' · ') + ' · ' : '') +
+    '<b>Bonus now</b>: ' + ngn(x.bonus || 0) + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>';
 }
 function drawKpi(){
   var d = KP.data, boss = S.user.role === 'Boss';
@@ -979,24 +991,57 @@ function kpiForm(id){
     '<label>Staff</label><select id="kfs" onchange="kpiCust()">' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '"' + (x && x.staff_id === s.staff_id ? ' selected' : '') + '>' + esc(s.name) + '</option>'; }).join('') + '</select>' +
     '<label>Goal</label><select id="kfm" onchange="kpiCust()">' + mopt + '</select>' +
     '<div id="kfcw"><label>Customer</label><select id="kfc"></select></div>' +
-    '<label>Target</label><input id="kft" type="number" inputmode="numeric" value="' + (x ? x.target : '') + '" placeholder="e.g. 50 pieces or 20000000 Naira">' +
-    '<label>Reward when reached (optional)</label><input id="kfr" maxlength="200" value="' + esc(x ? x.reward : '') + '" placeholder="e.g. $20 bonus">' +
+    '<div id="kfdw" style="display:none"><label>Customers and amount to collect this month</label><div id="kfd"></div>' +
+      '<div class="muted" id="kfdt"></div><label>Bonus by progress</label><div id="kft2"></div><button class="btn sec sm" onclick="kpiTierAdd()">+ Add level</button></div>' +
+    '<div id="kftw"><label>Target</label><input id="kft" type="number" inputmode="numeric" value="' + (x ? x.target : '') + '" placeholder="e.g. 50 pieces or 20000000 Naira">' +
+    '<label>Reward when reached (optional)</label><input id="kfr" maxlength="200" value="' + esc(x ? x.reward : '') + '" placeholder="e.g. $20 bonus"></div>' +
     '<label>Note (optional)</label><input id="kfn" maxlength="300" value="' + esc(x ? x.note : '') + '">' +
     '<div style="height:12px"></div><button class="btn green full" onclick="kpiSave(this,' + (x ? '\'' + x.id + '\'' : 'null') + ')">' + (x ? 'Save' : 'Save & notify staff') + '</button>' +
     (x ? '<div style="height:8px"></div><button class="btn sec full" onclick="kpiDel(\'' + x.id + '\')">Delete target</button>' : '') +
     '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  KP.edit = x; KP.tiers = x && x.tiers && x.tiers.length ? x.tiers.map(function(t){ return { p: t.pct, b: t.bonus }; }) : [{ p: 70, b: '' }, { p: 100, b: '' }];
+  KP.sel = {}; if (x && x.items) x.items.forEach(function(i){ KP.sel[i.customer_id] = i.target; });
   kpiCust(x ? x.customer_id : '');
 }
 function kpiCust(sel){
   var m = $('kfm').value, sid = $('kfs').value;
   $('kfcw').style.display = m === 'customer' ? 'block' : 'none';
+  $('kfdw').style.display = m === 'debts' ? 'block' : 'none'; $('kftw').style.display = m === 'debts' ? 'none' : 'block';
+  if (m === 'debts') { kpiDebtList(sid); kpiTierDraw(); return; }
   if (m !== 'customer') return;
   var list = KP.data.customers.filter(function(c){ return c.staff_id === sid; });
   $('kfc').innerHTML = '<option value="">Choose…</option>' + list.map(function(c){ return '<option value="' + c.customer_id + '"' + (c.customer_id === sel ? ' selected' : '') + '>' + esc(c.name) + '</option>'; }).join('');
 }
+function kpiDebtList(sid){
+  if (!S.customers && !cacheGet(cacheKey('apiCustomers', []))) api('apiCustomers').then(function(c){ S.customers = c; if ($('kfd') && $('kfs').value === sid) kpiDebtList(sid); });
+  var bal = {}; (S.customers || cacheGet(cacheKey('apiCustomers', [])) || []).forEach(function(c){ bal[c.customer_id] = Number(c.balance) || 0; });
+  var list = KP.data.customers.filter(function(c){ return c.staff_id === sid && (bal[c.customer_id] > 0 || KP.sel[c.customer_id]); })
+    .sort(function(a, b){ return (bal[b.customer_id] || 0) - (bal[a.customer_id] || 0); });
+  $('kfd').innerHTML = list.length ? list.map(function(c){ var v = KP.sel[c.customer_id];
+    return '<div class="row" style="gap:8px;align-items:center;margin:4px 0"><input type="checkbox" style="width:auto" ' + (v ? 'checked ' : '') + 'onchange="kpiDebtPick(\'' + c.customer_id + '\', this.checked, ' + (bal[c.customer_id] || 0) + ')">' +
+      '<div style="flex:1;min-width:0">' + esc(c.name) + '<div class="muted">owes ' + ngn(bal[c.customer_id] || 0) + '</div></div>' +
+      '<input type="number" inputmode="numeric" id="kd_' + c.customer_id + '" value="' + (v || '') + '" placeholder="₦" style="width:120px" oninput="KP.sel[\'' + c.customer_id + '\']=Number(this.value)||0;kpiDebtTot()"></div>'; }).join('')
+    : '<div class="muted">This staff member has no customers owing money.</div>';
+  kpiDebtTot();
+}
+function kpiDebtPick(cid, on, owe){
+  if (on) { KP.sel[cid] = KP.sel[cid] || Math.round(owe); if ($('kd_' + cid)) $('kd_' + cid).value = KP.sel[cid]; } else { delete KP.sel[cid]; if ($('kd_' + cid)) $('kd_' + cid).value = ''; }
+  kpiDebtTot();
+}
+function kpiDebtTot(){ var t = 0; Object.keys(KP.sel).forEach(function(k){ t += Number(KP.sel[k]) || 0; }); if ($('kfdt')) $('kfdt').textContent = 'Total to collect: ' + ngn(t); }
+function kpiTierDraw(){
+  $('kft2').innerHTML = KP.tiers.map(function(t, i){
+    return '<div class="row" style="gap:8px;align-items:center;margin:4px 0"><input type="number" inputmode="numeric" value="' + esc(t.p) + '" style="width:70px" oninput="KP.tiers[' + i + '].p=this.value"> % →' +
+      '<input type="number" inputmode="numeric" value="' + esc(t.b) + '" placeholder="₦ bonus" style="flex:1" oninput="KP.tiers[' + i + '].b=this.value">' +
+      '<button class="btn sec sm" onclick="KP.tiers.splice(' + i + ',1);kpiTierDraw()">✕</button></div>'; }).join('');
+}
+function kpiTierAdd(){ KP.tiers.push({ p: '', b: '' }); kpiTierDraw(); }
 function kpiSave(btn, id){
   btn.disabled = true;
-  api('apiKpiSave', { id: id, month: KP.data.month, staff_id: $('kfs').value, metric: $('kfm').value, customer_id: $('kfc').value, target: $('kft').value, reward: $('kfr').value, note: $('kfn').value })
+  var debts = $('kfm').value === 'debts';
+  api('apiKpiSave', { id: id, month: KP.data.month, staff_id: $('kfs').value, metric: $('kfm').value, customer_id: $('kfc').value, target: $('kft').value, reward: $('kfr').value, note: $('kfn').value,
+    items: debts ? Object.keys(KP.sel).filter(function(k){ return Number(KP.sel[k]) > 0; }).map(function(k){ return { c: k, t: Number(KP.sel[k]) }; }) : [],
+    tiers: debts ? KP.tiers.filter(function(t){ return Number(t.p) > 0; }).map(function(t){ return { p: Number(t.p), b: Number(t.b) || 0 }; }) : [] })
     .then(function(d){ KP.data = d; closeModal(); toast('Saved'); drawKpi(); }).catch(function(){ btn.disabled = false; });
 }
 function kpiDel(id){
@@ -2258,7 +2303,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '49';
+var APP_V = '50';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
