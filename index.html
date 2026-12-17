@@ -239,6 +239,8 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Day the goods arrived (empty = today)": "Ngày hàng về (trống = hôm nay)",
+  "From 16/12/2026.": "Tính từ 16/12/2026.",
   "🚚 Factory shipments": "🚚 Hàng xưởng sang",
   "Factory shipments": "Hàng xưởng sang",
   "Goods that came in on the same day = one shipment. Product, length and quantity only.": "Hàng nhập cùng một ngày = một lô. Chỉ có loại hàng, chiều dài và số lượng.",
@@ -1197,8 +1199,7 @@ function shLot(L, i){
 function drawShip(){
   var d = SH.data, yr = {};
   d.forEach(function(L){ var y = L.date.slice(0, 4); yr[y] = (yr[y] || 0) + L.total; });
-  var h = '<div class="card"><h3>🚚 Factory shipments</h3><div class="muted">Goods that came in on the same day = one shipment. Product, length and quantity only.</div>' +
-    '<div class="muted" style="margin-top:6px">' + Object.keys(yr).sort().reverse().map(function(y){ return y + ': ' + nfmt(yr[y], 2); }).join(' · ') + '</div></div>';
+  var h = '<div class="card"><h3>🚚 Factory shipments</h3><div class="muted">Goods that came in on the same day = one shipment. Product, length and quantity only.</div><div class="muted">From 16/12/2026.</div></div>';
   if (!d.length) h += '<div class="card"><div class="muted">Nothing here</div></div>';
   h += d.map(shLot).join('');
   $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
@@ -1906,6 +1907,7 @@ function renderStockIn(){
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="stkLine(' + i + ',\'qty\',this.value,1)"></div></div></div>';
   });
   h += '<div class="card"><button class="btn sec full" onclick="STK.lines.push(stkBlank(STK.lines[STK.lines.length-1]));renderStockIn()">＋ Add item</button>' +
+    '<label>Day the goods arrived (empty = today)</label><input type="date" max="' + lagosToday() + '" value="' + esc(STK.date || '') + '" onchange="STK.date=this.value">' +
     '<label>Note (optional)</label><input maxlength="200" value="' + esc(STK.note) + '" oninput="STK.note=this.value">' +
     '<div style="height:12px"></div><button class="btn green full" style="padding:14px;font-size:16px" onclick="stkSave(this)">' + (boss ? 'Save stock in' : 'Send to Boss for approval') + '</button></div>';
   h += '<div class="card"><h3>Waiting approval</h3><div id="stkpend" class="loading">Loading…</div></div><div class="card"><h3>Recent stock in</h3><div id="stkrecent" class="loading">Loading…</div></div>';
@@ -1917,7 +1919,7 @@ function stkSave(btn){
   var lines = STK.lines.filter(function(l){ return Number(l.qty); });
   if (!lines.length) { toast('Enter how many pieces came'); return; }
   btn.disabled = true;
-  api('apiStockIn', { lines: lines, note: STK.note }).then(function(r){ STK.list = r; STK.lines = null; STK.note = ''; toast(S.user.role === 'Boss' ? 'Saved in stock' : 'Sent to Boss for approval'); renderStockIn(); }).catch(function(){ btn.disabled = false; });
+  api('apiStockIn', { lines: lines, note: STK.note, date: STK.date || '' }).then(function(r){ STK.list = r; STK.lines = null; STK.note = ''; STK.date = ''; toast(S.user.role === 'Boss' ? 'Saved in stock' : 'Sent to Boss for approval'); renderStockIn(); }).catch(function(){ btn.disabled = false; });
 }
 function stkLoad(){
   var draw = function(r){
@@ -2614,7 +2616,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '53';
+var APP_V = '54';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
