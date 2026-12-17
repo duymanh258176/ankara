@@ -785,7 +785,11 @@ function chatOpen(sid){
   }, 6000);
 }
 function chatLoad(sid, first){
-  return api('apiChatMessages', sid).then(function(d){
+  var ck = cacheKey('apiChatMessages', [sid]);
+  if (first) { var c0 = cacheGet(ck); if (c0) chatGot(sid, c0, true); }   // last messages at once from the phone's memory
+  return api('apiChatMessages', sid).then(function(d){ cacheSet(ck, d); chatGot(sid, d, first); }).catch(function(){});
+}
+function chatGot(sid, d, first){
     if (CH.sid !== sid || !$('chmsgs')) return;
     var old = CH.data ? JSON.stringify(CH.data.messages) : '';
     CH.data = d;
@@ -794,7 +798,6 @@ function chatLoad(sid, first){
     if (!d.staff && $('chseen')) $('chseen').textContent = 'Messages go straight to Boss';
     if (first || JSON.stringify(d.messages) !== old) chatDraw();
     if (first) chatUnread(true);
-  }).catch(function(){});
 }
 function chatDraw(){
   var box = $('chmsgs'); if (!box || !CH.data) return;
@@ -1074,7 +1077,8 @@ function drawOrders(){
 /* ----- detail ----- */
 function orderOpen(id){
   modal('<div class="loading">Loading…</div>');
-  api('apiOrderGet', id).then(function(o){ OR.cur = o; orderDetail(o); }).catch(function(){ closeModal(); });
+  var shown = false;
+  cached('apiOrderGet', [id], function(o){ if (shown && ($('modal').style.display === 'none' || !OR.cur || OR.cur.id !== id)) return; shown = true; OR.cur = o; orderDetail(o); }).catch(function(){ if (!shown) closeModal(); });
 }
 function showOrder(oid){ orderOpen(oid); }
 function orderDetail(o){
@@ -1237,7 +1241,7 @@ function orderPr(){   // Boss 17/12: the customer's prices (or the order's own p
   var f = OR.f; if (!f || S.user.role === 'Warehouse') return;
   var k = [f.customer_id, f.price_b || '', f.price_c || ''].join('/'); if (OR.prKey === k && OR.pr) return;
   OR.prKey = k;
-  api('apiPriceFor', f.customer_id || '', f.price_b || '', f.price_c || '').then(function(d){ if (OR.prKey !== k) return; OR.pr = d;
+  cached('apiPriceFor', [f.customer_id || '', f.price_b || '', f.price_c || ''], function(d){ if (OR.prKey !== k) return; OR.pr = d;
     OR.f.lines.forEach(function(l){ if (String(l.unit_price_usd) === '' || l.auto_price) { var fp = floorPrice(l); if (fp != null) { l.unit_price_usd = fp; l.auto_price = true; } } });
     if (S.tab === 'orders' && OR.editing) drawOrderForm(); }).catch(function(){});
 }
@@ -1245,7 +1249,7 @@ function orderCust(cid, quiet){
   OR.f.customer_id = cid; orderPr();
   if (!cid || S.user.role === 'Warehouse') return;
   if (OR.lp[cid]) { if (!quiet) orderHints(); return; }
-  api('apiCustomerLastPrices', cid).then(function(m){ OR.lp[cid] = m; orderHints(); }).catch(function(){});
+  cached('apiCustomerLastPrices', [cid], function(m){ OR.lp[cid] = m; orderHints(); }).catch(function(){});
 }
 function lineKey(l){ return [l.grade, l.texture, l.type, l.type === 'Bundle' ? '' : (l.lace_size || ''), Number(l.length) || 0, l.color || 'Natural'].join('|'); }
 function lastPrice(l){ var m = OR.lp[OR.f.customer_id]; return m ? m[lineKey(l)] : null; }
@@ -1542,8 +1546,7 @@ function stkLoad(){
     if ($('stkpend')) { $('stkpend').className = 'list'; $('stkpend').innerHTML = r.pending.map(function(x){ return row(x, boss); }).join('') || '<div class="muted">Nothing waiting ✓</div>'; }
     if ($('stkrecent')) { $('stkrecent').className = 'list'; $('stkrecent').innerHTML = r.recent.slice(0, 30).map(function(x){ return row(x, false); }).join('') || '<div class="muted">Nothing yet</div>'; }
   };
-  if (STK.list) draw(STK.list);
-  api('apiStockInList').then(draw).catch(function(){});
+  cached('apiStockInList', [], draw).catch(function(){});
 }
 function stkOk(lid, yes){ if (!yes && !confirm('Remove this stock-in row?')) return; api('apiStockInApprove', [lid], !!yes).then(function(r){ STK.list = r; toast(yes ? 'Approved – counted in stock' : 'Removed'); stkLoad(); homeStockCard(); }); }
 function homeStockCard(){
@@ -1706,14 +1709,19 @@ function start(){
 }
 /* after start-up, quietly load the main screens so they open instantly from the phone's memory */
 function warmCache(){
-  var r = S.user && S.user.role, list = [['apiOrderForm', []]];
-  if (r === 'Boss') list = list.concat([['apiDebts', []], ['apiCustomers', []], ['apiOrders', ['all']], ['apiStaff', []]]);
-  else if (r === 'Sales') list = list.concat([['apiDebts', []], ['apiCustomers', []]]);
-  else if (r === 'Warehouse') list = list.concat([['apiOrders', ['all']]]);
-  list.reduce(function(p, x){
-    return p.then(function(){ var k = cacheKey(x[0], x[1]); if (cacheGet(k)) return; return rpcQuiet(x[0], x[1]).then(function(d){ cacheSet(k, d); }, function(){}); });
+  var r = S.user && S.user.role, m = lagosToday().slice(0, 7), list = [['apiOrderForm', []]];
+  if (r === 'Boss') list = list.concat([['apiDebts', []], ['apiCustomers', []], ['apiOrders', ['all']], ['apiPrices', []], ['apiStaff', []], ['apiCommission', []], ['apiTasks', []], ['apiKpi', [m]], ['apiStockInList', []], ['apiSamples', []]]);
+  else if (r === 'Sales') list = list.concat([['apiDebts', []], ['apiCustomers', []], ['apiOrders', ['all']], ['apiCommission', []], ['apiTasks', []], ['apiKpi', [m]], ['apiSamples', []]]);
+  else if (r === 'Warehouse') list = list.concat([['apiOrders', ['all']], ['apiStockInList', []], ['apiCustomers', []]]);
+  WARM.at = Date.now();
+  list.reduce(function(p, x){   // one at a time, so the screen Boss opens is never slowed down
+    return p.then(function(){ return rpcQuiet(x[0], x[1]).then(function(d){ cacheSet(cacheKey(x[0], x[1]), d); }, function(){}); });
   }, Promise.resolve());
 }
+var WARM = { at: 0 };
+document.addEventListener('visibilitychange', function(){   // back to the app after a while → refresh the screens quietly
+  if (document.visibilityState === 'visible' && S.user && Date.now() - WARM.at > 120000) setTimeout(warmCache, 1500);
+});
 function rpcQuiet(fn, args){ return rpc(fn, args); }
 function onBoot(b){
   var again = !!S.boot;
@@ -1834,7 +1842,12 @@ var PE = { round: null, grade: 'SD', d: null, view: 'prices' };
 var PRT_VI = { Normal: 'Khách thường', Medium: 'Khách vừa', Big: 'Khách lớn' };
 function renderPrices(){
   $('app').innerHTML = '<div class="card"><div class="loading">Loading…</div></div>';
-  api('apiPrices').then(function(d){ PE.d = d; if (!PE.round || !d.rounds.some(function(r){ return r.round_id === PE.round; })) PE.round = d.latest; drawPrices(); });
+  PE.typed = 0;
+  cached('apiPrices', [], function(d){   // shown at once from the phone's memory, refreshed behind
+    if (S.tab !== 'prices') return;
+    if (PE.typed && PE.d) return;   // never replace what Boss is typing
+    PE.d = d; if (!PE.round || !d.rounds.some(function(r){ return r.round_id === PE.round; })) PE.round = d.latest; drawPrices();
+  }).catch(function(){});
 }
 function drawPrices(){
   var d = PE.d, rd = d.rounds.filter(function(r){ return r.round_id === PE.round; })[0] || {};
@@ -1853,7 +1866,7 @@ function drawPrices(){
   } else {
     var g = d.grid[PE.round] || {}, grades = []; d.items.forEach(function(it){ if (grades.indexOf(it.grade) < 0) grades.push(it.grade); });
     var key = function(it){ return [it.grade, it.type, it.type === 'Bundle' ? '' : (it.lace_size || ''), Number(it.length)].join('|'); };
-    var inp = function(it, i){ var v = (g[key(it)] || [])[i]; return '<td class="n"><input class="pein" data-k="' + esc(key(it)) + '" data-i="' + i + '" type="number" inputmode="decimal" value="' + (v == null ? '' : v) + '" style="width:62px;text-align:right;padding:6px"></td>'; };
+    var inp = function(it, i){ var v = (g[key(it)] || [])[i]; return '<td class="n"><input class="pein" data-k="' + esc(key(it)) + '" data-i="' + i + '" type="number" inputmode="decimal" oninput="PE.typed=1" value="' + (v == null ? '' : v) + '" style="width:62px;text-align:right;padding:6px"></td>'; };
     h += '<div class="card"><div class="tabs">' + grades.map(function(x){ return '<button class="' + (PE.grade === x ? 'on' : '') + '" onclick="PE.grade=\'' + x + '\';drawPrices()">' + esc(x) + '</button>'; }).join('') + '</div>' +
       '<div class="muted">Bone Straight · Natural only. Other textures / colours: bundles +$3 each, closures & frontals +$2 each. Factory reported = the lower of factory and sale price.</div></div>';
     var grp = {}; d.items.forEach(function(it){ if (it.grade !== PE.grade) return; var k = it.type === 'Bundle' ? 'Bundles (per 100g)' : it.type + ' ' + it.lace_size + ' (per piece)'; (grp[k] = grp[k] || []).push(it); });
@@ -2209,7 +2222,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '45';
+var APP_V = '46';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
