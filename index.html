@@ -110,7 +110,7 @@
   .ivr{text-align:right;font-size:14px} .ivt{font-size:30px;font-weight:800;letter-spacing:2px;margin-bottom:4px}
   .ivto{margin:22px 0 14px;font-size:16px} .ivto b{font-size:20px} .ivto span{color:#555}
   .ivtab{width:100%;border-collapse:collapse;font-size:13px} .ivtab th{background:#111;color:#fff;padding:8px 6px;text-align:left;font-weight:700;font-size:12px}
-  .ivtab td{padding:8px 6px;border-bottom:1px solid #ddd} .ivtab .n{text-align:right;white-space:nowrap} .ivtab tr.ivsum td{font-weight:800;border-top:2px solid #111;border-bottom:0;background:#f3f3f3} .ivtab tr.ivdisc td{color:#b42318;font-weight:700;border-bottom:0}
+  .ivtab td{padding:8px 6px;border-bottom:1px solid #ddd} .ivtab tr.ivg td{background:#e9e9e9;font-weight:800;font-size:13px;border-top:2px solid #111} .ivtab tr.ivgc td{font-weight:700;color:#555;padding:5px 6px 3px 14px;border-bottom:1px solid #eee} .ivtab td.ivlen{padding-left:24px;font-weight:700} .ivtab .n{text-align:right;white-space:nowrap} .ivtab tr.ivsum td{font-weight:800;border-top:2px solid #111;border-bottom:0;background:#f3f3f3} .ivtab tr.ivdisc td{color:#b42318;font-weight:700;border-bottom:0}
   .ivtot{margin:18px 0 0 auto;width:330px;font-size:15px} .ivtot div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ddd} .ivtot .big{font-size:19px;border-bottom:3px double #111}
   .ivbank{margin-top:30px;padding:14px 16px;border:1px solid #bbb;border-radius:8px;width:360px;font-size:14px} .ivbank .k2{color:#666;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
   .ivsig{display:flex;gap:40px;margin-top:70px;font-size:13px;color:#444} .ivsig > div{flex:1} .ivsig .line{border-bottom:1px solid #111;height:40px;margin-bottom:6px}
@@ -1315,23 +1315,48 @@ function orderSave(btn){
 
 /* ----- invoice ----- */
 function nfmt(v, dec){ return Number(v || 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: dec == null ? 0 : dec }); }
+/* Boss 17/12: customer papers grouped grade · texture · type → colour, lengths down the left so the eye goes from length to price */
+var IV_G = ['SD', 'SDD', 'Single Donor', 'Baby Thin'], IV_T = ['Bone Straight', 'Bounce', 'Deep Wave', 'Body Wave'], IV_K = { Bundle: 0, Closure: 1, Frontal: 2 };
+function ivIdx(a, x){ var i = a.indexOf(x); return i < 0 ? 99 : i; }
+function ivGroups(lines){   // [{title, colours:[{colour, lines}]}]
+  var L = lines.slice().sort(function(a, b){
+    return ivIdx(IV_G, a.grade) - ivIdx(IV_G, b.grade) || String(a.grade || '').localeCompare(String(b.grade || '')) ||
+      ivIdx(IV_T, a.texture) - ivIdx(IV_T, b.texture) || String(a.texture || '').localeCompare(String(b.texture || '')) ||
+      (IV_K[a.type] == null ? 3 : IV_K[a.type]) - (IV_K[b.type] == null ? 3 : IV_K[b.type]) || String(a.type || '').localeCompare(String(b.type || '')) ||
+      String(a.lace_size || '').localeCompare(String(b.lace_size || '')) ||
+      (a.color === 'Natural' ? 0 : 1) - (b.color === 'Natural' ? 0 : 1) || String(a.color || '').localeCompare(String(b.color || '')) ||
+      (Number(a.length) || 0) - (Number(b.length) || 0);
+  });
+  var out = [], g = null, c = null;
+  L.forEach(function(l){
+    var t = [l.grade, l.texture, l.type === 'Bundle' || !l.lace_size ? l.type : l.type + ' ' + l.lace_size].filter(Boolean).join(' · ') || 'Other';
+    if (!g || g.title !== t) { g = { title: t, colours: [] }; out.push(g); c = null; }
+    var col = l.color || '';
+    if (!c || c.colour !== col) { c = { colour: col, lines: [] }; g.colours.push(c); }
+    c.lines.push(l);
+  });
+  return out;
+}
 function invoiceHtml(o){
   var iv = o.invoice || {}, rate = Number(o.rate) || 0;
   var L = sheetLines(o.lines);
-  var rows = L.map(function(l, i){
-    var cat = sheetCat(l);
-    var p = Number(l.unit_price_usd) || 0;
-    return '<tr><td>' + (i + 1) + '</td><td>' + esc(cat) + '</td><td>' + esc(l.length) + '"</td><td>' + esc(l.color) + '</td><td class="n">' + nfmt(p, 2) + '</td><td class="n">' + nfmt(p * rate) + '</td>' +
-      '<td class="n">' + nfmt(l.qty, 2) + '</td><td class="n">' + nfmt(l.amount_usd, 2) + '</td><td class="n">' + nfmt(l.amount_ngn) + '</td></tr>';
+  var rows = ivGroups(o.lines).map(function(g){
+    return '<tr class="ivg"><td colspan="6">' + esc(g.title) + '</td></tr>' + g.colours.map(function(c){
+      return (c.colour ? '<tr class="ivgc"><td colspan="6">' + esc(c.colour) + '</td></tr>' : '') + c.lines.map(function(l){
+        var p = Number(l.unit_price_usd) || 0;
+        return '<tr><td class="ivlen">' + (l.length ? esc(l.length) + '"' : esc(l.legacy_desc || '—')) + '</td><td class="n">' + nfmt(p, 2) + '</td><td class="n">' + nfmt(p * rate) + '</td>' +
+          '<td class="n">' + nfmt(l.qty, 2) + '</td><td class="n">' + nfmt(l.amount_usd, 2) + '</td><td class="n">' + nfmt(l.amount_ngn) + '</td></tr>';
+      }).join('');
+    }).join('');
   }).join('');
   return '<div class="inv" id="invpage">' +
     '<div class="ivh"><div class="ivl"><img src="data:image/png;base64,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" alt=""><div><div class="ivc">' + esc(String(iv.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
     '<div class="ivr"><div class="ivt">' + (o.status === 'Draft' ? 'QUOTATION' : o.status === 'Preordered' ? 'PRE-ORDER' : 'INVOICE') + '</div><div>No. <b>' + esc(o.no) + '</b></div><div>Date: <b>' + dmy(o.date) + '</b></div>' + (o.status === 'Draft' ? '<div>Valid until: <b>' + dmy(o.valid_until) + '</b></div>' : '') + '<div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div></div></div>' +
     '<div class="ivto">' + (o.status === 'Draft' ? 'QUOTATION FOR' : o.status === 'Preordered' ? 'PRE-ORDER FOR' : 'INVOICE TO') + ' <b>' + esc(o.customer) + '</b>' + (o.customer_full && o.customer_full.toLowerCase() !== String(o.customer).toLowerCase() ? ' <span>(' + esc(o.customer_full) + ')</span>' : '') + '</div>' +
-    '<table class="ivtab"><tr><th>#</th><th>Category</th><th>Length</th><th>Colour</th><th class="n">Price<br>($/pc)</th><th class="n">Price<br>(₦/pc)</th><th class="n">Qty</th><th class="n">Amount<br>($)</th><th class="n">Amount<br>(₦)</th></tr>' + rows +
-    (o.discount_ngn ? '<tr class="ivsum"><td colspan="6">Subtotal</td><td class="n">' + nfmt(o.pieces, 2) + '</td><td class="n">$' + nfmt(o.total_usd + (o.discount_usd || (rate ? o.discount_ngn / rate : 0)), 2) + '</td><td class="n">₦' + nfmt(o.total_ngn + o.discount_ngn) + '</td></tr>' +
-      '<tr class="ivdisc"><td colspan="7">Discount</td><td class="n">−$' + nfmt(o.discount_usd || (rate ? o.discount_ngn / rate : 0), 2) + '</td><td class="n">−₦' + nfmt(o.discount_ngn) + '</td></tr>' : '') +
-    '<tr class="ivsum"><td colspan="6">Total</td><td class="n">' + (o.discount_ngn ? '' : nfmt(o.pieces, 2)) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' + sheetSplit(L) +
+    '<table class="ivtab"><tr><th>Length</th><th class="n">Price<br>($/pc)</th><th class="n">Price<br>(₦/pc)</th><th class="n">Qty</th><th class="n">Amount<br>($)</th><th class="n">Amount<br>(₦)</th></tr>' + rows +
+    (o.discount_ngn ? '<tr class="ivsum"><td colspan="3">Subtotal</td><td class="n">' + nfmt(o.pieces, 2) + '</td><td class="n">$' + nfmt(o.total_usd + (o.discount_usd || (rate ? o.discount_ngn / rate : 0)), 2) + '</td><td class="n">₦' + nfmt(o.total_ngn + o.discount_ngn) + '</td></tr>' +
+      '<tr class="ivdisc"><td colspan="4">Discount</td><td class="n">−$' + nfmt(o.discount_usd || (rate ? o.discount_ngn / rate : 0), 2) + '</td><td class="n">−₦' + nfmt(o.discount_ngn) + '</td></tr>' : '') +
+    '<tr class="ivsum"><td colspan="3">Total</td><td class="n">' + (o.discount_ngn ? '' : nfmt(o.pieces, 2)) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' + sheetSplit(L) +
     '<div class="ivtot"><div>Total in Dollar <b>$' + nfmt(o.total_usd, 2) + '</b></div><div class="big">Total in Naira <b>₦' + nfmt(o.total_ngn) + '</b></div></div>' +
     '<div class="ivbank"><div class="k2">Payment to</div><b>' + esc(iv.bank_name) + '</b><br>Account no: <b>' + esc(iv.bank_account_no) + '</b><br>Account name: <b>' + esc(iv.bank_account_name) + '</b></div>' +
     (o.status === 'Preordered' ? (o.deposit_ngn ? '<div class="ivbank"><div class="k2">Deposit</div><b>₦' + nfmt(o.deposit_ngn) + '</b></div>' : '') : '<div class="ivsig"><div><div class="line"></div>Goods received by (name &amp; signature)</div><div><div class="line"></div>Date</div></div>') +
@@ -1944,8 +1969,8 @@ function quoteHtml(q, gs, from, who){
     rows.forEach(function(r){ if (r.type !== 'Bundle') (grp[r.type + ' ' + r.lace_size] = grp[r.type + ' ' + r.lace_size] || []).push(r); });
     var tab = function(title, list, nr){ return '<div style="break-inside:avoid;margin-bottom:14px"><div style="font-weight:800;margin:6px 0 4px">' + esc(title) + '</div><table class="ivtab"><tr><th>Length</th><th class="n">Price ($)</th>' + (nr ? '<th class="n">Price (₦)</th>' : '') + '</tr>' +
       list.map(function(r){ return '<tr><td>' + r.length + '"</td><td class="n">$' + nfmt(r.price, 2) + '</td>' + (nr ? '<td class="n">₦' + nfmt(Math.round(r.price * nr)) + '</td>' : '') + '</tr>'; }).join('') + '</table></div>'; };
-    h += '<div style="font-size:18px;font-weight:800;margin:18px 0 6px;border-bottom:2px solid #111">' + esc(g) + ' · Bone Straight · Natural</div><div style="columns:2;column-gap:24px">' +
-      (b.length ? tab('Bundles (per bundle, 100g)', b, rate) : '') + Object.keys(grp).map(function(k){ return tab(k + ' (per piece)', grp[k], 0); }).join('') + '</div>';
+    h += '<div style="font-size:18px;font-weight:800;margin:18px 0 6px;border-bottom:2px solid #111">' + esc(g) + ' · Bone Straight</div><div>' +
+      (b.length ? tab('Bundle · Natural (per bundle, 100g)', b, rate) : '') + Object.keys(grp).map(function(k){ return tab(k + ' · Natural (per piece)', grp[k], 0); }).join('') + '</div>';
   });
   return '<div class="inv" id="invpage">' +
     '<div class="ivh"><div class="ivl"><img src="' + ((document.querySelector('img[src^="data:image/png"]') || {}).src || '') + '" alt=""><div><div class="ivc">' + esc(String(q.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
@@ -2222,7 +2247,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '46';
+var APP_V = '47';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
