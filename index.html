@@ -48,6 +48,9 @@
   tr:last-child td{border-bottom:0}
   .list{padding:4px 0}
   .list .it{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+  .wtck{flex:0 0 26px;width:26px;height:26px;border-radius:50%;border:2px solid var(--g);background:#fff;padding:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff}
+  .wtck.on{background:var(--g)}
+  .list .it > .wtck + div{flex:1}
   .list .it:after{content:'›';color:#8a8a8a;font-size:20px;margin-left:4px}
   .list .it:last-child{border-bottom:0} .list .it:active{background:#f7f7f7}
   .list .it > div:first-child{flex:1;min-width:0}
@@ -243,6 +246,16 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Repeat": "Lặp lại",
+  "Once": "Một lần",
+  "Every week": "Hàng tuần",
+  "Every month": "Hàng tháng",
+  "Day of the week": "Thứ trong tuần",
+  "Day of the month": "Ngày trong tháng",
+  "🔁 Repeating tasks": "🔁 Việc lặp lại",
+  "Stop": "Dừng",
+  "✔ Advice finished – tick done": "✔ Advice đã xong – tích hoàn thành",
+  "Ticked – done": "Đã tích hoàn thành",
   "Target": "Nhiệm vụ",
   "Stock in": "Nhập kho",
   "Advice tasks": "Nhiệm vụ Advice",
@@ -1156,11 +1169,14 @@ function drawWT(){
   groups.forEach(function(g){
     var list = d.tasks.filter(function(t){ return t.status === g[0]; }); if (!list.length) return;
     h += '<div class="card list"><div class="muted" style="padding:10px 16px 0"><b>' + g[1] + '</b> · ' + list.length + '</div>' + list.map(function(t){
-      return '<div class="it" onclick="wtOpen(\'' + t.id + '\')"><div><b>' + (t.kind === 'count' ? '🔢 ' : '') + esc(t.title) + '</b>' + wtChip(t) +
+      var ck = boss && t.kind !== 'count' && t.status !== 'Done' ? '<button class="wtck" title="Tick done" onclick="event.stopPropagation();wtTick(\'' + t.id + '\',this)"></button>' : boss && t.status === 'Done' ? '<span class="wtck on">✓</span>' : '';
+      return '<div class="it" onclick="wtOpen(\'' + t.id + '\')">' + ck + '<div><b>' + (t.rep ? '🔁 ' : '') + (t.kind === 'count' ? '🔢 ' : '') + esc(t.title) + '</b>' + wtChip(t) +
         '<div class="muted"><span>Due</span> ' + dmy(t.due) + (boss ? ' · 👤 ' + esc(t.staff) : '') + (t.back_note ? ' · <span class="red">↩ ' + esc(t.back_note) + '</span>' : '') + (t.diffs ? ' · <span class="amb">' + t.diffs + ' <span>differences</span></span>' : '') + '</div></div></div>';
     }).join('') + '</div>';
   });
   if (!d.tasks.length) h += '<div class="card muted">No tasks this month.</div>';
+  if (boss && d.repeats && d.repeats.length) h += '<div class="card list"><div class="muted" style="padding:10px 16px 0"><b>🔁 Repeating tasks</b> · ' + d.repeats.length + '</div>' + d.repeats.map(function(r){
+    return '<div class="it" style="cursor:default"><div><b>' + (r.kind === 'count' ? '🔢 ' : '') + esc(r.title) + '</b><div class="muted">' + wrText(r) + ' · 👤 ' + esc(r.staff) + '</div></div><button class="btn sec sm" onclick="wrStop(\'' + r.id + '\',this)">Stop</button></div>'; }).join('') + '</div>';
   $('app').innerHTML = h;
 }
 function wtBonus(sid){ api('apiWTaskBonus', sid, $('wtb_' + sid).value).then(function(){ toast('Saved'); renderWT(); }); }
@@ -1174,15 +1190,26 @@ function wtNew(){
     '<div style="flex:1"><label>Goods</label><select id="wty"><option value="">All</option><option>Bundle</option><option>Closure</option><option>Frontal</option></select></div></div>' +
     '<label>Colour</label><select id="wtc"><option value="">All</option><option value="Natural">Natural only</option><option value="Colours">Colours only</option></select></div>' +
     '<label>What to do</label><input id="wtt" maxlength="120" placeholder="e.g. Count all SDD bundles">' +
-    '<label>Due day</label>' + dateBox('wtd', lagosToday(), '') +
+    '<label>Repeat</label><select id="wtr" onchange="wtRep(this.value)"><option value="">Once</option><option value="week">Every week</option><option value="month">Every month</option></select>' +
+    '<div id="wtrw" style="display:none"><label>Day of the week</label><select id="wtwd">' + [1, 2, 3, 4, 5, 6, 0].map(function(i){ return '<option value="' + i + '">' + wdName(i) + '</option>'; }).join('') + '</select></div>' +
+    '<div id="wtrm" style="display:none"><label>Day of the month</label><select id="wtmd">' + Array.apply(null, Array(31)).map(function(_, i){ return '<option>' + (i + 1) + '</option>'; }).join('') + '</select></div>' +
+    '<div id="wtrd"><label>Due day</label>' + dateBox('wtd', lagosToday(), '') + '</div>' +
     '<label>Note (optional)</label><input id="wtn" maxlength="300">' +
     '<div style="height:12px"></div><button class="btn green full" onclick="wtCreate(this)">Give task</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
 }
+function wdName(i){ return (S.lang === 'vi' ? ['Chủ nhật', 'Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'])[i]; }
+function wtRep(v){ $('wtrw').style.display = v === 'week' ? 'block' : 'none'; $('wtrm').style.display = v === 'month' ? 'block' : 'none'; $('wtrd').style.display = v ? 'none' : 'block'; }
+function wrText(r){ return r.every === 'week' ? (S.lang === 'vi' ? 'Mỗi ' + wdName(r.day) : 'Every ' + wdName(r.day)) : (S.lang === 'vi' ? 'Ngày ' + r.day + ' hàng tháng' : 'Day ' + r.day + ' of every month'); }
 function wtCreate(b){
-  var p = { staff_id: $('wts').value, kind: $('wtk').value, title: $('wtt').value, due_date: $('wtd').value, note: $('wtn').value,
-    scope: { grade: $('wtg').value, type: $('wty').value, color: $('wtc').value } };
+  var ev = $('wtr').value, p = { staff_id: $('wts').value, kind: $('wtk').value, title: $('wtt').value, due_date: $('wtd').value, note: $('wtn').value,
+    scope: { grade: $('wtg').value, type: $('wty').value, color: $('wtc').value }, every: ev, day: ev === 'week' ? $('wtwd').value : ev === 'month' ? $('wtmd').value : '' };
   b.disabled = true;
-  api('apiWTaskCreate', p).then(function(){ closeModal(); toast('Task given'); renderWT(); }, function(){ b.disabled = false; });
+  api('apiWTaskCreate', p).then(function(r){ closeModal(); toast(r && r.repeat ? (S.lang === 'vi' ? 'Đã đặt việc lặp lại – tháng này có ' + r.made + ' lần' : 'Repeat set – ' + r.made + ' tasks this month') : 'Task given', 3500); renderWT(); }, function(){ b.disabled = false; });
+}
+function wrStop(id, b){
+  if (!confirm(S.lang === 'vi' ? 'Dừng việc lặp lại này? Các lần sau hôm nay sẽ bị xoá.' : 'Stop this repeat? Its tasks after today are removed.')) return;
+  b.disabled = true;
+  api('apiWTRepeatStop', id).then(function(r){ toast(S.lang === 'vi' ? 'Đã dừng (xoá ' + r.removed + ' lần sau)' : 'Stopped (' + r.removed + ' later tasks removed)', 3500); renderWT(); }, function(){ b.disabled = false; });
 }
 function wtById(id){ return WT.data.tasks.filter(function(t){ return t.id === id; })[0]; }
 function wtOpen(id){
@@ -1196,6 +1223,7 @@ function wtOpen(id){
     (t.status === 'Reported' ? '<div class="muted" style="margin-top:6px">Approve → the app stock is set to the counted numbers (a "Kiểm kho / Điều chỉnh" row for each difference).</div>' : '');
   if (!boss && t.status !== 'Open' && t.items) h += '<table class="led" style="margin-top:10px">' + t.items.map(function(r){ return '<tr><td>' + esc(r.label) + '</td><td class="n">' + r.count + '</td></tr>'; }).join('') + '</table>';
   if (boss && t.status === 'Reported') { b.push('<button class="btn green full" onclick="wtReview(\'' + id + '\',\'approve\',this)">✔ Approve</button>'); b.push('<label>Send back with a note</label><input id="wtback" maxlength="300"><div style="height:6px"></div><button class="btn sec full" onclick="wtReview(\'' + id + '\',\'back\',this)">↩ Send back to Advice</button>'); }
+  if (boss && t.kind !== 'count' && (t.status === 'Open' || t.status === 'Reported')) b.unshift('<button class="btn green full" onclick="wtTick(\'' + id + '\',this)">✔ Advice finished – tick done</button>');
   if (boss && t.status === 'Open') b.push('<button class="btn sec full" style="color:var(--red)" onclick="wtReview(\'' + id + '\',\'delete\',this)">Delete task</button>');
   if (!boss && t.status === 'Open') {
     if (t.kind === 'count') b.push('<button class="btn green full" onclick="wtCount(\'' + id + '\')">🔢 Start counting</button>');
@@ -1222,6 +1250,13 @@ function wtReport(id, b){
   }
   b.disabled = true;
   api('apiWTaskReport', id, p).then(function(){ closeModal(); toast('Sent to Boss'); renderWT(); }, function(){ b.disabled = false; });
+}
+/* Boss 18/12: Boss ticks a task done himself */
+function wtTick(id, b){
+  var t = wtById(id), note = '';
+  if (t.status === 'Open' && lagosToday() > t.due) note = confirm(S.lang === 'vi' ? 'Đã quá hạn. Advice có xong đúng hạn không?\nOK = đúng hạn · Huỷ = trễ hạn' : 'The due day has passed. Did Advice finish it on time?\nOK = on time · Cancel = late') ? '' : 'late';
+  b.disabled = true;
+  api('apiWTaskReview', id, 'tick', note).then(function(){ closeModal(); toast('Ticked – done'); renderWT(); }, function(){ b.disabled = false; });
 }
 function wtReview(id, action, b){
   if (action === 'delete' && !confirm('Delete this task?')) return;
@@ -3084,7 +3119,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '68';
+var APP_V = '69';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
