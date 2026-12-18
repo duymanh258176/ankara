@@ -242,6 +242,18 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Long leave / home": "Nghỉ dài / làm ở nhà",
+  "🏠 Long leave / work from home": "🏠 Nghỉ dài / làm từ nhà",
+  "Those days are not counted: no bonus count, no fine.": "Những ngày này không tính: không tính chuyên cần, không phạt.",
+  "Staff": "Nhân viên",
+  "From": "Từ ngày",
+  "To": "Đến ngày",
+  "Reason": "Lý do",
+  "+ Add leave": "+ Thêm nghỉ dài",
+  "No long leave.": "Chưa có ai nghỉ dài.",
+  "On leave": "Nghỉ dài",
+  "You are on long leave / working from home today.": "Hôm nay bạn đang nghỉ dài / làm từ nhà.",
+  "Choose the from and to days": "Chọn từ ngày và đến ngày",
   "Fine for coming late without reason (₦ each)": "Phạt đi muộn không lý do (₦ mỗi buổi)",
   "Fine for a day off without reason (₦ each)": "Phạt nghỉ không lý do (₦ mỗi buổi)",
   "Free days off": "Số buổi nghỉ được tha",
@@ -1355,7 +1367,7 @@ function shCopy(i){
 
 /* ---------------- attendance & extra pay (Boss 17/12) ---------------- */
 var AT = { month: null, data: null }, ER = { month: null, data: null };
-var AT_ST = { ontime: ['✅', 'On time', 'grn'], late: ['⏰', 'Late', 'amb'], absent: ['❌', 'Absent', 'red'], excused: ['🟦', 'Excused', 'blu'], reported: ['📝', 'Told Boss – counts', 'grn'], holiday: ['🎉', 'Holiday', ''],
+var AT_ST = { ontime: ['✅', 'On time', 'grn'], late: ['⏰', 'Late', 'amb'], absent: ['❌', 'Absent', 'red'], excused: ['🟦', 'Excused', 'blu'], reported: ['📝', 'Told Boss – counts', 'grn'], holiday: ['🎉', 'Holiday', ''], leave: ['🏠', 'Long leave / home', 'blu'],
   future: ['·', 'Coming', ''], today: ['•', 'Today', ''], extra: ['➕', 'Extra day', ''], before: ['·', 'Before start', ''] };
 var AT_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 function atDay(d){ var p = d.split('-'); return AT_DOW[new Date(Date.UTC(+p[0], +p[1] - 1, +p[2])).getUTCDay()] + ' ' + p[2] + '/' + p[1]; }
@@ -1363,7 +1375,7 @@ function atSum(a){
   var c = a.counts, col = a.reached ? 'var(--g)' : a.possible ? '#d8a200' : '#b3261e', pc = a.need ? Math.min(100, Math.round(c.ontime / a.need * 100)) : 0;
   return '<div class="row" style="justify-content:space-between"><div><b>' + c.ontime + ' / ' + a.need + '</b> <span>on-time days needed</span></div>' + (a.reached ? '<span class="chip grn">✓ bonus</span>' : !a.possible ? '<span class="chip red">not possible</span>' : '') + '</div>' +
     '<div class="bar"><i style="width:' + pc + '%;background:' + col + '"></i></div>' +
-    '<div class="muted"><span>Workdays</span> ' + c.workdays + ' · <span>On time</span> ' + c.ontime + ' · <span>Late</span> ' + c.late + ' · <span>Absent</span> ' + c.absent + (c.excused ? ' · <span>Excused</span> ' + c.excused : '') + (c.reported ? ' · <span>Told Boss</span> ' + c.reported : '') +
+    '<div class="muted"><span>Workdays</span> ' + c.workdays + ' · <span>On time</span> ' + c.ontime + ' · <span>Late</span> ' + c.late + ' · <span>Absent</span> ' + c.absent + (c.excused ? ' · <span>Excused</span> ' + c.excused : '') + (c.reported ? ' · <span>Told Boss</span> ' + c.reported : '') + (c.leave ? ' · <span>On leave</span> ' + c.leave : '') +
     ' · <span>Bonus</span> ' + ngn(a.bonus) + ' (' + a.pct_needed + '%)</div>' +
     (!a.reached && a.possible && a.more ? '<div class="amb" style="margin-top:4px">' + atMore(a.more, c.left) + '</div>' : '') + atFineLine(a);
 }
@@ -1389,6 +1401,7 @@ function atHomeCard(){
 function atCheckBox(d){
   if (d.checked) return '<div class="' + (d.checked.ontime ? 'grn' : 'amb') + '" style="margin-bottom:8px"><b>' + (d.checked.ontime ? '✅' : '⏰') + ' <span>Checked in</span> ' + d.checked.time.slice(0, 5) + '</b>' + (d.checked.ontime ? '' : ' · <span>late</span>') + '</div>';
   if (!d.workday) return '<div class="muted" style="margin-bottom:8px">No work today.</div>';
+  if (d.on_leave) return '<div class="muted" style="margin-bottom:8px">You are on long leave / working from home today.</div>';
   if (!d.office) return '<div class="muted" style="margin-bottom:8px">Boss has not saved the office location yet.</div>';
   return '<button class="btn green full" style="margin-bottom:8px" onclick="atCheckin(this)">📍 Check in now</button><div class="muted" style="margin-bottom:8px"><span>On time until</span> ' + d.cutoff + '</div>';
 }
@@ -1447,6 +1460,7 @@ function drawAtt(){
       c.holidays.filter(function(x){ return x.d >= d.month + '-01'; }).map(function(x){
         return '<tr><td>' + atDay(x.d) + '/' + x.d.slice(2, 4) + '</td><td>' + esc(x.n) + '</td><td class="n"><button class="btn sec sm" onclick="atHolDel(\'' + x.d + '\')">✕</button></td></tr>'; }).join('') + '</table>' +
       '<div class="row" style="gap:6px;margin-top:8px"><input id="ath" type="date" style="flex:1"><input id="athn" placeholder="Name" style="flex:1"><button class="btn sm" onclick="atHolAdd()">+ Add</button></div></div>';
+    h += atLeaveCard(d);
     d.staff.forEach(function(a){ h += '<div class="card"><h3>👤 ' + esc(a.name) + '<button class="btn sm sec" onclick="atReport(\'' + a.staff_id + '\')">📝 Off / late notice</button></h3>' + atSum(a) + '<details style="margin-top:6px"><summary class="muted">Days (tap to correct)</summary>' + atDays(a, true) + '</details></div>'; });
   }
   $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
@@ -1465,6 +1479,26 @@ function atOffice(b){
     api('apiAttSet', { office: { lat: g.latitude, lng: g.longitude, accuracy: g.accuracy } }, AT.month)
       .then(function(d){ AT.data = d; toast('Office location saved (±' + Math.round(g.accuracy) + ' m)', 3500); drawAtt(); }).catch(function(e){ toast(e.message || String(e), 5000); });
   });
+}
+/* Boss 18/12: long leave / work from home – choose the staff member and the days from–to; those days are not counted */
+function atLeaveCard(d){
+  var c = d.cfg, nm = {}; d.staff.forEach(function(a){ nm[a.staff_id] = a.name; });
+  var ls = (c.leaves || []).filter(function(x){ return x.to >= d.month + '-01'; });
+  return '<div class="card"><h3>🏠 Long leave / work from home</h3><div class="muted">Those days are not counted: no bonus count, no fine.</div>' +
+    (ls.length ? '<table class="led">' + ls.map(function(x){
+      return '<tr><td>' + esc(nm[x.sid] || x.sid) + '</td><td>' + dmy(x.from) + ' → ' + dmy(x.to) + (x.note ? ' <span class="muted">' + esc(x.note) + '</span>' : '') + '</td><td class="n"><button class="btn sec sm" onclick="atLvDel(\'' + x.id + '\')">✕</button></td></tr>'; }).join('') + '</table>'
+      : '<div class="muted" style="margin-top:6px">No long leave.</div>') +
+    '<label>Staff</label><select id="atls">' + d.staff.map(function(a){ return '<option value="' + a.staff_id + '">' + esc(a.name) + '</option>'; }).join('') + '</select>' +
+    '<div class="row" style="gap:6px"><div style="flex:1"><label>From</label><input id="atlf" type="date"></div><div style="flex:1"><label>To</label><input id="atlt" type="date"></div></div>' +
+    '<label>Reason</label><input id="atln" maxlength="120">' +
+    '<div style="height:8px"></div><button class="btn full" onclick="atLvAdd(this)">+ Add leave</button></div>';
+}
+function atLvSave(list, b){ if (b) b.disabled = true; api('apiAttSet', { leaves: list }, AT.month).then(function(d){ AT.data = d; toast('Saved'); drawAtt(); }).catch(function(e){ if (b) b.disabled = false; toast(e.message || String(e), 4000); }); }
+function atLvDel(id){ atLvSave((AT.data.cfg.leaves || []).filter(function(x){ return x.id !== id; })); }
+function atLvAdd(b){
+  var f = $('atlf').value, t = $('atlt').value || f;
+  if (!f) { toast('Choose the from and to days'); return; }
+  atLvSave((AT.data.cfg.leaves || []).concat([{ sid: $('atls').value, from: f, to: t, note: $('atln').value }]), b);
 }
 function atHolSave(list){ api('apiAttSet', { holidays: list }, AT.month).then(function(d){ AT.data = d; toast('Saved'); drawAtt(); }).catch(function(e){ toast(e.message || String(e), 4000); }); }
 function atHolDel(day){ atHolSave(AT.data.cfg.holidays.filter(function(x){ return x.d !== day; })); }
@@ -2789,7 +2823,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '61';
+var APP_V = '62';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
