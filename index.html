@@ -242,6 +242,11 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Fine for coming late without reason (₦ each)": "Phạt đi muộn không lý do (₦ mỗi buổi)",
+  "Fine for a day off without reason (₦ each)": "Phạt nghỉ không lý do (₦ mỗi buổi)",
+  "Free days off": "Số buổi nghỉ được tha",
+  "Fine – late": "Phạt đi muộn",
+  "Fine – days off": "Phạt nghỉ không lý do",
   "Fine": "Phạt",
   "Attendance fine": "Phạt chuyên cần",
   "Fine for late / absent without reason (₦ each)": "Phạt đi muộn / vắng không lý do (₦ mỗi buổi)",
@@ -442,6 +447,7 @@ var VI = {
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
+  [/^(💸 )?Day off without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, e, a, b, c){ return (e || '') + 'Nghỉ không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return 'Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^💸 Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return '💸 Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^Wig model (.+)$/, 'Mẫu wig $1'], [/^Labour: factory (.+) · customer (.+)$/, 'Công: xưởng $1 · tính khách $2'], [/^⚠️ No price yet for: (.+)$/, '⚠️ Chưa có giá: $1'], [/^\((\d+) pcs\)$/, '($1 cái)'],
@@ -1361,13 +1367,19 @@ function atSum(a){
     ' · <span>Bonus</span> ' + ngn(a.bonus) + ' (' + a.pct_needed + '%)</div>' +
     (!a.reached && a.possible && a.more ? '<div class="amb" style="margin-top:4px">' + atMore(a.more, c.left) + '</div>' : '') + atFineLine(a);
 }
-/* Boss 18/12: fine – late / absent without a reason beyond the free ones (per month or per week) */
-function atFineLine(a){
-  if (!a.fine_each) return '';
-  if (a.fined) return '<div class="red" style="margin-top:4px">💸 <span>Fine</span> ' + ngn(a.fine) + ' (' + a.fined + ' × ' + ngn(a.fine_each) + ')</div>';
-  return '<div class="muted" style="margin-top:4px">💸 ' + atFreeText(a) + '</div>';
+/* Boss 18/12: fines – coming late and days off without a reason are set separately (amount, free ones, per month or week) */
+function atFineSet(label, id, amt, free, per, freeLabel){
+  return '<div style="margin-top:10px;padding:8px;border:1px solid #eee;border-radius:8px"><label style="margin-top:0">' + label + '</label><input id="' + id + '" type="number" inputmode="numeric" value="' + (amt || '') + '" placeholder="0 = no fine">' +
+    '<div class="row" style="gap:6px"><div style="flex:1"><label>' + freeLabel + '</label><input id="' + id + 'f" type="number" inputmode="numeric" value="' + free + '"></div>' +
+    '<div style="flex:1"><label>Counted per</label><select id="' + id + 'p"><option value="month"' + (per !== 'week' ? ' selected' : '') + '>Month</option><option value="week"' + (per === 'week' ? ' selected' : '') + '>Week</option></select></div></div></div>';
 }
-function atFreeText(a){ return 'Late without reason: ' + a.free_left + ' left free ' + (a.fine_per === 'week' ? 'this week' : 'this month') + ', then ' + ngn(a.fine_each) + ' each'; }
+function atFineOne(f, kind){
+  if (!f || !f.each) return '';
+  if (f.fined) return '<div class="red" style="margin-top:4px">💸 <span>' + (kind === 'abs' ? 'Fine – days off' : 'Fine – late') + '</span> ' + ngn(f.fine) + ' (' + f.fined + ' × ' + ngn(f.each) + ')</div>';
+  return '<div class="muted" style="margin-top:4px">💸 ' + atFreeText(f, kind) + '</div>';
+}
+function atFineLine(a){ return atFineOne(a.fine_late, 'late') + atFineOne(a.fine_abs, 'abs'); }
+function atFreeText(f, kind){ return (kind === 'abs' ? 'Day off without reason' : 'Late without reason') + ': ' + f.free_left + ' left free ' + (f.per === 'week' ? 'this week' : 'this month') + ', then ' + ngn(f.each) + ' each'; }
 function atMore(more, left){ return 'Need ' + more + ' more on-time day(s) out of ' + left + ' left'; }
 function atHomeCard(){
   var k = $('homeatt'); if (!k || S.user.role !== 'Sales') return;
@@ -1421,9 +1433,8 @@ function drawAtt(){
       '<label>Attendance bonus (₦, everyone)</label><input id="atb" type="number" inputmode="numeric" value="' + (c.bonus || '') + '" placeholder="e.g. 20000">' +
       '<label>On time on at least (% of workdays)</label><input id="atp" type="number" inputmode="numeric" value="' + c.pct + '">' +
       '<label>On time until</label><input id="atc" value="' + c.cutoff + '" placeholder="10:00">' +
-      '<label>Fine for late / absent without reason (₦ each)</label><input id="atf" type="number" inputmode="numeric" value="' + (c.fine || '') + '" placeholder="0 = no fine">' +
-      '<div class="row" style="gap:6px"><div style="flex:1"><label>Free late days</label><input id="atff" type="number" inputmode="numeric" value="' + c.fine_free + '"></div>' +
-      '<div style="flex:1"><label>Counted per</label><select id="atfp"><option value="month"' + (c.fine_per !== 'week' ? ' selected' : '') + '>Month</option><option value="week"' + (c.fine_per === 'week' ? ' selected' : '') + '>Week</option></select></div></div>' +
+      atFineSet('Fine for coming late without reason (₦ each)', 'atf', c.fine, c.fine_free, c.fine_per, 'Free late days') +
+      atFineSet('Fine for a day off without reason (₦ each)', 'ata', c.abs_fine, c.abs_free, c.abs_per, 'Free days off') +
       '<label>Workdays</label><div class="row" id="atd">' + [1, 2, 3, 4, 5, 6, 0].map(function(i){ return '<label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" value="' + i + '"' + (c.days.indexOf(i) >= 0 ? ' checked' : '') + '>' + AT_DOW[i] + '</label>'; }).join('') + '</div>' +
       '<label>Count from</label><input id="ats" type="date" value="' + c.start + '">' +
       '<div class="muted" style="margin:6px 0">Bonus for one person (empty = same as everyone):</div><table>' + d.staff.map(function(a){
@@ -1446,7 +1457,7 @@ function atSave(b){
   Array.prototype.forEach.call(document.querySelectorAll('.atpp'), function(i){ (per[i.dataset.s] = per[i.dataset.s] || {}).pct = i.value; });
   var days = Array.prototype.filter.call(document.querySelectorAll('#atd input'), function(i){ return i.checked; }).map(function(i){ return +i.value; });
   b.disabled = true;
-  api('apiAttSet', { fine: $('atf').value || 0, fine_free: $('atff').value === '' ? 2 : $('atff').value, fine_per: $('atfp').value, bonus: $('atb').value || 0, pct: $('atp').value, cutoff: $('atc').value, days: days, start: $('ats').value || c.start, per: per }, AT.month)
+  api('apiAttSet', { fine: $('atf').value || 0, fine_free: $('atff').value === '' ? 2 : $('atff').value, fine_per: $('atfp').value, abs_fine: $('ata').value || 0, abs_free: $('ataf').value === '' ? 0 : $('ataf').value, abs_per: $('atap').value, bonus: $('atb').value || 0, pct: $('atp').value, cutoff: $('atc').value, days: days, start: $('ats').value || c.start, per: per }, AT.month)
     .then(function(d){ AT.data = d; toast('Saved'); drawAtt(); }).catch(function(e){ b.disabled = false; toast(e.message || String(e), 4000); });
 }
 function atOffice(b){
@@ -1516,7 +1527,7 @@ function erCard(g, boss){
     else if (!k.done) tips.push('🎯 ' + esc(k.label) + (k.customer ? ' – ' + esc(k.customer) : '') + ': <span>still</span> ' + (k.metric === 'pieces' || k.metric === 'visits' ? nfmt(k.left) : ngn(k.left)) + (k.reward ? ' · 🎁 ' + esc(k.reward) : ''));
   });
   if (!a.reached && a.bonus > 0) tips.push(a.possible ? '⏰ ' + atMore(a.more, a.left) + ' → ' + ngn(a.bonus) : '⏰ <span>Attendance bonus not possible this month</span> (' + a.ontime + '/' + a.need + ')');
-  if (a.fine_each && !a.fined) tips.push('💸 ' + atFreeText(a));
+  [['late', a.fine_late], ['abs', a.fine_abs]].forEach(function(x){ if (x[1] && x[1].each && !x[1].fined) tips.push('💸 ' + atFreeText(x[1], x[0])); });
   if (tips.length) h += '<div style="margin-top:8px"><b>To get more</b>' + tips.map(function(t){ return '<div class="muted" style="margin-top:4px">' + t + '</div>'; }).join('') + '</div>';
   return h + '</div>';
 }
@@ -2778,7 +2789,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '60';
+var APP_V = '61';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
