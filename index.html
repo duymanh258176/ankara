@@ -243,6 +243,15 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "＋ New customer": "＋ Thêm khách mới",
+  "New customer": "Khách mới",
+  "Name (as in the order book)": "Tên khách (như trong sổ)",
+  "Staff": "Nhân viên",
+  "Walk-in (no debt)": "Khách lẻ (không nợ)",
+  "Price: same price list as most customers. Change it later with 🏷 on the customer page.": "Giá: theo đợt giá đa số khách đang dùng. Đổi sau bằng nút 🏷 trên trang khách.",
+  "Save customer": "Lưu khách",
+  "Enter the customer name": "Nhập tên khách",
+  "Choose the staff member": "Chọn nhân viên",
   "Making the new round… (about 30 seconds)": "Đang tạo đợt giá… (khoảng 30 giây)",
   "Waiting for Boss": "Chờ anh chốt",
   "Sent to Boss": "Đã gửi sếp",
@@ -2613,7 +2622,8 @@ function renderHome(){
 
 /* ---------------- customers ---------------- */
 function renderCustomers(){
-  var left = '<div class="card"><input id="q" placeholder="Search name, other name or phone" oninput="drawCustomers()"></div><div class="card list" id="clist"><div class="loading">Loading…</div></div>';
+  var left = (S.user.role === 'Boss' ? '<div class="card"><button class="btn green full" onclick="custNew()">＋ New customer</button></div>' : '') +
+    '<div class="card"><input id="q" placeholder="Search name, other name or phone" oninput="drawCustomers()"></div><div class="card list" id="clist"><div class="loading">Loading…</div></div>';
   $('app').innerHTML = isWide() ? '<div class="split"><div id="cleft">' + left + '</div><div id="cright"><div class="card"><div class="muted">Choose a customer on the left to see the details.</div></div></div></div>' : left;
   cached('apiCustomers', [], function(c){ S.customers = c; if (S.tab === 'customers' && $('clist')) drawCustomers(); });
 }
@@ -2773,6 +2783,30 @@ function editCustomer(){
     '<label>WhatsApp</label><input id="ew" type="tel" value="' + esc(c.whatsapp) + '">' +
     '<div style="height:12px"></div><button class="btn full" onclick="saveCustomer()">Save</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
 }
+/* Boss 18/12: new customer (Boss only) */
+function custNew(){
+  staffNames();
+  var st = (S.staffList || []).filter(function(x){ return x.role === 'Sales' || x.role === 'Boss'; });
+  modal('<h3>New customer</h3>' +
+    '<label>Name (as in the order book)</label><input id="ncn" maxlength="60">' +
+    '<label>Exact full name</label><input id="ncf" maxlength="100">' +
+    '<label>Phone</label><input id="ncp" type="tel">' +
+    '<label>WhatsApp</label><input id="ncw" type="tel">' +
+    '<label>Other names (comma separated)</label><input id="nco">' +
+    '<label>Staff</label><select id="ncs"><option value="">– choose –</option>' + st.map(function(x){ return '<option value="' + x.staff_id + '">' + esc(x.name) + '</option>'; }).join('') + '</select>' +
+    '<label style="display:flex;gap:6px;align-items:center;margin-top:10px"><input type="checkbox" id="ncwi" style="width:auto"> <span>Walk-in (no debt)</span></label>' +
+    '<div class="muted" style="margin-top:6px">Price: same price list as most customers. Change it later with 🏷 on the customer page.</div>' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="custNewSave(this)">Save customer</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  if (!st.length) setTimeout(function(){ if ($('ncs') && S.staffList) { $('ncs').innerHTML = '<option value="">– choose –</option>' + S.staffList.filter(function(x){ return x.role === 'Sales' || x.role === 'Boss'; }).map(function(x){ return '<option value="' + x.staff_id + '">' + esc(x.name) + '</option>'; }).join(''); } }, 1500);
+}
+function custNewSave(b){
+  var p = { display_name: $('ncn').value, full_name: $('ncf').value, phone: $('ncp').value, whatsapp: $('ncw').value, other_names: $('nco').value, staff_id: $('ncs').value, account_type: $('ncwi').checked ? 'Walk-in' : 'Customer' };
+  if (!p.display_name.trim()) { toast('Enter the customer name'); return; }
+  if (!p.staff_id) { toast('Choose the staff member'); return; }
+  b.disabled = true;
+  api('apiCustomerCreate', p).then(function(d){ closeModal(); S.customers = null; if (typeof cacheClear === 'function') try { cacheClear(); } catch (e) {} toast('Customer ' + d.customer.display_name + ' added'); go('customers'); setTimeout(function(){ openCustomer(d.customer.customer_id); }, 300); },
+    function(){ b.disabled = false; });
+}
 function saveCustomer(){
   var p = { full_name: $('ef').value, other_names: $('eo').value, phone: $('ep').value, whatsapp: $('ew').value };
   api('apiUpdateCustomer', S.cur.customer.customer_id, p).then(function(d){ closeModal(); S.customers = null; toast('Saved'); drawCustomer(d); });
@@ -2855,7 +2889,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '65';
+var APP_V = '66';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
