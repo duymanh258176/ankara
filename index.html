@@ -242,6 +242,25 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "👑 Wig models": "👑 Mẫu wig",
+  "Wig models": "Mẫu wig",
+  "+ New model": "+ Mẫu mới",
+  "Price = parts (bundles + closure / frontal) at the price list + labour. Prices follow the newest price round; a customer gets their own round and tier.": "Giá = các thành phần (bundle + closure / frontal) theo bảng giá + tiền công. Giá theo đợt giá mới nhất; khi bán, khách được tính theo đợt giá và loại khách của họ.",
+  "No wig models yet. Tap “+ New model”.": "Chưa có mẫu wig. Bấm “+ Mẫu mới”.",
+  "Factory": "Xưởng",
+  "New wig model": "Mẫu wig mới",
+  "Model code": "Mã mẫu",
+  "Made of": "Thành phần",
+  "+ Add part": "+ Thêm thành phần",
+  "Labour – factory ($)": "Tiền công xưởng ($)",
+  "Labour – customer ($)": "Tiền công tính khách ($)",
+  "Delete model": "Xoá mẫu",
+  "Wig model": "Mẫu wig",
+  "Choose…": "Chọn…",
+  "Lace": "Lưới",
+  "Colour": "Màu",
+  "Grade": "Loại tóc",
+  "Texture": "Kiểu tóc",
   "Empty box = same as received.": "Ô trống = bằng số thực nhận.",
   "Received": "Thực nhận",
   "Factory says": "Xưởng báo",
@@ -416,6 +435,7 @@ var VI = {
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
+  [/^Wig model (.+)$/, 'Mẫu wig $1'], [/^Labour: factory (.+) · customer (.+)$/, 'Công: xưởng $1 · tính khách $2'], [/^⚠️ No price yet for: (.+)$/, '⚠️ Chưa có giá: $1'], [/^\((\d+) pcs\)$/, '($1 cái)'],
   [/^Short ([\d,.]+)$/, 'Thiếu $1'], [/^Over ([\d,.]+)$/, 'Thừa $1'],
   [/^📝 (.+) – off \/ late notice$/, '📝 $1 – báo nghỉ / đi muộn'],
   [/^(Day off|Late) · (Sick|Emergency|Traffic|Other)( · .+)?$/, function(m, a, b, c){ return (a === 'Late' ? 'Đi muộn' : 'Nghỉ') + ' · ' + ({Sick:'Ốm',Emergency:'Việc đột xuất',Traffic:'Tắc đường',Other:'Khác'})[b] + (c || ''); }],
@@ -1194,6 +1214,70 @@ function homeExtras(){
   }).catch(function(){});
 }
 
+/* ---------------- wig models (Boss 18/12): parts + labour → price; the factory sends wigs ready ---------------- */
+var WG = { data: null, ed: null };
+function renderWigs(){
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  if (!OR.form) cached('apiOrderForm', [], function(d){ OR.form = d; }).catch(function(){});
+  cached('apiWigs', [], function(d){ WG.data = d; if (S.tab === 'wigs') drawWigs(); }).catch(function(e){ if (!WG.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function drawWigs(){
+  var d = WG.data;
+  var h = '<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">👑 Wig models</h3><button class="btn green sm" onclick="wigForm()">+ New model</button></div>' +
+    '<div class="muted" style="margin-top:6px">Price = parts (bundles + closure / frontal) at the price list + labour. Prices follow the newest price round; a customer gets their own round and tier.</div></div>';
+  if (!d.models.length) h += '<div class="card"><div class="muted">No wig models yet. Tap “+ New model”.</div></div>';
+  h += d.models.map(function(m){
+    return '<div class="card" onclick="wigForm(\'' + esc(m.code) + '\')" style="cursor:pointer"><div class="row" style="justify-content:space-between"><b>' + esc(m.code) + '</b><span class="muted">' + esc([m.grade, m.texture, m.color].join(' ')) + '</span></div>' +
+      '<div style="margin:6px 0">' + esc(m.text) + ' <span class="muted">(' + m.pieces + ' pcs)</span></div>' +
+      '<table class="led"><tr><td>Factory</td><td class="n">' + (m.factory != null ? fmtUsd(m.factory) : '–') + '</td></tr>' +
+      ['Normal', 'Medium', 'Big'].map(function(t){ return '<tr><td>' + PRT_VI[t] + '</td><td class="n"><b>' + (m.prices[t] != null ? fmtUsd(m.prices[t]) : '–') + '</b></td></tr>'; }).join('') + '</table>' +
+      '<div class="muted">Labour: factory ' + fmtUsd(m.labor_f) + ' · customer ' + fmtUsd(m.labor_s === '' ? m.labor_f : m.labor_s) + '</div>' +
+      (m.missing && m.missing.length ? '<div class="amb" style="margin-top:4px">⚠️ No price yet for: ' + esc(m.missing.join(', ')) + '</div>' : '') + '</div>';
+  }).join('');
+  $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
+}
+function wigForm(code){
+  var f = OR.form; if (!f) { toast('Loading…'); cached('apiOrderForm', [], function(d){ OR.form = d; wigForm(code); }).catch(function(){}); return; }
+  var m = code ? WG.data.models.filter(function(x){ return x.code === code; })[0] : null;
+  WG.ed = m ? { old: m.code, parts: m.parts.map(function(p){ return { t: p.t, l: p.l, n: p.n, q: p.q }; }) } : { old: '', parts: [{ t: 'Bundle', l: '', n: '', q: 3 }, { t: 'Closure', l: '', n: '', q: 1 }] };
+  var opt = function(list, v){ return list.map(function(x){ return '<option' + (String(x) === String(v) ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join(''); };
+  modal('<h3 style="margin:0 0 6px">' + (m ? 'Wig model ' + esc(m.code) : 'New wig model') + '</h3>' +
+    '<label>Model code</label><input id="wgc" maxlength="30" value="' + esc(m ? m.code : '') + '" placeholder="e.g. W01">' +
+    '<div class="row" style="gap:6px"><div style="flex:1"><label>Grade</label><select id="wgg">' + opt(f.grades, m ? m.grade : 'SD') + '</select></div>' +
+    '<div style="flex:1"><label>Texture</label><select id="wgt">' + opt(f.textures, m ? m.texture : 'Bone Straight') + '</select></div></div>' +
+    '<label>Colour</label><input id="wgk" list="wgcolors" value="' + esc(m ? m.color : 'Natural') + '"><datalist id="wgcolors">' + f.colors.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+    '<label>Made of</label><div id="wgp"></div><button class="btn sec sm" onclick="wigPartAdd()">+ Add part</button>' +
+    '<div class="row" style="gap:6px"><div style="flex:1"><label>Labour – factory ($)</label><input id="wglf" type="number" inputmode="decimal" value="' + (m ? m.labor_f : '') + '" placeholder="0"></div>' +
+    '<div style="flex:1"><label>Labour – customer ($)</label><input id="wgls" type="number" inputmode="decimal" value="' + (m && m.labor_s !== '' ? m.labor_s : '') + '" placeholder="= factory"></div></div>' +
+    '<label>Note (optional)</label><input id="wgn" maxlength="200" value="' + esc(m ? m.note : '') + '">' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="wigSave(this)">Save</button>' +
+    (m ? '<div style="height:8px"></div><button class="btn sec full" onclick="wigDel(\'' + esc(m.code) + '\')">Delete model</button>' : '') +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  wigParts();
+}
+function wigParts(){
+  var f = OR.form, el = $('wgp'); if (!el) return;
+  var laces = f.laces, lens = f.lengths;
+  el.innerHTML = WG.ed.parts.map(function(p, i){
+    return '<div class="row" style="gap:4px;margin-bottom:6px;flex-wrap:nowrap">' +
+      '<select style="flex:1.2;min-width:0" onchange="WG.ed.parts[' + i + '].t=this.value;wigParts()">' + ['Bundle', 'Closure'].map(function(t){ return '<option' + (p.t === t ? ' selected' : '') + '>' + t + '</option>'; }).join('') + '</select>' +
+      (p.t === 'Bundle' ? '' : '<select style="flex:1.2;min-width:0" onchange="WG.ed.parts[' + i + '].l=this.value"><option value="">Lace</option>' + laces.map(function(x){ return '<option' + (p.l === x ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>') +
+      '<select style="flex:1;min-width:0" onchange="WG.ed.parts[' + i + '].n=this.value"><option value="">Length</option>' + lens.map(function(x){ return '<option value="' + x + '"' + (Number(p.n) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select>' +
+      '<input type="number" inputmode="decimal" style="width:52px" value="' + esc(p.q) + '" oninput="WG.ed.parts[' + i + '].q=this.value" title="Qty">' +
+      '<button class="btn sec sm" onclick="WG.ed.parts.splice(' + i + ',1);wigParts()">✕</button></div>';
+  }).join('');
+}
+function wigPartAdd(){ WG.ed.parts.push({ t: 'Bundle', l: '', n: '', q: 1 }); wigParts(); }
+function wigSave(b){
+  b.disabled = true;
+  api('apiWigSave', { code: $('wgc').value, old_code: WG.ed.old, grade: $('wgg').value, texture: $('wgt').value, color: $('wgk').value, parts: WG.ed.parts, labor_f: $('wglf').value, labor_s: $('wgls').value, note: $('wgn').value })
+    .then(function(d){ WG.data = d; closeModal(); toast('Saved'); OR.form = null; cacheSet(cacheKey('apiOrderForm', []), null); drawWigs(); }).catch(function(e){ b.disabled = false; toast(e.message || String(e), 4000); });
+}
+function wigDel(code){
+  if (!confirm('Delete wig model ' + code + '? Old orders keep it.')) return;
+  api('apiWigDelete', code).then(function(d){ WG.data = d; closeModal(); toast('Deleted'); drawWigs(); }).catch(function(e){ toast(e.message || String(e), 4000); });
+}
+
 /* ---------------- factory shipments (Boss 17/12): same day = one lot; product, length, quantity ---------------- */
 var SH = { data: null, edit: null, extra: [] };
 function renderShip(){
@@ -1603,13 +1687,14 @@ function drawOrderForm(){
     var sel = function(list, v, key, extra){ return '<select onchange="orderLine(' + i + ',\'' + key + '\',this.value)"' + (extra || '') + '>' + list.map(function(x){ return '<option' + (String(x) === String(v) ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; };
     var lens = d.lengths.slice(); if (l.length && lens.indexOf(Number(l.length)) < 0) lens.push(Number(l.length));
     h += '<div class="card oline"><div class="row" style="justify-content:space-between"><b>Item ' + (i + 1) + '</b>' + (f.lines.length > 1 ? '<button class="btn sec sm" onclick="orderLineDel(' + i + ')">✕</button>' : '') + '</div>' +
-      '<div class="ogrid">' +
+      '<div class="ogrid">' + (l.type === 'Wig' ? '<div><label>Type</label>' + sel(noFrontal(d.types.concat(d.types.indexOf('Wig') < 0 ? ['Wig'] : [])), l.type, 'type') + '</div>' +
+        '<div style="grid-column:span 2"><label>Wig model</label><select onchange="orderLine(' + i + ',\'lace_size\',this.value)"><option value="">Choose…</option>' + (d.wigs || []).map(function(w){ return '<option value="' + esc(w.code) + '"' + (w.code === l.lace_size ? ' selected' : '') + '>' + esc(w.code) + ' – ' + esc(w.label) + '</option>'; }).join('') + '</select></div>' :
       '<div><label>Grade</label>' + sel(d.grades, l.grade, 'grade') + '</div>' +
       '<div><label>Texture</label>' + sel(d.textures, l.texture, 'texture') + '</div>' +
-      '<div><label>Type</label>' + sel(noFrontal(d.types), l.type === 'Frontal' ? 'Closure' : l.type, 'type') + '</div>' +
+      '<div><label>Type</label>' + sel(noFrontal(d.types.concat((d.wigs || []).length && d.types.indexOf('Wig') < 0 ? ['Wig'] : [])), l.type === 'Frontal' ? 'Closure' : l.type, 'type') + '</div>' +
       (l.type !== 'Bundle' ? '<div><label>Lace</label>' + sel([''].concat(d.laces), l.lace_size, 'lace_size') + '</div>' : '') +
       '<div><label>Length</label><select onchange="orderLine(' + i + ',\'length\',this.value)"><option value="">–</option>' + lens.map(function(x){ return '<option value="' + x + '"' + (Number(l.length) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select></div>' +
-      '<div><label>Colour</label><input list="ofcolors" value="' + esc(l.color) + '" onchange="orderLine(' + i + ',\'color\',this.value)"></div>' +
+      '<div><label>Colour</label><input list="ofcolors" value="' + esc(l.color) + '" onchange="orderLine(' + i + ',\'color\',this.value)"></div>') +
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="orderLine(' + i + ',\'qty\',this.value,1)"></div>' +
       (wh || HIDE() ? '' : '<div><label>Price $/pc</label><input type="number" inputmode="decimal" id="olp' + i + '" value="' + esc(l.unit_price_usd) + '" oninput="orderLine(' + i + ',\'unit_price_usd\',this.value,1)"></div>') +
       (boss ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" placeholder="= price" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
@@ -1664,6 +1749,7 @@ function orderUseLast(i){ var l = OR.f.lines[i], lp = lastPrice(l); if (!lp) ret
 function orderHints(){ OR.f.lines.forEach(function(l, i){ var el = $('olh' + i); if (el) el.innerHTML = lineHint(l); }); orderTotals(); }
 /* floor price of a line (Boss 16/12): Bone Straight Natural list price, +$3 (bundle) / +$2 (closure, frontal) for another texture and for a colour */
 function floorPrice(l){
+  if (l.type === 'Wig') { var w = OR.pr && (OR.pr.w || []).filter(function(x){ return x.code === l.lace_size; })[0]; return w ? w.price : null; }
   var type = /frontal/i.test(l.type) ? 'Frontal' : /closure/i.test(l.type) ? 'Closure' : /^bundle$/i.test(l.type) ? 'Bundle' : '';
   if (!type || !OR.pr) return null;
   var fl = type === 'Bundle' ? OR.pr.b : OR.pr.c;
@@ -1676,7 +1762,7 @@ function floorPrice(l){
 }
 function orderLine(i, k, v, soft){
   var l = OR.f.lines[i]; l[k] = v;
-  if (k === 'type' && v === 'Bundle') l.lace_size = '';
+  if (k === 'type' && (v === 'Bundle' || v === 'Wig' || l.wasWig)) l.lace_size = ''; l.wasWig = l.type === 'Wig';
   if (!soft && /^(grade|texture|type|lace_size|length|color)$/.test(k) && S.user.role !== 'Warehouse') {   // product changed → floor price (unless a price was typed by hand)
     var fp = floorPrice(l); if (fp != null && (String(l.unit_price_usd) === '' || l.auto_price)) { l.unit_price_usd = fp; l.auto_price = true; }
   }
@@ -1728,7 +1814,7 @@ function ivGroups(lines){   // [{title, colours:[{colour, lines}]}]
   });
   var out = [], g = null, c = null;
   L.forEach(function(l){
-    var t = [l.grade, l.texture, l.type === 'Bundle' || !l.lace_size ? l.type : l.type + ' ' + l.lace_size].filter(Boolean).join(' · ') || 'Other';
+    var t = l.type === 'Wig' ? 'Wig ' + (l.lace_size || '') + ' · ' + [l.grade, l.texture].filter(Boolean).join(' ') : [l.grade, l.texture, l.type === 'Bundle' || !l.lace_size ? l.type : l.type + ' ' + l.lace_size].filter(Boolean).join(' · ') || 'Other';
     if (!g || g.title !== t) { g = { title: t, colours: [] }; out.push(g); c = null; }
     var col = l.color || '';
     if (!c || c.colour !== col) { c = { colour: col, lines: [] }; g.colours.push(c); }
@@ -1743,7 +1829,7 @@ function invoiceHtml(o){
     return '<tr class="ivg"><td colspan="6">' + esc(g.title) + '</td></tr>' + g.colours.map(function(c){
       return (c.colour ? '<tr class="ivgc"><td colspan="6">' + esc(c.colour) + '</td></tr>' : '') + c.lines.map(function(l){
         var p = Number(l.unit_price_usd) || 0;
-        return '<tr><td class="ivlen">' + (l.length ? esc(l.length) + '"' : esc(l.legacy_desc || '—')) + '</td><td class="n">' + nfmt(p, 2) + '</td><td class="n">' + nfmt(p * rate) + '</td>' +
+        return '<tr><td class="ivlen">' + (l.type === 'Wig' ? 'Wig' : l.length ? esc(l.length) + '"' : esc(l.legacy_desc || '—')) + '</td><td class="n">' + nfmt(p, 2) + '</td><td class="n">' + nfmt(p * rate) + '</td>' +
           '<td class="n">' + nfmt(l.qty, 2) + '</td><td class="n">' + nfmt(l.amount_usd, 2) + '</td><td class="n">' + nfmt(l.amount_ngn) + '</td></tr>';
       }).join('');
     }).join('');
@@ -1941,7 +2027,7 @@ function renderStockIn(){
     var types = noFrontal(d.types.indexOf('Wig') < 0 ? d.types.concat(['Wig']) : d.types); if (l.type === 'Frontal') l.type = 'Closure';
     h += '<div class="card oline"><div class="row" style="justify-content:space-between"><b>Item ' + (i + 1) + '</b>' + (STK.lines.length > 1 ? '<button class="btn sec sm" onclick="STK.lines.splice(' + i + ',1);renderStockIn()">✕</button>' : '') + '</div><div class="ogrid">' +
       '<div><label>Type</label>' + sel(types, l.type, 'type') + '</div>' +
-      (l.type === 'Wig' ? '<div><label>Wig model</label><input value="' + esc(l.wig) + '" onchange="stkLine(' + i + ',\'wig\',this.value,1)"></div>' :
+      (l.type === 'Wig' ? '<div style="grid-column:span 2"><label>Wig model</label><select onchange="stkLine(' + i + ',\'wig\',this.value,1)"><option value="">Choose…</option>' + (d.wigs || []).map(function(w){ return '<option value="' + esc(w.code) + '"' + (w.code === l.wig ? ' selected' : '') + '>' + esc(w.code) + ' – ' + esc(w.label) + '</option>'; }).join('') + '</select></div>' :
         '<div><label>Grade</label>' + sel(d.grades, l.grade, 'grade') + '</div><div><label>Texture</label>' + sel(d.textures, l.texture, 'texture') + '</div>' +
         (l.type !== 'Bundle' ? '<div><label>Lace</label>' + sel([''].concat(d.laces), l.lace_size, 'lace_size') + '</div>' : '') +
         '<div><label>Length</label><select onchange="stkLine(' + i + ',\'length\',this.value)"><option value="">–</option>' + d.lengths.map(function(x){ return '<option value="' + x + '"' + (Number(l.length) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select></div>' +
@@ -2174,10 +2260,10 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|ship)$/.test(t) ? 'more' : t;
+  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|ship|wigs)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, ship: renderShip})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, ship: renderShip, wigs: renderWigs})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -2671,7 +2757,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '58';
+var APP_V = '59';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -2695,7 +2781,7 @@ function moreLinks(){
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'att\')">⏰<span>Attendance</span></button><button onclick="go(\'earn\')">💸<span>Extra pay</span></button>') +
     '<button onclick="go(\'receipts\')">💵<span>Receipts' + (boss && S.boot.summary && S.boot.summary.pendingReceipts ? ' (' + S.boot.summary.pendingReceipts + ')' : '') + '</span></button>' +
     (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button><button onclick="go(\'ship\')">🚚<span>Factory shipments</span></button>' : '') +
-    (boss ? '<button onclick="go(\'prices\')">🏷<span>Price lists</span></button>' : '') +
+    (boss ? '<button onclick="go(\'prices\')">🏷<span>Price lists</span></button><button onclick="go(\'wigs\')">👑<span>Wig models</span></button>' : '') +
     (boss ? '' : '<button onclick="logout()">🚪<span>Log out</span></button>') + '</div>' +
     '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>';
 }
