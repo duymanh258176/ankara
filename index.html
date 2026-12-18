@@ -2536,13 +2536,18 @@ function custPriceSave(){
 }
 /* price quote for customers (image / PDF) */
 function quoteAsk(cid){
-  var boss = S.user.role === 'Boss', d = PE.d, rounds = (d && d.rounds) || (S.cur && S.cur.rounds) || [], set = cid && S.cur && S.cur.customer.price ? S.cur.customer.price.set : null;
+  var boss = S.user.role === 'Boss', d = PE.d, rounds = (d && d.rounds) || (S.cur && S.cur.rounds) || QK.rounds || [], set = cid && S.cur && S.cur.customer.price ? S.cur.customer.price.set : null;
   var grades = ['SD', 'SDD', 'Single Donor', 'Baby Thin'];
   QK.set = set; QK.k = 'b';
+  if (boss && !rounds.length) {   // Boss 18/12: opened from a page that has not loaded the price rounds yet → load them first
+    modal('<div class="loading">Loading…</div>');
+    api('apiPriceFor', '').then(function(x){ QK.rounds = x.rounds || []; if (QK.rounds.length) quoteAsk(cid); else closeModal(); }, function(){ closeModal(); });
+    return;
+  }
   modal('<h3>Price quote</h3>' +
     '<label>Products</label><div class="tabs" id="qk" style="margin:0">' + [['b', 'Bundles'], ['c', 'Closures & frontals']].map(function(x, i){ return '<button class="' + (i ? '' : 'on') + '" data-k="' + x[0] + '" onclick="quoteKind(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
     (boss ? '<label>Price for</label><select id="qt">' + ['Normal', 'Medium', 'Big'].map(function(t){ return '<option value="' + t + '"' + (set && set.b.tier === t ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>' +
-      '<label>Price round</label><select id="qr">' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + ((set ? set.b.round : PE.round) === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>' : '<div class="muted">Newest floor price list.</div>') +
+      '<label>Price round</label><select id="qr">' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + ((set ? set.b.round : PE.round || (rounds[0] || {}).round_id) === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>' : '<div class="muted">Newest floor price list.</div>') +
     '<label>Quality</label>' + grades.map(function(g, i){ return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" class="qg" value="' + g + '"' + (i === 0 ? ' checked' : '') + ' style="width:auto"> ' + g + '</label>'; }).join('') +
     (boss ? '<label>Valid from (optional – for a price change)</label>' + dateBox('qf', '', '') : '') +
     '<input type="hidden" id="qc" value="' + esc(cid ? S.cur.customer.display_name : '') + '">' +
@@ -2889,7 +2894,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '66';
+var APP_V = '67';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
