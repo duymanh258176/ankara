@@ -2711,9 +2711,13 @@ function drawPrices(){
   } else {
     var g = d.grid[PE.round] || {}, grades = []; d.items.forEach(function(it){ if (grades.indexOf(it.grade) < 0) grades.push(it.grade); });
     var key = function(it){ return [it.grade, it.type, it.type === 'Bundle' ? '' : (it.lace_size || ''), Number(it.length)].join('|'); };
-    var inp = function(it, i){ var v = (g[key(it)] || [])[i]; return '<td class="n"><input class="pein" data-k="' + esc(key(it)) + '" data-i="' + i + '" type="number" inputmode="decimal" oninput="PE.typed=1" value="' + (v == null ? '' : v) + '" style="width:62px;text-align:right;padding:6px"></td>'; };
+    var fr = d.factory_round || d.latest, fg = d.grid[fr] || {}, other = fr !== PE.round;   // Boss 18/12: factory prices of new orders come from round fr
+    var inp = function(it, i){ var v = (g[key(it)] || [])[i], u = i === 3 && other ? ((fg[key(it)] || [])[3]) : null; if (i === 3 && other && u == null) u = v;
+      return '<td class="n"><input class="pein" data-k="' + esc(key(it)) + '" data-i="' + i + '" type="number" inputmode="decimal" oninput="PE.typed=1" value="' + (v == null ? '' : v) + '" style="width:62px;text-align:right;padding:6px' + (i === 3 && other ? ';color:var(--mut);background:#f6f6f6' : '') + '">' +
+        (i === 3 && other ? '<div class="fuse" style="font-size:12px;color:' + (u != null && u !== v ? 'var(--g);font-weight:700' : 'var(--mut)') + '">' + (u == null ? '–' : '→ ' + u) + '</div>' : '') + '</td>'; };
     h += '<div class="card"><div class="tabs">' + grades.map(function(x){ return '<button class="' + (PE.grade === x ? 'on' : '') + '" onclick="PE.grade=\'' + x + '\';drawPrices()">' + esc(x) + '</button>'; }).join('') + '</div>' +
-      '<div class="muted">Bone Straight · Natural only. Other textures / colours: bundles +$3 each, closures & frontals +$2 each. Factory reported = the lower of factory and sale price.</div></div>';
+      '<div class="muted">Bone Straight · Natural only. Other textures / colours: bundles +$3 each, closures & frontals +$2 each. Factory reported = the lower of factory and sale price.</div>' +
+      (other ? '<div class="amb" style="margin-top:8px">🏭 ' + (S.lang === 'vi' ? 'Đơn mới đang dùng giá xưởng của đợt "' + esc(prName(fr, d.rounds)) + '" cho mọi khách. Số → dưới ô Xưởng là giá xưởng đang dùng; ô Xưởng của đợt này chỉ để lưu, không dùng cho đơn mới.' : 'New orders use the factory prices of "' + esc(prName(fr, d.rounds)) + '" for every customer. The → number under each Factory box is the factory price in use; this round\'s Factory boxes are only kept, not used.') + '</div>' : '') + '</div>';
     var grp = {}; d.items.forEach(function(it){ if (it.grade !== PE.grade) return; var k = it.type === 'Bundle' ? 'Bundles (per 100g)' : it.type + ' ' + it.lace_size + ' (per piece)'; (grp[k] = grp[k] || []).push(it); });
     Object.keys(grp).forEach(function(k){
       h += '<div class="card"><h3>' + esc(k) + '</h3><table class="led"><tr><th></th><th class="n">Normal</th><th class="n">Medium</th><th class="n">Big</th><th class="n">Factory</th></tr>' +
@@ -3129,7 +3133,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '70';
+var APP_V = '71';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
