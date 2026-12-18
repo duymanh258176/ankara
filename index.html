@@ -243,6 +243,25 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Waiting for Boss": "Chờ anh chốt",
+  "Sent to Boss": "Đã gửi sếp",
+  "packed": "đã soạn",
+  "Packed": "Đã soạn hàng",
+  "Not packed yet": "Chưa soạn hàng",
+  "To pack": "Cần soạn",
+  "Waiting for Boss to confirm – do not hand over the goods before.": "Chờ sếp chốt – chưa được giao hàng trước khi sếp chốt.",
+  "waiting for Boss to confirm": "chờ sếp chốt",
+  "📨 Customer agreed – send to Boss": "📨 Khách đồng ý – gửi sếp chốt",
+  "📨 Customer agreed – send pre-order to Boss": "📨 Khách đồng ý – gửi sếp chốt đặt trước",
+  "✔ Confirm order": "✔ Chốt đơn",
+  "📦 Goods packed – tell Boss": "📦 Đã soạn hàng – báo sếp",
+  "Boss has been told the goods are packed": "Đã báo sếp là hàng đã soạn",
+  "Orders to pack": "Đơn cần soạn hàng",
+  "Orders waiting for you": "Đơn chờ anh chốt",
+  "When the customer agrees, open the quotation and send it to Boss. Only Boss confirms orders.": "Khi khách đồng ý, mở báo giá và gửi sếp. Chỉ sếp được chốt đơn.",
+  "Only Boss confirms the order; it is then added to the customer's debt and the goods can be handed over.": "Chỉ sếp được chốt đơn; chốt xong mới tính vào công nợ và mới được giao hàng.",
+  "Make a quotation – when the customer agrees, send it to Boss": "Hãy tạo báo giá – khách đồng ý thì gửi sếp chốt",
+  "Already sent to Boss": "Đã gửi sếp rồi",
   "Returned": "Đã hoàn",
   "of order": "của đơn",
   "Long leave / home": "Nghỉ dài / làm ở nhà",
@@ -1584,11 +1603,11 @@ function fmtUsd(v){ return HIDE() ? '•••' : v == null || v === '' ? '–' 
 function ordChip(o){
   if (o.status === 'Preordered') return '<span class="chip blu">Pre-order</span>';
   if (o.status === 'PreCancelled') return '<span class="chip">Pre-order cancelled</span>';
-  if (o.status === 'Draft' && o.is_pre) return '<span class="chip amb">Pre-order quote</span>';
+  if (o.status === 'Draft' && o.is_pre) return '<span class="chip amb">Pre-order quote</span>' + (o.proposed ? '<span class="chip blu">Sent to Boss</span>' : '');
   if (o.status === 'Cancelled') return '<span class="chip">Cancelled</span>';
   if (o.status === 'Draft') return '<span class="chip amb">Quotation</span>';
-  if (/^R\d/.test(String(o.no))) return (o.status === 'Pending' ? '<span class="chip amb">Waiting approval</span>' : '') + '<span class="chip red">Return</span>';
-  if (o.status === 'Pending') return '<span class="chip amb">Waiting approval</span>' + (o.released ? '<span class="chip grn">released</span>' : '');
+  if (/^R\d/.test(String(o.no))) return (o.status === 'Pending' ? '<span class="chip amb">Waiting for Boss</span>' : '') + '<span class="chip red">Return</span>';
+  if (o.status === 'Pending') return '<span class="chip amb">Waiting for Boss</span>' + (o.packed ? '<span class="chip blu">packed</span>' : o.released ? '<span class="chip grn">released</span>' : '');
   return '<span class="chip grn">Delivered</span>';
 }
 function renderOrders(){
@@ -1603,17 +1622,20 @@ function renderOrders(){
 }
 function drawOrders(){
   var d = OR.list, wh = S.user.role === 'Warehouse', boss = S.user.role === 'Boss';
-  var pend = d.orders.filter(function(o){ return o.status === 'Pending'; });
+  var pend = d.orders.filter(function(o){ return o.status === 'Pending'; }).concat(boss ? (d.drafts || []).filter(function(o){ return o.proposed; }) : []);   // Boss 18/12: only Boss confirms
   var drafts = d.drafts || [];
   var pres = d.preorders || [];
   var list = OR.view === 'pending' ? pend : OR.view === 'quotes' ? drafts : OR.view === 'pre' ? pres : d.orders;
-  var h = '<div class="card"><button class="btn green full" style="padding:14px;font-size:16px" onclick="orderNew()">＋ New order</button>' +
-    (wh ? '' : '<div style="height:8px"></div><button class="btn sec full" onclick="orderNew(null,true)">＋ Quotation for customer</button>') +
-    (wh || boss ? '<div style="height:8px"></div><button class="btn sec full" onclick="orderNew(null,true,true)">＋ Pre-order quotation</button>' : '') +
+  var sales = !wh && !boss;
+  var h = '<div class="card">' + (sales ? '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderNew(null,true)">＋ Quotation for customer</button>' +
+      '<div class="muted" style="margin-top:6px">When the customer agrees, open the quotation and send it to Boss. Only Boss confirms orders.</div>'
+    : '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderNew()">＋ New order</button>' +
+      (wh ? '' : '<div style="height:8px"></div><button class="btn sec full" onclick="orderNew(null,true)">＋ Quotation for customer</button>')) +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="orderNew(null,true,true)">＋ Pre-order quotation</button>' +
     '<div class="tabs" style="margin:12px 0 0">' +
-    '<button class="' + (OR.view === 'pending' ? 'on' : '') + '" onclick="OR.view=\'pending\';drawOrders()">' + (wh ? 'To release' : 'Waiting approval') + ' <small>' + pend.length + '</small></button>' +
+    '<button class="' + (OR.view === 'pending' ? 'on' : '') + '" onclick="OR.view=\'pending\';drawOrders()">' + (wh ? 'To pack' : 'Waiting for Boss') + ' <small>' + pend.length + '</small></button>' +
     '<button class="' + (OR.view === 'quotes' ? 'on' : '') + '" onclick="OR.view=\'quotes\';drawOrders()">Quotations <small>' + drafts.length + '</small></button>' +
-    (wh || boss ? '<button class="' + (OR.view === 'pre' ? 'on' : '') + '" onclick="OR.view=\'pre\';drawOrders()">Pre-orders <small>' + pres.length + '</small></button>' : '') +
+    '<button class="' + (OR.view === 'pre' ? 'on' : '') + '" onclick="OR.view=\'pre\';drawOrders()">Pre-orders <small>' + pres.length + '</small></button>' +
     '<button class="' + (OR.view === 'recent' ? 'on' : '') + '" onclick="OR.view=\'recent\';drawOrders()">Recent</button></div></div>';
   h += '<div class="card list">' + (list.map(function(o){
     var sub = [dmy(o.date), o.pieces + ' pcs'];
@@ -1647,13 +1669,16 @@ function orderDetail(o){
     (!wh && o.discount_ngn ? '<tr><td class="muted">Discount</td><td></td><td class="n muted">−' + fmtUsd(o.discount_usd || (o.rate ? o.discount_ngn / o.rate : 0)) + '</td><td class="n muted">−' + ngn(o.discount_ngn) + '</td></tr>' : '') +
     '<tr><td><b>Total</b></td><td class="n"><b>' + o.pieces + '</b></td>' + (wh ? '' : '<td class="n"><b>' + fmtUsd(o.total_usd) + '</b></td><td class="n"><b>' + ngn(o.total_ngn) + '</b></td>') + '</tr></table>';
   if (o.status === 'Draft') h += '<div class="muted" style="margin-top:8px">Not counted in debt or stock. Valid until ' + dmy(o.valid_until) + ' – when the customer agrees, make it an order.</div>';
-  if (o.status === 'Pending') h += '<div class="muted" style="margin-top:8px">' + (o.released ? '✓ Goods released by the warehouse' : 'Not released from the warehouse yet') + ' · ' + 'Boss approval needed</div>';
+  if (o.status === 'Pending') h += '<div class="muted" style="margin-top:8px">' + (o.packed ? '📦 <span>Packed</span> ' + esc(o.packed_info || '') : o.released ? '✓ Goods released by the warehouse' : 'Not packed yet') + ' · <span>Waiting for Boss to confirm – do not hand over the goods before.</span></div>';
+  if (o.status === 'Draft' && o.proposed) h += '<div class="amb" style="margin-top:8px">📨 <span>Sent to Boss</span> ' + esc(o.proposed_info || '') + ' · <span>waiting for Boss to confirm</span></div>';
   var b = [];
   if (o.can.invoice && !HIDE()) b.push('<button class="btn green full" onclick="invoiceShow()">🧾 ' + (o.status === 'Draft' ? 'Quotation' : 'Invoice') + '</button>');
-  if (o.can.confirm) b.push(o.is_pre ? '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – confirm pre-order</button>' : '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – make order</button>');
-  if (o.is_pre && o.status === 'Draft' && (S.user.role === 'Boss' || wh)) b.push('<button class="btn sec full" onclick="prePhotos()">🖼 Colour photos</button>');
-  if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Approve order</button>');
-  if (o.can.release) b.push('<button class="btn full" onclick="orderAct(\'release\')">📦 Goods released</button>');
+  var bossU = S.user.role === 'Boss';
+  if (o.can.confirm) b.push(!bossU ? '<button class="btn full" onclick="orderAct(\'confirm\')">' + (o.is_pre ? '📨 Customer agreed – send pre-order to Boss' : '📨 Customer agreed – send to Boss') + '</button>'
+    : o.is_pre ? '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – confirm pre-order</button>' : '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – make order</button>');
+  if (o.is_pre && o.status === 'Draft' && (S.user.role === 'Boss' || wh) && o.can.edit) b.push('<button class="btn sec full" onclick="prePhotos()">🖼 Colour photos</button>');
+  if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Confirm order</button>');
+  if (o.can.release) b.push('<button class="btn full" onclick="orderAct(\'release\')">📦 Goods packed – tell Boss</button>');
   if (o.can.edit) b.push('<button class="btn sec full" onclick="orderEdit()">Edit</button>');
   if (o.can.restore) b.push('<button class="btn full" onclick="orderAct(\'restore\')">↺ Restore order (delivered)</button>');
   if (o.can.ret) b.push('<button class="btn sec full" onclick="returnForm()">↩ Customer return</button>');
@@ -1666,11 +1691,12 @@ function orderAct(a){
   if (a === 'cancel' && !confirm('Cancel order ' + OR.cur.no + '?')) return;
   if (a === 'restore' && !confirm('Restore order ' + OR.cur.no + ' as delivered?')) return;
   if (a === 'discard' && !confirm('Discard quotation ' + OR.cur.no + '?')) return;
-  if (a === 'confirm' && !confirm(OR.cur.is_pre ? 'Customer agreed? Confirm pre-order (it gets the next number for Vietnam)?' : 'Customer agreed? Make quotation ' + OR.cur.no + ' a real order dated today?')) return;
+  if (a === 'confirm' && S.user.role !== 'Boss' && !confirm('Customer agreed? Send ' + OR.cur.no + ' to Boss to confirm?')) return;
+  if (a === 'confirm' && S.user.role === 'Boss' && !confirm(OR.cur.is_pre ? 'Customer agreed? Confirm pre-order (it gets the next number for Vietnam)?' : 'Customer agreed? Make quotation ' + OR.cur.no + ' a real order dated today?')) return;
   if (a === 'precancel' && !confirm('Cancel pre-order ' + OR.cur.no + '? Goods that already came stay in stock.')) return;
   api('apiOrderAction', OR.cur.id, a).then(function(o){
-    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Marked as released' : a === 'confirm' ? (o.status === 'Preordered' ? 'Pre-order ' + o.no + ' confirmed' : 'Order ' + o.no + (o.status === 'Pending' ? ' sent to Boss' : ' saved')) : a === 'precancel' ? 'Pre-order cancelled' : a === 'discard' ? 'Quotation discarded' : a === 'restore' ? 'Order restored – counted in the debt again' : 'Cancelled');
-    if (a === 'confirm') OR.view = o.status === 'Preordered' ? 'pre' : o.status === 'Pending' ? 'pending' : 'recent';
+    OR.cur = o; toast(a === 'approve' ? 'Approved – counted in the debt' : a === 'release' ? 'Boss has been told the goods are packed' : a === 'confirm' ? (o.status === 'Draft' ? 'Sent to Boss' : o.status === 'Preordered' ? 'Pre-order ' + o.no + ' confirmed' : 'Order ' + o.no + (o.status === 'Pending' ? ' sent to Boss' : ' saved')) : a === 'precancel' ? 'Pre-order cancelled' : a === 'discard' ? 'Quotation discarded' : a === 'restore' ? 'Order restored – counted in the debt again' : 'Cancelled');
+    if (a === 'confirm') OR.view = o.status === 'Draft' ? 'quotes' : o.status === 'Preordered' ? 'pre' : o.status === 'Pending' ? 'pending' : 'recent';
     orderDetail(o); orderRefresh();
   });
 }
@@ -1778,7 +1804,7 @@ function drawOrderForm(){
     (OR.editing.preorder_id ? '<div class="muted" style="margin-top:8px">🛫 Delivery for pre-order ' + esc(OR.editing.pre_no) + ' – quantities and prices are suggested (latest price list); change them if needed.</div>' : '') +
     '<div id="oftot" style="margin:14px 0 10px"></div>' +
     '<button class="btn green full" style="padding:14px;font-size:16px" onclick="orderSave(this)">' + (OR.editing.id ? 'Save changes' : OR.editing.pre ? 'Save pre-order quotation' : OR.editing.draft ? 'Save quotation' : boss ? 'Save order' : 'Send to Boss for approval') + '</button>' +
-    (boss || OR.editing.id ? '' : '<div class="muted" style="margin-top:8px">Boss approves the order; it is then added to the customer\'s debt.</div>') + '</div>';
+    (boss || OR.editing.id ? '' : '<div class="muted" style="margin-top:8px">Only Boss confirms the order; it is then added to the customer\'s debt and the goods can be handed over.</div>') + '</div>';
   $('app').innerHTML = isWide() ? '<div style="max-width:900px">' + h + '</div>' : h;
   orderTotals();
   if (f.customer_id && !OR.lp[f.customer_id] && !wh) orderCust(f.customer_id, true);
@@ -2144,8 +2170,9 @@ function homeOrdersCard(){
   cached('apiOrders', ['all'], function(d){
     OR.list = d; var el = $('homeorders'); if (!el) return;
     var wh = S.user.role === 'Warehouse';
-    var pend = d.orders.filter(function(o){ return o.status === 'Pending' && (!wh || !o.released); });
-    el.innerHTML = pend.length ? '<div class="card" onclick="OR.view=\'pending\';OR.picked=true;go(\'orders\')" style="cursor:pointer"><h3>🧾 ' + (wh ? 'Orders to release' : 'Orders waiting approval') + ' <span class="chip amb">' + pend.length + '</span></h3><div class="muted">' +
+    var pend = d.orders.filter(function(o){ return o.status === 'Pending' && (!wh || (!o.released && !o.packed && !/^R\d/.test(String(o.no)))); })
+      .concat(wh ? [] : (d.drafts || []).filter(function(o){ return o.proposed; }));
+    el.innerHTML = pend.length ? '<div class="card" onclick="OR.view=\'pending\';OR.picked=true;go(\'orders\')" style="cursor:pointer"><h3>🧾 ' + (wh ? 'Orders to pack' : 'Orders waiting for you') + ' <span class="chip amb">' + pend.length + '</span></h3><div class="muted">' +
       pend.slice(0, 4).map(function(o){ return esc(o.no) + ' ' + esc(o.customer); }).join(', ') + (pend.length > 4 ? '…' : '') + '</div></div>' : '';
   }).catch(function(){});
 }
@@ -2827,7 +2854,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '63';
+var APP_V = '64';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
