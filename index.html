@@ -242,6 +242,13 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Fine": "Phạt",
+  "Attendance fine": "Phạt chuyên cần",
+  "Fine for late / absent without reason (₦ each)": "Phạt đi muộn / vắng không lý do (₦ mỗi buổi)",
+  "Free late days": "Số buổi muộn được tha",
+  "Counted per": "Tính theo",
+  "Month": "Tháng",
+  "Week": "Tuần",
   "👑 Wig models": "👑 Mẫu wig",
   "Wig models": "Mẫu wig",
   "+ New model": "+ Mẫu mới",
@@ -435,6 +442,8 @@ var VI = {
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
+  [/^Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return 'Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
+  [/^💸 Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return '💸 Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^Wig model (.+)$/, 'Mẫu wig $1'], [/^Labour: factory (.+) · customer (.+)$/, 'Công: xưởng $1 · tính khách $2'], [/^⚠️ No price yet for: (.+)$/, '⚠️ Chưa có giá: $1'], [/^\((\d+) pcs\)$/, '($1 cái)'],
   [/^Short ([\d,.]+)$/, 'Thiếu $1'], [/^Over ([\d,.]+)$/, 'Thừa $1'],
   [/^📝 (.+) – off \/ late notice$/, '📝 $1 – báo nghỉ / đi muộn'],
@@ -1350,8 +1359,15 @@ function atSum(a){
     '<div class="bar"><i style="width:' + pc + '%;background:' + col + '"></i></div>' +
     '<div class="muted"><span>Workdays</span> ' + c.workdays + ' · <span>On time</span> ' + c.ontime + ' · <span>Late</span> ' + c.late + ' · <span>Absent</span> ' + c.absent + (c.excused ? ' · <span>Excused</span> ' + c.excused : '') + (c.reported ? ' · <span>Told Boss</span> ' + c.reported : '') +
     ' · <span>Bonus</span> ' + ngn(a.bonus) + ' (' + a.pct_needed + '%)</div>' +
-    (!a.reached && a.possible && a.more ? '<div class="amb" style="margin-top:4px">' + atMore(a.more, c.left) + '</div>' : '');
+    (!a.reached && a.possible && a.more ? '<div class="amb" style="margin-top:4px">' + atMore(a.more, c.left) + '</div>' : '') + atFineLine(a);
 }
+/* Boss 18/12: fine – late / absent without a reason beyond the free ones (per month or per week) */
+function atFineLine(a){
+  if (!a.fine_each) return '';
+  if (a.fined) return '<div class="red" style="margin-top:4px">💸 <span>Fine</span> ' + ngn(a.fine) + ' (' + a.fined + ' × ' + ngn(a.fine_each) + ')</div>';
+  return '<div class="muted" style="margin-top:4px">💸 ' + atFreeText(a) + '</div>';
+}
+function atFreeText(a){ return 'Late without reason: ' + a.free_left + ' left free ' + (a.fine_per === 'week' ? 'this week' : 'this month') + ', then ' + ngn(a.fine_each) + ' each'; }
 function atMore(more, left){ return 'Need ' + more + ' more on-time day(s) out of ' + left + ' left'; }
 function atHomeCard(){
   var k = $('homeatt'); if (!k || S.user.role !== 'Sales') return;
@@ -1389,7 +1405,7 @@ function atDays(a, boss){
   return '<table class="led">' + a.days.map(function(x){
     var s = AT_ST[x.status] || ['', x.status, ''];
     return '<tr' + (boss ? ' onclick="atMarkForm(\'' + a.staff_id + '\',\'' + x.date + '\')" style="cursor:pointer"' : '') + '><td>' + atDay(x.date) + '</td><td>' + s[0] + ' <span class="' + s[2] + '">' + s[1] + '</span>' +
-      (x.holiday ? ' <span class="muted">' + esc(x.holiday) + '</span>' : '') + (x.note ? ' <span class="muted">·</span> <span class="muted">' + esc(x.note) + '</span>' : '') + '</td><td class="n">' + (x.time ? x.time.slice(0, 5) : '') + (x.dist != null && x.time ? ' <span class="muted">' + x.dist + ' m</span>' : '') + '</td></tr>';
+      (x.holiday ? ' <span class="muted">' + esc(x.holiday) + '</span>' : '') + (x.fined ? ' <b class="red">💸</b>' : '') + (x.note ? ' <span class="muted">·</span> <span class="muted">' + esc(x.note) + '</span>' : '') + '</td><td class="n">' + (x.time ? x.time.slice(0, 5) : '') + (x.dist != null && x.time ? ' <span class="muted">' + x.dist + ' m</span>' : '') + '</td></tr>';
   }).join('') + '</table>';
 }
 function drawAtt(){
@@ -1405,6 +1421,9 @@ function drawAtt(){
       '<label>Attendance bonus (₦, everyone)</label><input id="atb" type="number" inputmode="numeric" value="' + (c.bonus || '') + '" placeholder="e.g. 20000">' +
       '<label>On time on at least (% of workdays)</label><input id="atp" type="number" inputmode="numeric" value="' + c.pct + '">' +
       '<label>On time until</label><input id="atc" value="' + c.cutoff + '" placeholder="10:00">' +
+      '<label>Fine for late / absent without reason (₦ each)</label><input id="atf" type="number" inputmode="numeric" value="' + (c.fine || '') + '" placeholder="0 = no fine">' +
+      '<div class="row" style="gap:6px"><div style="flex:1"><label>Free late days</label><input id="atff" type="number" inputmode="numeric" value="' + c.fine_free + '"></div>' +
+      '<div style="flex:1"><label>Counted per</label><select id="atfp"><option value="month"' + (c.fine_per !== 'week' ? ' selected' : '') + '>Month</option><option value="week"' + (c.fine_per === 'week' ? ' selected' : '') + '>Week</option></select></div></div>' +
       '<label>Workdays</label><div class="row" id="atd">' + [1, 2, 3, 4, 5, 6, 0].map(function(i){ return '<label style="display:inline-flex;gap:4px;align-items:center;margin-right:8px"><input type="checkbox" value="' + i + '"' + (c.days.indexOf(i) >= 0 ? ' checked' : '') + '>' + AT_DOW[i] + '</label>'; }).join('') + '</div>' +
       '<label>Count from</label><input id="ats" type="date" value="' + c.start + '">' +
       '<div class="muted" style="margin:6px 0">Bonus for one person (empty = same as everyone):</div><table>' + d.staff.map(function(a){
@@ -1427,7 +1446,7 @@ function atSave(b){
   Array.prototype.forEach.call(document.querySelectorAll('.atpp'), function(i){ (per[i.dataset.s] = per[i.dataset.s] || {}).pct = i.value; });
   var days = Array.prototype.filter.call(document.querySelectorAll('#atd input'), function(i){ return i.checked; }).map(function(i){ return +i.value; });
   b.disabled = true;
-  api('apiAttSet', { bonus: $('atb').value || 0, pct: $('atp').value, cutoff: $('atc').value, days: days, start: $('ats').value || c.start, per: per }, AT.month)
+  api('apiAttSet', { fine: $('atf').value || 0, fine_free: $('atff').value === '' ? 2 : $('atff').value, fine_per: $('atfp').value, bonus: $('atb').value || 0, pct: $('atp').value, cutoff: $('atc').value, days: days, start: $('ats').value || c.start, per: per }, AT.month)
     .then(function(d){ AT.data = d; toast('Saved'); drawAtt(); }).catch(function(e){ b.disabled = false; toast(e.message || String(e), 4000); });
 }
 function atOffice(b){
@@ -1488,6 +1507,7 @@ function erCard(g, boss){
     '<tr><td>💰 <span>Commission earned this month</span></td><td class="n">' + (c.active ? ngn(c.earned) : '<span class="muted">not started</span>') + '</td></tr>' +
     '<tr><td>🎯 <span>KPI bonus</span></td><td class="n">' + ngn(g.kpi_bonus) + '</td></tr>' +
     '<tr><td>⏰ <span>Attendance bonus</span></td><td class="n">' + (a.reached ? ngn(g.att_bonus) + (a.final ? '' : ' <span class="muted">(on track)</span>') : ngn(0)) + '</td></tr>' +
+    (g.att_fine ? '<tr><td>💸 <span>Attendance fine</span></td><td class="n red">−' + ngn(g.att_fine) + '</td></tr>' : '') +
     '<tr><td><b>Total extra (besides salary)</b></td><td class="n"><b>' + ngn(g.total) + '</b></td></tr></table>';
   if (c.active && c.unpaid_orders > 0) tips.push('💰 <span>Collect the unpaid orders → up to</span> ' + ngn(c.unpaid_orders) + ' <span>more commission</span>');
   if (c.active && c.to_kpi > 0 && ER.data.month === ER.data.today.slice(0, 7)) tips.push('💰 ' + c.to_kpi + ' <span>more pieces to pass the free KPI pieces</span> (' + c.threshold + ')');
@@ -1496,6 +1516,7 @@ function erCard(g, boss){
     else if (!k.done) tips.push('🎯 ' + esc(k.label) + (k.customer ? ' – ' + esc(k.customer) : '') + ': <span>still</span> ' + (k.metric === 'pieces' || k.metric === 'visits' ? nfmt(k.left) : ngn(k.left)) + (k.reward ? ' · 🎁 ' + esc(k.reward) : ''));
   });
   if (!a.reached && a.bonus > 0) tips.push(a.possible ? '⏰ ' + atMore(a.more, a.left) + ' → ' + ngn(a.bonus) : '⏰ <span>Attendance bonus not possible this month</span> (' + a.ontime + '/' + a.need + ')');
+  if (a.fine_each && !a.fined) tips.push('💸 ' + atFreeText(a));
   if (tips.length) h += '<div style="margin-top:8px"><b>To get more</b>' + tips.map(function(t){ return '<div class="muted" style="margin-top:4px">' + t + '</div>'; }).join('') + '</div>';
   return h + '</div>';
 }
@@ -2757,7 +2778,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '59';
+var APP_V = '60';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
