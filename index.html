@@ -116,6 +116,7 @@
   .ivbank{margin-top:30px;padding:14px 16px;border:1px solid #bbb;border-radius:8px;width:360px;font-size:14px} .ivbank .k2{color:#666;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
   .ivsig{display:flex;gap:40px;margin-top:70px;font-size:13px;color:#444} .ivsig > div{flex:1} .ivsig .line{border-bottom:1px solid #111;height:40px;margin-bottom:6px}
   .ivthx{margin-top:40px;text-align:center;color:#666;font-style:italic}
+  .ivret{font-size:12px;color:#666;margin-top:2px}
   @media print {
     @page{size:A4;margin:0}
     html,body{height:auto !important;overflow:visible !important;position:static !important;background:#fff !important}
@@ -242,6 +243,8 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Returned": "Đã hoàn",
+  "of order": "của đơn",
   "Long leave / home": "Nghỉ dài / làm ở nhà",
   "🏠 Long leave / work from home": "🏠 Nghỉ dài / làm từ nhà",
   "Those days are not counted: no bonus count, no fine.": "Những ngày này không tính: không tính chuyên cần, không phạt.",
@@ -2632,7 +2635,7 @@ function drawCustomer(d){
   if (d.balance != null && d.usd) h += '<div class="k">Total debt <span class="chip">$ since ' + dmy(d.usd.from) + '</span></div><div class="bal ' + (d.usd.balance_usd > 0.01 ? 'red' : 'grn') + '">' + usd(d.usd.balance_usd) + '</div>' +
     '<div class="muted">= ' + ngn(d.balance) + ' at today\'s rate ₦' + nfmt(d.usd.today_rate) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') + '</div>';
   else if (d.balance != null) h += '<div class="k">Total debt</div><div class="bal ' + (d.balance > 1 ? 'red' : 'grn') + '">' + ngn(d.balance) + '</div>' +
-    '<div class="muted">Goods ' + ngn(d.totals.orders) + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') +
+    '<div class="muted">Goods ' + ngn(d.totals.orders) + (d.totals.returned ? ' · <span>Returned</span> ' + ngn(d.totals.returned) : '') + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') +
     (d.balance_usd && Math.abs(d.balance) > 1 ? ' · ≈ ' + usd(d.balance_usd) + ' at ₦' + nfmt(d.today_rate) : '') + '</div>';
   if (d.balance != null) h += '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">' + (HIDE() ? '' : '<button class="btn sec sm" onclick="stmtAsk()">🧾 Statement</button>') +
     (S.user.role === 'Boss' ? '<button class="btn sec sm" onclick="custPrice()">🏷 Price: ' + (c.price && c.price.set ? esc(PRT_VI[c.price.set.b.tier]) + ' · ' + esc(prName(c.price.set.b.round, d.rounds)) : '') + '</button><button class="btn sec sm" onclick="quoteAsk(\'' + c.customer_id + '\')">📄 Price quote</button>' : '') +
@@ -2652,12 +2655,13 @@ function drawCustomer(d){
     d.ledger.slice().reverse().forEach(function(x){
       if (x.kind === 'Today') return;
       if (x.kind === 'To $') { h += '<tr><td>' + dmy(x.date) + '</td><td colspan="2"><b>' + 'Debt counted in $ from here' + '</b> · ₦' + nfmt(x.rate) + '/$</td><td class="n"><b>' + usd(x.balance_usd) + '</b><div class="muted">' + ngn(x.balance) + '</div></td></tr>'; return; }
-      var item = x.kind === 'Order' ? '<a href="#" onclick="showOrder(\'' + x.order_id + '\',\'' + esc(x.ref) + '\');return false">Order ' + esc(x.ref) + '</a>' : esc(x.kind);
+      var item = x.kind === 'Order' ? '<a href="#" onclick="showOrder(\'' + x.order_id + '\',\'' + esc(x.ref) + '\');return false">Order ' + esc(x.ref) + '</a>'
+        : x.kind === 'Return' ? '<a href="#" onclick="showOrder(\'' + x.order_id + '\',\'' + esc(x.ref) + '\');return false">↩ <span>Return</span> ' + esc(x.ref) + '</a>' + (x.of ? ' <span class="muted">(<span>of order</span> ' + esc(x.of) + ')</span>' : '') + (x.items ? '<div class="muted">' + esc(x.items) + '</div>' : '') : esc(x.kind);
       var amt = x.debit ? '<span class="red">+' + ngn(x.debit) + '</span>' : '<span class="grn">−' + ngn(x.credit) + '</span>';
       if (x.balance_usd != null) {
         amt = x.debit ? '<span class="red">+' + usd(x.debit_usd) + '</span><div class="muted">' + ngn(x.debit) + '</div>'
-          : '<span class="grn">−' + usd(x.credit_usd) + '</span><div class="muted">' + ngn(x.credit) + ' ÷ ' + nfmt(x.rate) + '</div>';
-        if (bossU && x.credit) item += '<div><button class="btn sec sm" style="padding:2px 8px;margin-top:3px" onclick="payRate(\'' + x.ref + '\',' + x.rate + ')">₦' + nfmt(x.rate) + ' ✎</button></div>';
+          : '<span class="grn">−' + usd(x.credit_usd) + '</span><div class="muted">' + ngn(x.credit) + (x.kind === 'Return' ? '' : ' ÷ ' + nfmt(x.rate)) + '</div>';
+        if (bossU && x.credit && x.kind !== 'Return') item += '<div><button class="btn sec sm" style="padding:2px 8px;margin-top:3px" onclick="payRate(\'' + x.ref + '\',' + x.rate + ')">₦' + nfmt(x.rate) + ' ✎</button></div>';
       }
       h += '<tr><td>' + dmy(x.date) + '</td><td>' + item + '</td><td class="n">' + amt + '</td><td class="n">' + (x.balance_usd != null ? usd(x.balance_usd) : ngn(x.balance)) + '</td></tr>';
     });
@@ -2679,7 +2683,7 @@ function stmtHtml(d, from){
     if (String(x.date) < from) { bf = x; return; }
     if (!rows && bf && x.kind !== 'To $') rows += '<tr class="ivsum"><td>' + dmy(from) + '</td><td colspan="' + (u ? 4 : 3) + '">Balance brought forward</td><td class="n">' + (bf.balance_usd != null ? '$' + m2(bf.balance_usd) : '₦' + nfmt(bf.balance)) + '</td></tr>';
     if (x.kind === 'To $') { rows += '<tr class="ivsum"><td>' + dmy(x.date) + '</td><td colspan="4">Balance ₦' + nfmt(x.balance) + ' changed to dollars at ₦' + nfmt(x.rate) + ' / $1</td><td class="n">$' + m2(x.balance_usd) + '</td></tr>'; last = x; return; }
-    var desc = x.kind === 'Order' ? 'Goods – invoice ' + esc(x.ref) : x.kind === 'Opening' ? 'Opening balance' : x.kind === 'Deposit' ? 'Deposit received' : 'Payment received – thank you';
+    var desc = x.kind === 'Order' ? 'Goods – invoice ' + esc(x.ref) : x.kind === 'Return' ? 'Goods returned' + (x.of ? ' – invoice ' + esc(x.of) : '') + (x.items ? '<div class="ivret">' + esc(x.items) + '</div>' : '') : x.kind === 'Opening' ? 'Opening balance' : x.kind === 'Deposit' ? 'Deposit received' : 'Payment received – thank you';
     if (u && x.balance_usd != null) {
       if (x.debit) tO += x.debit_usd; else tP += x.credit_usd;
       rows += '<tr><td>' + dmy(x.date) + '</td><td>' + desc + '</td><td class="n">' + (x.debit ? '₦' + nfmt(x.debit) : '₦' + nfmt(x.credit)) + '</td><td class="n">' + nfmt(x.rate) + '</td>' +
@@ -2692,7 +2696,7 @@ function stmtHtml(d, from){
   });
   if (!rows && bf) rows = '<tr class="ivsum"><td>' + dmy(from) + '</td><td colspan="' + (u ? 4 : 3) + '">Balance brought forward</td><td class="n">' + (bf.balance_usd != null ? '$' + m2(bf.balance_usd) : '₦' + nfmt(bf.balance)) + '</td></tr>';
   var head = u ? '<tr><th>Date</th><th>Description</th><th class="n">Naira</th><th class="n">Rate<br>(₦/$)</th><th class="n">Dollar</th><th class="n">Balance<br>($)</th></tr>'
-    : '<tr><th>Date</th><th>Description</th><th class="n">Goods (₦)</th><th class="n">Paid (₦)</th><th class="n">Balance (₦)</th></tr>';
+    : '<tr><th>Date</th><th>Description</th><th class="n">Goods (₦)</th><th class="n">Paid / returned (₦)</th><th class="n">Balance (₦)</th></tr>';
   var tot = u ? '<div class="ivtot"><div>Balance in Dollar <b>$' + m2(d.usd.balance_usd) + '</b></div><div>Today\'s rate <b>₦' + nfmt(d.usd.today_rate) + ' / $1</b></div><div class="big">To pay today <b>₦' + nfmt(d.balance) + '</b></div></div>' +
       '<div class="ivthx" style="font-style:normal;margin-top:14px">Your balance is kept in US dollars. Each naira payment is changed to dollars at the rate of the day you pay.</div>'
     : '<div class="ivtot"><div class="big">Balance <b>₦' + nfmt(d.balance) + '</b></div></div>';
@@ -2823,7 +2827,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '62';
+var APP_V = '63';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
