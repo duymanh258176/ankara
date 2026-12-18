@@ -193,6 +193,8 @@ var S = { token: null, user: null, boot: null, tab: 'home', customers: null, gra
 try { S.token = localStorage.getItem('ankara_token'); } catch (e) {}
 
 function $(id){ return document.getElementById(id); }
+/* Boss 18/12: closures and frontals are one choice ("Closure"); the lace size decides – 13x… is a frontal (the server sorts it out) */
+function noFrontal(list){ return list.filter(function(x){ return x !== 'Frontal'; }); }
 function isWide(){ return window.matchMedia && window.matchMedia('(min-width:840px)').matches; }
 try { window.matchMedia('(min-width:840px)').addEventListener('change', function(){ if (S.boot && S.tab && !$('mbox').offsetParent) go(S.tab); }); } catch (e) {}
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
@@ -1604,7 +1606,7 @@ function drawOrderForm(){
       '<div class="ogrid">' +
       '<div><label>Grade</label>' + sel(d.grades, l.grade, 'grade') + '</div>' +
       '<div><label>Texture</label>' + sel(d.textures, l.texture, 'texture') + '</div>' +
-      '<div><label>Type</label>' + sel(d.types, l.type, 'type') + '</div>' +
+      '<div><label>Type</label>' + sel(noFrontal(d.types), l.type === 'Frontal' ? 'Closure' : l.type, 'type') + '</div>' +
       (l.type !== 'Bundle' ? '<div><label>Lace</label>' + sel([''].concat(d.laces), l.lace_size, 'lace_size') + '</div>' : '') +
       '<div><label>Length</label><select onchange="orderLine(' + i + ',\'length\',this.value)"><option value="">–</option>' + lens.map(function(x){ return '<option value="' + x + '"' + (Number(l.length) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select></div>' +
       '<div><label>Colour</label><input list="ofcolors" value="' + esc(l.color) + '" onchange="orderLine(' + i + ',\'color\',this.value)"></div>' +
@@ -1936,7 +1938,7 @@ function renderStockIn(){
   h += '<datalist id="stkcolors">' + d.colors.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>';
   STK.lines.forEach(function(l, i){
     var sel = function(list, v, key){ return '<select onchange="stkLine(' + i + ',\'' + key + '\',this.value)">' + list.map(function(x){ return '<option' + (String(x) === String(v) ? ' selected' : '') + '>' + esc(x) + '</option>'; }).join('') + '</select>'; };
-    var types = d.types.indexOf('Wig') < 0 ? d.types.concat(['Wig']) : d.types;
+    var types = noFrontal(d.types.indexOf('Wig') < 0 ? d.types.concat(['Wig']) : d.types); if (l.type === 'Frontal') l.type = 'Closure';
     h += '<div class="card oline"><div class="row" style="justify-content:space-between"><b>Item ' + (i + 1) + '</b>' + (STK.lines.length > 1 ? '<button class="btn sec sm" onclick="STK.lines.splice(' + i + ',1);renderStockIn()">✕</button>' : '') + '</div><div class="ogrid">' +
       '<div><label>Type</label>' + sel(types, l.type, 'type') + '</div>' +
       (l.type === 'Wig' ? '<div><label>Wig model</label><input value="' + esc(l.wig) + '" onchange="stkLine(' + i + ',\'wig\',this.value,1)"></div>' :
@@ -2669,7 +2671,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '57';
+var APP_V = '58';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
