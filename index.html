@@ -246,6 +246,8 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "🏭 Factory prices from": "🏭 Giá xưởng lấy theo đợt",
+  "One factory price for every customer, whatever round he buys at. Only new orders.": "Một giá xưởng cho mọi khách, dù khách mua theo đợt giá nào. Chỉ áp cho đơn mới.",
   "Repeat": "Lặp lại",
   "Once": "Một lần",
   "Every week": "Hàng tuần",
@@ -2696,7 +2698,9 @@ function drawPrices(){
     '<div class="tabs" style="margin-top:8px">' + [['prices', 'Prices'], ['customers', 'Customers'], ['log', 'History']].map(function(x){ return '<button class="' + (PE.view === x[0] ? 'on' : '') + '" onclick="PE.view=\'' + x[0] + '\';drawPrices()">' + x[1] + '</button>'; }).join('') + '</div>' +
     '<label>Price round</label><select onchange="PE.round=this.value;drawPrices()">' + d.rounds.map(function(r){ return '<option value="' + r.round_id + '"' + (r.round_id === PE.round ? ' selected' : '') + '>' + esc(r.name) + ' (' + dmy(r.from_date) + ')' + (r.round_id === d.latest ? ' – newest' : '') + '</option>'; }).join('') + '</select>' +
     '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn sec sm" onclick="prNewRound()">＋ New price round</button><button class="btn sec sm" onclick="quoteAsk()">📄 Price quote</button>' +
-    '<button class="btn sec sm" onclick="prApplyAll()">Use this round for all customers</button></div></div>';
+    '<button class="btn sec sm" onclick="prApplyAll()">Use this round for all customers</button></div>' +
+    '<label>🏭 Factory prices from</label><select onchange="prFactRound(this)">' + d.rounds.map(function(r){ return '<option value="' + r.round_id + '"' + (r.round_id === (d.factory_round || d.latest) ? ' selected' : '') + '>' + esc(r.name) + (r.round_id === d.latest ? ' – newest' : '') + '</option>'; }).join('') + '</select>' +
+    '<div class="muted">One factory price for every customer, whatever round he buys at. Only new orders.</div></div>';
   if (PE.view === 'customers') {
     h += '<div class="card"><h3>Customers</h3><div class="muted">Tap a customer to change. Blank round = newest.</div><table class="led"><tr><th>Customer</th><th>Bundles</th><th>Closure / frontal</th></tr>' +
       d.customers.map(function(c){ var n = function(x){ return PRT_VI[x.tier] + '<div class="muted">' + esc(prName(x.round, d.rounds)) + '</div>'; };
@@ -2738,6 +2742,12 @@ function prNewRound(){
   modal('<h3>New price round</h3><div class="muted">Copies the newest round; then change what is new. Customers already on a round stay on it – move them one by one, or all at once.</div>' +
     '<label>Name</label><input id="prn" placeholder="e.g. Giá 01/2027"><label>From</label>' + dateBox('prd', new Date().toISOString().slice(0, 10), '') +
     '<div style="height:12px"></div><button class="btn full" onclick="prNewSave(this)">Make round</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function prFactRound(sel){
+  var old = PE.d.factory_round || PE.d.latest, nm = sel.options[sel.selectedIndex].text;
+  if (!confirm((S.lang === 'vi' ? 'Dùng giá xưởng của "' + nm + '" cho tất cả khách (đơn mới)?' : 'Use the factory prices of "' + nm + '" for every customer (new orders)?'))) { sel.value = old; return; }
+  sel.disabled = true;
+  api('apiFactoryRound', sel.value).then(function(d){ PE.d = d; toast(S.lang === 'vi' ? 'Đã đổi giá xưởng' : 'Factory prices changed'); drawPrices(); }, function(){ sel.value = old; sel.disabled = false; });
 }
 function prNewSave(btn){ btn.disabled = true; btn.textContent = 'Making the new round… (about 30 seconds)'; api('apiPriceRound', $('prn').value, $('prd').value).then(function(d){ closeModal(); PE.d = d; PE.round = d.latest; toast('New round made'); drawPrices(); }, function(){ btn.disabled = false; }); }
 function prApplyAll(){
@@ -3119,7 +3129,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '69';
+var APP_V = '70';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
