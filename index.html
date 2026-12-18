@@ -243,6 +243,55 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Target": "Nhiệm vụ",
+  "Stock in": "Nhập kho",
+  "Advice tasks": "Nhiệm vụ Advice",
+  "My target": "Nhiệm vụ của tôi",
+  "tasks done on time": "việc xong đúng hạn",
+  "bonus lost": "mất thưởng",
+  "Finish every task on time this month →": "Xong hết việc đúng hạn trong tháng →",
+  "No bonus set yet": "Chưa đặt thưởng",
+  "No tasks this month yet.": "Tháng này chưa có việc.",
+  "No tasks this month.": "Tháng này chưa có việc.",
+  "+ New task": "+ Giao việc",
+  "To check": "Cần anh duyệt",
+  "To do": "Cần làm",
+  "Done": "Xong",
+  "Late": "Trễ hạn",
+  "Due": "Hạn",
+  "differences": "chỗ lệch",
+  "Monthly bonus ₦": "Thưởng tháng ₦",
+  "New task for Advice": "Giao việc cho Advice",
+  "Kind": "Loại việc",
+  "What to do": "Việc cần làm",
+  "Due day": "Hạn chót",
+  "Give task": "Giao việc",
+  "Start counting": "Bắt đầu đếm",
+  "🔢 Start counting": "🔢 Bắt đầu đếm",
+  "✔ Done – tell Boss": "✔ Xong – báo sếp",
+  "Send count to Boss": "Gửi số đếm cho sếp",
+  "✔ Approve": "✔ Duyệt",
+  "↩ Send back to Advice": "↩ Trả lại cho Advice",
+  "Send back with a note": "Trả lại kèm ghi chú",
+  "Delete task": "Xoá việc",
+  "Boss sent it back": "Sếp trả lại",
+  "Note for Boss (optional)": "Ghi chú cho sếp (không bắt buộc)",
+  "Count what is really on the shelf and write the pieces. Write 0 if there is none.": "Đếm số hàng thật trên kệ và ghi số cái. Không có thì ghi 0.",
+  "Count every item – write 0 if there is none": "Đếm hết các món – không có thì ghi 0",
+  "Sent to Boss": "Đã gửi sếp",
+  "🎯 Advice tasks to check": "🎯 Việc Advice cần anh duyệt",
+  "Held by staff": "Nhân viên đang giữ",
+  "+ Record sample": "+ Giao mẫu",
+  "ask it back now": "đòi lại ngay",
+  "back by": "trả trước",
+  "🔑 My PIN": "🔑 Mã PIN của tôi",
+  "Current PIN": "PIN hiện tại",
+  "New PIN": "PIN mới",
+  "New PIN again": "Nhập lại PIN mới",
+  "Change PIN": "Đổi PIN",
+  "Change the PIN Boss gave you to one you remember. 6 digits. If you forget it, ask Boss to reset it.": "Đổi PIN sếp cấp sang PIN bạn dễ nhớ. 6 số. Quên PIN thì nhờ sếp cấp lại.",
+  "The two new PINs are not the same": "Hai PIN mới không giống nhau",
+  "+ New colour…": "+ Màu mới…",
   "＋ New customer": "＋ Thêm khách mới",
   "New customer": "Khách mới",
   "Name (as in the order book)": "Tên khách (như trong sổ)",
@@ -578,6 +627,8 @@ function langCard(){
 
 /* ---------------- icons ---------------- */
 var ICONS = {
+  target: '<svg viewBox="0 0 20 20"><path d="M10 1.8a8.2 8.2 0 1 0 0 16.4 8.2 8.2 0 0 0 0-16.4Zm0 2a6.2 6.2 0 1 1 0 12.4 6.2 6.2 0 0 1 0-12.4Zm0 2.4a3.8 3.8 0 1 0 0 7.6 3.8 3.8 0 0 0 0-7.6Zm0 2a1.8 1.8 0 1 1 0 3.6 1.8 1.8 0 0 1 0-3.6Z"/></svg>',
+  stockin: '<svg viewBox="0 0 20 20"><path d="M10 2.5a.9.9 0 0 1 .9.9v7.4l2.4-2.4a.9.9 0 1 1 1.3 1.3l-4 4a.9.9 0 0 1-1.3 0l-4-4a.9.9 0 1 1 1.3-1.3l2.4 2.4V3.4a.9.9 0 0 1 .9-.9ZM3 13.5a.9.9 0 0 1 .9.9v1.1c0 .3.2.6.6.6h11c.3 0 .6-.3.6-.6v-1.1a.9.9 0 1 1 1.8 0v1.1a2.4 2.4 0 0 1-2.4 2.4h-11a2.4 2.4 0 0 1-2.4-2.4v-1.1a.9.9 0 0 1 .9-.9Z"/></svg>',
   home: '<svg viewBox="0 0 20 20"><path d="M10.6 2.3a1 1 0 0 0-1.2 0l-6.5 5A1 1 0 0 0 2.5 8v8.5A1.5 1.5 0 0 0 4 18h3.5v-5h5v5H16a1.5 1.5 0 0 0 1.5-1.5V8a1 1 0 0 0-.4-.8l-6.5-5Z"/></svg>',
   customers: '<svg viewBox="0 0 20 20"><path d="M7.5 9.5a3.25 3.25 0 1 0 0-6.5 3.25 3.25 0 0 0 0 6.5Zm7-1a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5ZM1.5 16c0-2.8 2.7-5 6-5s6 2.2 6 5v1h-12v-1Zm13.5 1v-1c0-1.6-.6-3-1.7-4.1 2.9.1 5.2 1.9 5.2 4.1v1H15Z"/></svg>',
   debts: '<svg viewBox="0 0 20 20"><path d="M3 5.5A2.5 2.5 0 0 1 5.5 3h9A2.5 2.5 0 0 1 17 5.5V6H3v-.5ZM3 7.5h14v7a2.5 2.5 0 0 1-2.5 2.5h-9A2.5 2.5 0 0 1 3 14.5v-7Zm10 4a1 1 0 1 0 0 2h1.5a1 1 0 1 0 0-2H13Z"/></svg>',
@@ -833,6 +884,22 @@ function taskView(id){
   modal(h);
 }
 /* date field that always shows dd/mm/yyyy; the phone's own date picker opens on tap */
+/* Boss 18/12: colour is picked from the list; only Boss can add a new colour */
+function colorSel(cur, list, onch, id){
+  cur = cur || 'Natural'; var cs = (list || []).slice(); if (cs.indexOf('Natural') < 0) cs.unshift('Natural'); if (cs.indexOf(cur) < 0) cs.push(cur);
+  return '<select' + (id ? ' id="' + id + '"' : '') + ' data-cur="' + esc(cur) + '" onchange="var v=colorPick(this);if(v!==null){' + esc(onch || '') + '}">' +
+    cs.map(function(c){ return '<option value="' + esc(c) + '"' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('') +
+    (S.user && S.user.role === 'Boss' ? '<option value="__new">+ New colour…</option>' : '') + '</select>';
+}
+function colorPick(sel){
+  if (sel.value !== '__new') { sel.setAttribute('data-cur', sel.value); return sel.value; }
+  var v = (prompt('New colour name') || '').trim().replace(/\s+/g, ' ');
+  if (!v) { sel.value = sel.getAttribute('data-cur') || 'Natural'; return null; }
+  v = v.replace(/(^|\s)\S/g, function(c){ return c.toUpperCase(); });
+  var o = document.createElement('option'); o.value = v; o.textContent = v; sel.insertBefore(o, sel.lastChild); sel.value = v; sel.setAttribute('data-cur', v);
+  [OR.form && OR.form.colors].forEach(function(l){ if (l && l.indexOf(v) < 0) l.push(v); });
+  return v;
+}
 function dateBox(id, v, onch){
   return '<div class="dbox"><span>' + (v ? dmy(String(v).slice(0, 10)) : 'dd/mm/yyyy') + '</span><span class="muted">📅</span>' +
     '<input type="date" id="' + id + '" value="' + esc(v || '') + '" onchange="this.previousSibling.previousSibling.textContent=this.value?dmy(this.value):\'dd/mm/yyyy\';' + (onch || '') + '"></div>';
@@ -1044,6 +1111,124 @@ function onPushMsg(n){
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible' && S.user) chatUnread(true); });
 try { navigator.serviceWorker && navigator.serviceWorker.addEventListener('message', function(e){ if (e.data && e.data.go && S.user) go(e.data.go); }); } catch (e) {}
 
+/* ---------------- Advice targets (Boss 18/12) ---------------- */
+var WT = { month: null, data: null, view: 'open' };
+function wtHomeCard(){
+  cached('apiWTasks', [lagosToday().slice(0, 7)], function(d){
+    var el = $('homewt'); if (!el) return;
+    var boss = S.user.role === 'Boss';
+    if (boss) {
+      var rep = d.tasks.filter(function(t){ return t.status === 'Reported'; });
+      el.innerHTML = rep.length ? '<div class="card" onclick="go(\'target\')" style="cursor:pointer"><h3>🎯 Advice tasks to check <span class="chip amb">' + rep.length + '</span></h3><div class="muted">' + rep.slice(0, 3).map(function(t){ return esc(t.title); }).join(', ') + '</div></div>' : '';
+      return;
+    }
+    var a = d.advice[0] || {}, open = d.tasks.filter(function(t){ return t.status === 'Open'; });
+    el.innerHTML = '<div class="card" onclick="go(\'target\')" style="cursor:pointer"><h3>🎯 My target – ' + monthName(d.month) + '</h3>' + wtSum(a) +
+      (open.length ? '<div style="margin-top:8px">' + open.slice(0, 4).map(function(t){ return '<div class="' + (t.late ? 'red' : '') + '">• ' + esc(t.title) + ' <span class="muted">(' + dmy(t.due) + ')</span></div>'; }).join('') + '</div>' : '') + '</div>';
+  }).catch(function(){});
+}
+function wtSum(a){
+  if (!a.total) return '<div class="muted">No tasks this month yet.</div>';
+  var pc = Math.round(a.on_time / a.total * 100);
+  return '<div class="row" style="justify-content:space-between"><div><b>' + a.on_time + ' / ' + a.total + '</b> <span>tasks done on time</span></div>' + (a.earned ? '<span class="chip grn">✓ bonus</span>' : !a.possible ? '<span class="chip red">bonus lost</span>' : '') + '</div>' +
+    '<div class="bar"><i style="width:' + pc + '%;background:' + (a.earned ? 'var(--g)' : a.possible ? '#d8a200' : '#b3261e') + '"></i></div>' +
+    '<div class="muted">' + (a.bonus ? '<span>Finish every task on time this month →</span> <b>' + ngn(a.bonus) + '</b>' : '<span>No bonus set yet</span>') + '</div>';
+}
+function renderWT(){
+  WT.month = WT.month || lagosToday().slice(0, 7);
+  $('app').innerHTML = '<div class="loading">Loading…</div>';
+  api('apiWTasks', WT.month).then(function(d){ WT.data = d; if (S.tab === 'target') drawWT(); }).catch(function(e){ $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+function wtChip(t){
+  if (t.status === 'Done') return '<span class="chip grn">Done' + (t.on_time ? '' : ' – late') + '</span>';
+  if (t.status === 'Reported') return '<span class="chip blu">Waiting for Boss</span>';
+  return t.late ? '<span class="chip red">Late</span>' : '<span class="chip amb">To do</span>';
+}
+function drawWT(){
+  var d = WT.data, boss = S.user.role === 'Boss';
+  var h = '<div class="card"><h3>🎯 ' + (boss ? 'Advice tasks' : 'My target') + (boss ? '<button class="btn sm green" onclick="wtNew()">+ New task</button>' : '') + '</h3>' +
+    '<div class="row" style="justify-content:space-between"><button class="btn sec sm" onclick="WT.month=monthAdd(WT.month,-1);renderWT()">‹</button><b>' + monthName(d.month) + '</b><button class="btn sec sm" onclick="WT.month=monthAdd(WT.month,1);renderWT()">›</button></div></div>';
+  d.advice.forEach(function(a){
+    h += '<div class="card">' + (boss ? '<h3>👤 ' + esc(a.name) + '</h3>' : '') + wtSum(a) +
+      (boss ? '<div class="row" style="gap:6px;margin-top:8px;align-items:center"><span class="muted">Monthly bonus ₦</span><input id="wtb_' + a.staff_id + '" type="number" inputmode="numeric" value="' + (a.bonus || '') + '" style="flex:1;min-width:0"><button class="btn sm" onclick="wtBonus(\'' + a.staff_id + '\')">Save</button></div>' : '') + '</div>';
+  });
+  var groups = [['Reported', boss ? 'To check' : 'Waiting for Boss'], ['Open', 'To do'], ['Done', 'Done']];
+  groups.forEach(function(g){
+    var list = d.tasks.filter(function(t){ return t.status === g[0]; }); if (!list.length) return;
+    h += '<div class="card list"><div class="muted" style="padding:10px 16px 0"><b>' + g[1] + '</b> · ' + list.length + '</div>' + list.map(function(t){
+      return '<div class="it" onclick="wtOpen(\'' + t.id + '\')"><div><b>' + (t.kind === 'count' ? '🔢 ' : '') + esc(t.title) + '</b>' + wtChip(t) +
+        '<div class="muted"><span>Due</span> ' + dmy(t.due) + (boss ? ' · 👤 ' + esc(t.staff) : '') + (t.back_note ? ' · <span class="red">↩ ' + esc(t.back_note) + '</span>' : '') + (t.diffs ? ' · <span class="amb">' + t.diffs + ' <span>differences</span></span>' : '') + '</div></div></div>';
+    }).join('') + '</div>';
+  });
+  if (!d.tasks.length) h += '<div class="card muted">No tasks this month.</div>';
+  $('app').innerHTML = h;
+}
+function wtBonus(sid){ api('apiWTaskBonus', sid, $('wtb_' + sid).value).then(function(){ toast('Saved'); renderWT(); }); }
+function wtNew(){
+  var adv = WT.data.advice, gr = ['SD', 'SDD', 'Single Donor', 'Baby Thin'];
+  modal('<h3>New task for Advice</h3>' +
+    (adv.length > 1 ? '<label>Advice</label><select id="wts">' + adv.map(function(a){ return '<option value="' + a.staff_id + '">' + esc(a.name) + '</option>'; }).join('') + '</select>' : '<input type="hidden" id="wts" value="' + (adv[0] ? adv[0].staff_id : '') + '">') +
+    '<label>Kind</label><select id="wtk" onchange="$(\'wtsc\').style.display=this.value===\'count\'?\'block\':\'none\'"><option value="job">Job (Advice reports when done)</option><option value="count">Stock count (Advice counts, you approve, stock is fixed)</option></select>' +
+    '<div id="wtsc" style="display:none;padding:8px;border:1px solid #eee;border-radius:8px;margin-top:8px"><div class="muted">What to count (empty = all)</div>' +
+    '<div class="row" style="gap:6px"><div style="flex:1"><label>Grade</label><select id="wtg"><option value="">All</option>' + gr.map(function(g){ return '<option>' + g + '</option>'; }).join('') + '</select></div>' +
+    '<div style="flex:1"><label>Goods</label><select id="wty"><option value="">All</option><option>Bundle</option><option>Closure</option><option>Frontal</option></select></div></div>' +
+    '<label>Colour</label><select id="wtc"><option value="">All</option><option value="Natural">Natural only</option><option value="Colours">Colours only</option></select></div>' +
+    '<label>What to do</label><input id="wtt" maxlength="120" placeholder="e.g. Count all SDD bundles">' +
+    '<label>Due day</label>' + dateBox('wtd', lagosToday(), '') +
+    '<label>Note (optional)</label><input id="wtn" maxlength="300">' +
+    '<div style="height:12px"></div><button class="btn green full" onclick="wtCreate(this)">Give task</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function wtCreate(b){
+  var p = { staff_id: $('wts').value, kind: $('wtk').value, title: $('wtt').value, due_date: $('wtd').value, note: $('wtn').value,
+    scope: { grade: $('wtg').value, type: $('wty').value, color: $('wtc').value } };
+  b.disabled = true;
+  api('apiWTaskCreate', p).then(function(){ closeModal(); toast('Task given'); renderWT(); }, function(){ b.disabled = false; });
+}
+function wtById(id){ return WT.data.tasks.filter(function(t){ return t.id === id; })[0]; }
+function wtOpen(id){
+  var t = wtById(id), boss = S.user.role === 'Boss', h = '<h3 style="margin:0 0 6px">' + (t.kind === 'count' ? '🔢 ' : '') + esc(t.title) + wtChip(t) + '</h3>' +
+    '<div class="muted"><span>Due</span> ' + dmy(t.due) + (boss ? ' · 👤 ' + esc(t.staff) : '') + '</div>' + (t.note ? '<div class="muted">📝 ' + esc(t.note) + '</div>' : '') +
+    (t.back_note ? '<div class="red" style="margin-top:6px">↩ <span>Boss sent it back</span>: ' + esc(t.back_note) + '</div>' : '') +
+    (t.report_note ? '<div style="margin-top:6px">💬 ' + esc(t.report_note) + '</div>' : '');
+  var b = [];
+  if (boss && t.items) h += '<table class="led" style="margin-top:10px"><tr><th>Item</th><th class="n">App</th><th class="n">Counted</th><th class="n">Diff</th></tr>' + t.items.map(function(r){
+    return '<tr><td>' + esc(r.label) + '</td><td class="n">' + r.app + '</td><td class="n">' + r.count + '</td><td class="n ' + (r.diff ? (r.diff < 0 ? 'red' : 'grn') : '') + '">' + (r.diff ? (r.diff > 0 ? '+' : '') + r.diff : '✓') + '</td></tr>'; }).join('') + '</table>' +
+    (t.status === 'Reported' ? '<div class="muted" style="margin-top:6px">Approve → the app stock is set to the counted numbers (a "Kiểm kho / Điều chỉnh" row for each difference).</div>' : '');
+  if (!boss && t.status !== 'Open' && t.items) h += '<table class="led" style="margin-top:10px">' + t.items.map(function(r){ return '<tr><td>' + esc(r.label) + '</td><td class="n">' + r.count + '</td></tr>'; }).join('') + '</table>';
+  if (boss && t.status === 'Reported') { b.push('<button class="btn green full" onclick="wtReview(\'' + id + '\',\'approve\',this)">✔ Approve</button>'); b.push('<label>Send back with a note</label><input id="wtback" maxlength="300"><div style="height:6px"></div><button class="btn sec full" onclick="wtReview(\'' + id + '\',\'back\',this)">↩ Send back to Advice</button>'); }
+  if (boss && t.status === 'Open') b.push('<button class="btn sec full" style="color:var(--red)" onclick="wtReview(\'' + id + '\',\'delete\',this)">Delete task</button>');
+  if (!boss && t.status === 'Open') {
+    if (t.kind === 'count') b.push('<button class="btn green full" onclick="wtCount(\'' + id + '\')">🔢 Start counting</button>');
+    else b.push('<label>Note for Boss (optional)</label><input id="wtrn" maxlength="500"><div style="height:6px"></div><button class="btn green full" onclick="wtReport(\'' + id + '\',this)">✔ Done – tell Boss</button>');
+  }
+  modal(h + '<div style="height:12px"></div>' + b.join('<div style="height:8px"></div>') + '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Close</button>');
+}
+function wtCount(id){
+  modal('<div class="loading">Loading…</div>');
+  api('apiWTaskSheet', id).then(function(list){
+    WT.sheet = list;
+    modal('<h3 style="margin:0 0 6px">🔢 ' + esc(wtById(id).title) + '</h3><div class="muted">Count what is really on the shelf and write the pieces. Write 0 if there is none.</div>' +
+      '<table class="led" style="margin-top:8px">' + list.map(function(r, i){ return '<tr><td>' + esc(r.label) + '</td><td class="n" style="width:90px"><input id="wtq' + i + '" type="number" inputmode="numeric" min="0" style="width:80px"></td></tr>'; }).join('') + '</table>' +
+      (list.length ? '' : '<div class="muted">Nothing in stock for this part.</div>') +
+      '<label>Note for Boss (optional – e.g. goods not on the list)</label><input id="wtrn" maxlength="500">' +
+      '<div style="height:12px"></div><button class="btn green full" onclick="wtReport(\'' + id + '\',this)">Send count to Boss</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  }, function(){ closeModal(); });
+}
+function wtReport(id, b){
+  var t = wtById(id), p = { note: ($('wtrn') || {}).value || '' };
+  if (t.kind === 'count') {
+    p.counts = (WT.sheet || []).map(function(r, i){ return { k: r.k, count: $('wtq' + i).value }; });
+    if (p.counts.some(function(c){ return c.count === ''; })) { toast('Count every item – write 0 if there is none', 4000); return; }
+  }
+  b.disabled = true;
+  api('apiWTaskReport', id, p).then(function(){ closeModal(); toast('Sent to Boss'); renderWT(); }, function(){ b.disabled = false; });
+}
+function wtReview(id, action, b){
+  if (action === 'delete' && !confirm('Delete this task?')) return;
+  b.disabled = true;
+  api('apiWTaskReview', id, action, ($('wtback') || {}).value || '').then(function(r){ closeModal(); toast(action === 'approve' ? (r.fixed ? 'Approved – stock fixed (' + r.fixed + ' items)' : 'Approved') : action === 'back' ? 'Sent back' : 'Deleted', 3500); renderWT(); }, function(){ b.disabled = false; });
+}
+
 /* ---------------- samples held by staff ---------------- */
 var SM = { data: null, view: 'Out' };
 var GRADES = ['SD', 'SDD', 'Single donor', 'Baby thin'];
@@ -1059,8 +1244,9 @@ function renderSamples(){
     .catch(function(e){ if (!SM.data) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
 }
 function smLate(x){ return x.status === 'Out' && x.days_out != null && x.days_out >= SM.data.remind_days; }
+function smMgr(){ return S.user.role === 'Boss' || S.user.role === 'Warehouse'; }
 function drawSamples(){
-  var d = SM.data, boss = S.user.role === 'Boss';
+  var d = SM.data, boss = smMgr();
   var by = function(st){ return d.samples.filter(function(x){ return st === 'Closed' ? (x.status === 'Closed' || x.status === 'Cancelled') : x.status === st; }); };
   var views = [['Out', boss ? 'Held by staff' : 'I am holding'], ['Requested', 'Requests'], ['Closed', 'Closed']];
   var late = by('Out').filter(smLate).length;
@@ -1075,25 +1261,27 @@ function drawSamples(){
   $('app').innerHTML = h;
 }
 function sampleRow(x){
-  var boss = S.user.role === 'Boss', sub = [];
+  var boss = smMgr(), sub = [];
   if (boss && SM.view !== 'Out') sub.push('👤 ' + esc(x.staff));
-  if (x.status === 'Out') sub.push('<span class="' + (smLate(x) ? 'red' : '') + '">Since ' + dmy(String(x.handed_over_at).slice(0, 10)) + ' (' + x.days_out + ' days)</span>' + (x.received ? '' : ' <span class="chip amb">not confirmed</span>'));
+  if (x.status === 'Out') sub.push('<span class="' + (smLate(x) ? 'red' : '') + '">Since ' + dmy(String(x.handed_over_at).slice(0, 10)) + ' (' + x.days_out + ' days)</span>' + (x.received ? '' : ' <span class="chip amb">not confirmed</span>') +
+    (boss && SM.data.remind_days ? ' · <span class="' + (smLate(x) ? 'red' : 'muted') + '">' + (smLate(x) ? 'ask it back now' : 'back by ' + dmy(smDue(x))) + '</span>' : ''));
   else if (x.status === 'Requested') sub.push('Requested ' + dmy(String(x.requested_at).slice(0, 10)));
   else sub.push((x.outcome ? esc(x.outcome) : 'Cancelled') + ' ' + dmy(String(x.closed_at).slice(0, 10)) + (x.charge ? ' · <span class="red">charge ' + ngn(x.charge) + '</span>' : ''));
   if (x.note) sub.push(esc(x.note));
   return '<div class="it" onclick="sampleView(\'' + x.id + '\')"><div><b>' + esc(x.label) + '</b> <span class="chip">× ' + x.qty + '</span><div class="muted">' + sub.join(' · ') + '</div></div></div>';
 }
+function smDue(x){ var d = new Date(String(x.handed_over_at).slice(0, 10) + 'T12:00:00'); d.setDate(d.getDate() + (SM.data.remind_days || 7)); return d.toISOString().slice(0, 10); }
 function sampleById(id){ return SM.data.samples.filter(function(x){ return x.id === id; })[0]; }
 function sampleView(id){
-  var x = sampleById(id), boss = S.user.role === 'Boss', b = [];
+  var x = sampleById(id), boss = S.user.role === 'Boss', mgr = smMgr(), b = [];
   if (x.status === 'Requested') {
-    if (boss) b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'give\')">Hand over now</button>');
+    if (mgr) b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'give\')">Hand over now</button>');
     b.push('<button class="btn sec full" onclick="sampleAct(\'' + id + '\',\'cancel\')">' + (boss ? 'Refuse / cancel request' : 'Cancel request') + '</button>');
   }
   if (x.status === 'Out') {
-    if (!boss && !x.received) b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'received\')">✔ I received this sample</button>');
+    if (!mgr && !x.received) b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'received\')">✔ I received this sample</button>');
+    if (mgr) b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'returned\')">↩ Returned to warehouse</button>');
     if (boss) {
-      b.push('<button class="btn green full" onclick="sampleAct(\'' + id + '\',\'returned\')">↩ Returned to warehouse</button>');
       b.push('<button class="btn sec full" onclick="sampleAct(\'' + id + '\',\'sold\')">Sold to a customer</button>');
       b.push('<label>Lost – charge to staff (₦)</label><div class="row"><input id="smcharge" type="number" inputmode="numeric" placeholder="e.g. 45000"><button class="btn" style="background:var(--red)" onclick="sampleAct(\'' + id + '\',\'lost\')">Lost</button></div>');
     }
@@ -1119,7 +1307,7 @@ function sampleAct(id, action){
 }
 function opts(list, sel){ return list.map(function(v){ return '<option' + (v === sel ? ' selected' : '') + '>' + esc(v) + '</option>'; }).join(''); }
 function sampleForm(){
-  var d = SM.data, boss = S.user.role === 'Boss';
+  var d = SM.data, boss = smMgr();
   modal('<h3 style="margin:0 0 6px">' + (boss ? 'Record a sample given to staff' : 'Request a sample') + '</h3>' +
     (boss ? '<label>Staff</label><select id="sfs"><option value="">Choose…</option>' + d.staff.map(function(s){ return '<option value="' + s.staff_id + '">' + esc(s.name) + '</option>'; }).join('') + '</select>' : '') +
     '<label>Grade</label><select id="sfg">' + opts(GRADES, 'SD') + '</select>' +
@@ -1304,7 +1492,7 @@ function wigForm(code){
     '<label>Model code</label><input id="wgc" maxlength="30" value="' + esc(m ? m.code : '') + '" placeholder="e.g. W01">' +
     '<div class="row" style="gap:6px"><div style="flex:1"><label>Grade</label><select id="wgg">' + opt(f.grades, m ? m.grade : 'SD') + '</select></div>' +
     '<div style="flex:1"><label>Texture</label><select id="wgt">' + opt(f.textures, m ? m.texture : 'Bone Straight') + '</select></div></div>' +
-    '<label>Colour</label><input id="wgk" list="wgcolors" value="' + esc(m ? m.color : 'Natural') + '"><datalist id="wgcolors">' + f.colors.map(function(c){ return '<option value="' + esc(c) + '">'; }).join('') + '</datalist>' +
+    '<label>Colour</label>' + colorSel(m ? m.color : 'Natural', f.colors, '', 'wgk') +
     '<label>Made of</label><div id="wgp"></div><button class="btn sec sm" onclick="wigPartAdd()">+ Add part</button>' +
     '<div class="row" style="gap:6px"><div style="flex:1"><label>Labour – factory ($)</label><input id="wglf" type="number" inputmode="decimal" value="' + (m ? m.labor_f : '') + '" placeholder="0"></div>' +
     '<div style="flex:1"><label>Labour – customer ($)</label><input id="wgls" type="number" inputmode="decimal" value="' + (m && m.labor_s !== '' ? m.labor_s : '') + '" placeholder="= factory"></div></div>' +
@@ -1799,7 +1987,7 @@ function drawOrderForm(){
       '<div><label>Type</label>' + sel(noFrontal(d.types.concat((d.wigs || []).length && d.types.indexOf('Wig') < 0 ? ['Wig'] : [])), l.type === 'Frontal' ? 'Closure' : l.type, 'type') + '</div>' +
       (l.type !== 'Bundle' ? '<div><label>Lace</label>' + sel([''].concat(d.laces), l.lace_size, 'lace_size') + '</div>' : '') +
       '<div><label>Length</label><select onchange="orderLine(' + i + ',\'length\',this.value)"><option value="">–</option>' + lens.map(function(x){ return '<option value="' + x + '"' + (Number(l.length) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select></div>' +
-      '<div><label>Colour</label><input list="ofcolors" value="' + esc(l.color) + '" onchange="orderLine(' + i + ',\'color\',this.value)"></div>') +
+      '<div><label>Colour</label>' + colorSel(l.color, OR.form && OR.form.colors, 'orderLine(' + i + ',\'color\',v)') + '</div>') +
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="orderLine(' + i + ',\'qty\',this.value,1)"></div>' +
       (wh || HIDE() ? '' : '<div><label>Price $/pc</label><input type="number" inputmode="decimal" id="olp' + i + '" value="' + esc(l.unit_price_usd) + '" oninput="orderLine(' + i + ',\'unit_price_usd\',this.value,1)"></div>') +
       (boss ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" placeholder="= price" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
@@ -2136,7 +2324,7 @@ function renderStockIn(){
         '<div><label>Grade</label>' + sel(d.grades, l.grade, 'grade') + '</div><div><label>Texture</label>' + sel(d.textures, l.texture, 'texture') + '</div>' +
         (l.type !== 'Bundle' ? '<div><label>Lace</label>' + sel([''].concat(d.laces), l.lace_size, 'lace_size') + '</div>' : '') +
         '<div><label>Length</label><select onchange="stkLine(' + i + ',\'length\',this.value)"><option value="">–</option>' + d.lengths.map(function(x){ return '<option value="' + x + '"' + (Number(l.length) === x ? ' selected' : '') + '>' + x + '"</option>'; }).join('') + '</select></div>' +
-        '<div><label>Colour</label><input list="stkcolors" value="' + esc(l.color) + '" onchange="stkLine(' + i + ',\'color\',this.value,1)"></div>') +
+        '<div><label>Colour</label>' + colorSel(l.color, d.colors, 'stkLine(' + i + ',\'color\',v,1)') + '</div>') +
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="stkLine(' + i + ',\'qty\',this.value,1)"></div></div></div>';
   });
   h += '<div class="card"><button class="btn sec full" onclick="STK.lines.push(stkBlank(STK.lines[STK.lines.length-1]));renderStockIn()">＋ Add item</button>' +
@@ -2349,9 +2537,9 @@ function onBoot(b){
     $('hdr').style.display = 'flex';
     if ($('logoutbtn')) $('logoutbtn').style.display = S.user && S.user.role === 'Boss' ? 'none' : '';
     $('who').textContent = b.user.name + ' · ' + b.user.role;
-    var tabs = [['home','🏠','Home'],['tasks','📍','Visits'],['orders','🧾','Orders']];
-    if (b.user.role !== 'Warehouse') tabs.push(['debts','💰','Debts']);
-    tabs.push(['more','⚙️','More']);
+    var tabs = b.user.role === 'Warehouse'   // Boss 18/12: Advice – Home, Target, Orders, Stock in, More (no visits)
+      ? [['home','🏠','Home'],['target','🎯','Target'],['orders','🧾','Orders'],['stockin','📥','Stock in'],['more','⚙️','More']]
+      : [['home','🏠','Home'],['tasks','📍','Visits'],['orders','🧾','Orders'],['debts','💰','Debts'],['more','⚙️','More']];
     $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
     $('nav').style.display = 'flex';
     var hash = String(location.hash || '').slice(1);
@@ -2366,10 +2554,11 @@ function onBoot(b){
 function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
-  var navT = t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|ship|wigs)$/.test(t) ? 'more' : t;
+  var whNav = S.user.role === 'Warehouse' && (t === 'stockin' || t === 'target');
+  var navT = whNav ? t : t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|ship|wigs|target)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, ship: renderShip, wigs: renderWigs})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, ship: renderShip, wigs: renderWigs, target: renderWT})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -2602,7 +2791,7 @@ function quoteHtml(q, gs, from, who, kind){
     '<div class="ivthx">Thank you for your business!</div></div>';
 }
 function renderHome(){
-  var b = S.boot, h = '<div id="homecomm"></div><div id="homeorders"></div><div id="homestk"></div><div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
+  var b = S.boot, h = '<div id="homewt"></div><div id="homecomm"></div><div id="homeorders"></div><div id="homestk"></div><div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
   if (S.user.role === 'Boss') {
     var s = b.summary;
     h += '<div class="card"><h3>Overview</h3><div class="tiles">' +
@@ -2620,7 +2809,8 @@ function renderHome(){
     h += '<div class="card"><h3>Price lists</h3><div class="row" style="gap:8px;flex-wrap:wrap"><button class="btn sm" onclick="go(\'prices\')">✎ Price lists</button><button class="btn sec sm" onclick="PE.d=null;quoteAsk()">📄 Price quote</button></div></div>';
   }
   $('app').innerHTML = isWide() ? '<div class="dcols">' + h + '</div>' : h;
-  homeTasksCard();
+  if (S.user.role !== 'Warehouse') homeTasksCard();
+  if (S.user.role !== 'Sales') wtHomeCard();
   homeExtras();
   homeOrdersCard(); homeStockCard(); commHome();
 }
@@ -2894,7 +3084,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '67';
+var APP_V = '68';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -2912,15 +3102,16 @@ function moreLinks(){
     '<button onclick="S.backTab=null;go(\'customers\')">👥<span>Customers</span></button>' +
     '<button onclick="go(\'products\')">🖼<span>Products</span></button>' +
     '<button onclick="go(\'chat\')">💬<span>Chat</span></button>' +
-    '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>' +
+    (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'kpi\')">🎯<span>' + (boss ? 'Staff targets' : 'My targets') + '</span></button>') +
+    (boss ? '<button onclick="go(\'target\')">🎯<span>Advice tasks</span></button>' : '') +
     '<button onclick="go(\'samples\')">📦<span>Samples</span></button>' +
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'comm\')">💰<span>Commission</span></button>') +
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'att\')">⏰<span>Attendance</span></button><button onclick="go(\'earn\')">💸<span>Extra pay</span></button>') +
     '<button onclick="go(\'receipts\')">💵<span>Receipts' + (boss && S.boot.summary && S.boot.summary.pendingReceipts ? ' (' + S.boot.summary.pendingReceipts + ')' : '') + '</span></button>' +
-    (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button><button onclick="go(\'ship\')">🚚<span>Factory shipments</span></button>' : '') +
+    (boss ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button>' : '') + (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'ship\')">🚚<span>Factory shipments</span></button>' : '') +
     (boss ? '<button onclick="go(\'prices\')">🏷<span>Price lists</span></button><button onclick="go(\'wigs\')">👑<span>Wig models</span></button>' : '') +
     (boss ? '' : '<button onclick="logout()">🚪<span>Log out</span></button>') + '</div>' +
-    '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>';
+    '<div class="muted" style="margin-top:10px;text-align:center">Ankara app v' + APP_V + '</div></div>' + (boss ? '' : pinCard());
 }
 function renderMore(){
   if (S.user.role !== 'Boss') { $('app').innerHTML = moreLinks() + pushMoreCard(); return; }
@@ -2949,6 +3140,21 @@ function renderMore(){
         '<button class="btn sm" onclick="linkPay(\'' + p.payment_id + '\')">Assign</button></div>';
     }).join('') : '<div class="muted">All payments are linked ✓</div>';
   });
+}
+/* Boss 18/12: staff change their own PIN (forgotten → Boss resets it) */
+function pinCard(){
+  return '<div class="card"><h3>🔑 My PIN</h3><div class="muted">Change the PIN Boss gave you to one you remember. 6 digits. If you forget it, ask Boss to reset it.</div>' +
+    '<label>Current PIN</label><input id="pino" type="password" inputmode="numeric" maxlength="6" autocomplete="current-password">' +
+    '<label>New PIN</label><input id="pinn" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
+    '<label>New PIN again</label><input id="pinn2" type="password" inputmode="numeric" maxlength="6" autocomplete="new-password">' +
+    '<div style="height:10px"></div><button class="btn full" onclick="pinChange(this)">Change PIN</button></div>';
+}
+function pinChange(b){
+  var o = $('pino').value.trim(), n = $('pinn').value.trim(), n2 = $('pinn2').value.trim();
+  if (!/^\d{6}$/.test(n)) { toast('The new PIN must be 6 digits'); return; }
+  if (n !== n2) { toast('The two new PINs are not the same'); return; }
+  b.disabled = true;
+  api('apiChangeMyPin', o, n).then(function(){ toast('PIN changed – use it next time you sign in', 4000); $('pino').value = $('pinn').value = $('pinn2').value = ''; b.disabled = false; }, function(){ b.disabled = false; });
 }
 function syncNow(btn){
   btn.disabled = true; btn.textContent = 'Syncing…';
