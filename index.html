@@ -111,6 +111,7 @@
   .ivto{margin:22px 0 14px;font-size:16px} .ivto b{font-size:20px} .ivto span{color:#555}
   .ivtab{width:100%;border-collapse:collapse;font-size:13px} .ivtab th{background:#111;color:#fff;padding:8px 6px;text-align:left;font-weight:700;font-size:12px}
   .ivtab td{padding:8px 6px;border-bottom:1px solid #ddd} .ivtab tr.ivg td{background:#e9e9e9;font-weight:800;font-size:13px;border-top:2px solid #111} .ivtab tr.ivgc td{font-weight:700;color:#555;padding:5px 6px 3px 14px;border-bottom:1px solid #eee} .ivtab td.ivlen{padding-left:24px;font-weight:700} .ivtab .n{text-align:right;white-space:nowrap} .ivtab tr.ivsum td{font-weight:800;border-top:2px solid #111;border-bottom:0;background:#f3f3f3} .ivtab tr.ivdisc td{color:#b42318;font-weight:700;border-bottom:0}
+  .qmx td{padding:7px 4px;font-size:13px} .qmx th{padding:6px 4px} .qmx tr:nth-child(odd) td{background:#f4f4f4}
   .ivtot{margin:18px 0 0 auto;width:330px;font-size:15px} .ivtot div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #ddd} .ivtot .big{font-size:19px;border-bottom:3px double #111}
   .ivbank{margin-top:30px;padding:14px 16px;border:1px solid #bbb;border-radius:8px;width:360px;font-size:14px} .ivbank .k2{color:#666;font-size:12px;text-transform:uppercase;letter-spacing:1px;margin-bottom:4px}
   .ivsig{display:flex;gap:40px;margin-top:70px;font-size:13px;color:#444} .ivsig > div{flex:1} .ivsig .line{border-bottom:1px solid #111;height:40px;margin-bottom:6px}
@@ -2369,6 +2370,19 @@ function quoteMake(btn){
   var kind = QK.k;
   api('apiQuote', tier, round, gs).then(function(q){ btn.disabled = false; closeModal(); invoiceShow(quoteHtml(q, gs, from, who, kind), 'Price-list-' + (kind === 'c' ? 'closure-frontal-' : 'bundles-') + (who ? who.replace(/[^A-Za-z0-9]+/g, '_') + '-' : '') + new Date().toISOString().slice(0, 10)); }, function(){ btn.disabled = false; });
 }
+/* Boss 18/12: closures & frontals as one grid like the "Hàng trong kho" tab – lengths down, lace sizes across */
+function qMatrix(rows){
+  var cols = {}, lens = {}, cell = {};
+  rows.forEach(function(r){ var k = r.type + ' ' + r.lace_size; cols[k] = { type: r.type, lace: r.lace_size }; lens[r.length] = 1; cell[k + '|' + r.length] = r.price; });
+  var area = function(l){ var m = String(l).match(/(\d+)\s*x\s*(\d+)/); return m ? m[1] * m[2] : 0; };
+  var ks = Object.keys(cols).sort(function(a, b){ return (cols[a].type === 'Frontal' ? 1 : 0) - (cols[b].type === 'Frontal' ? 1 : 0) || area(cols[a].lace) - area(cols[b].lace) || a.localeCompare(b); });
+  var ls = Object.keys(lens).map(Number).sort(function(a, b){ return a - b; });
+  var nc = ks.filter(function(k){ return cols[k].type !== 'Frontal'; }).length, nf = ks.length - nc;
+  return '<div style="font-weight:800;margin:6px 0 4px">Natural · price per piece ($)</div><table class="ivtab qmx" style="table-layout:fixed;width:100%">' +
+    '<tr><th rowspan="2" style="width:56px">Length</th>' + (nc ? '<th colspan="' + nc + '" style="text-align:center">Closure</th>' : '') + (nf ? '<th colspan="' + nf + '" style="text-align:center;border-left:2px solid #fff">Frontal</th>' : '') + '</tr>' +
+    '<tr>' + ks.map(function(k, i){ return '<th style="text-align:center' + (i === nc && nf ? ';border-left:2px solid #fff' : '') + '">' + esc(cols[k].lace) + '</th>'; }).join('') + '</tr>' +
+    ls.map(function(n){ return '<tr><td><b>' + n + '"</b></td>' + ks.map(function(k, i){ var v = cell[k + '|' + n]; return '<td style="text-align:center' + (i === nc && nf ? ';border-left:2px solid #ddd' : '') + '">' + (v != null ? '$' + nfmt(v, 2) : '<span style="color:#bbb">–</span>') + '</td>'; }).join('') + '</tr>'; }).join('') + '</table>';
+}
 function quoteHtml(q, gs, from, who, kind){
   var rate = q.rate || 0, h = '', cl = kind === 'c';
   gs.forEach(function(g){
@@ -2378,7 +2392,7 @@ function quoteHtml(q, gs, from, who, kind){
     var tab = function(title, list, nr){ return '<div style="break-inside:avoid;margin-bottom:14px"><div style="font-weight:800;margin:6px 0 4px">' + esc(title) + '</div><table class="ivtab"><tr><th>Length</th><th class="n">Price ($)</th>' + (nr ? '<th class="n">Price (₦)</th>' : '') + '</tr>' +
       list.map(function(r){ return '<tr><td>' + r.length + '"</td><td class="n">$' + nfmt(r.price, 2) + '</td>' + (nr ? '<td class="n">₦' + nfmt(Math.round(r.price * nr)) + '</td>' : '') + '</tr>'; }).join('') + '</table></div>'; };
     h += '<div style="font-size:18px;font-weight:800;margin:18px 0 6px;border-bottom:2px solid #111">' + esc(g) + ' · Bone Straight</div><div>' +
-      (cl ? Object.keys(grp).map(function(k){ return tab(k + ' · Natural (per piece)', grp[k], 0); }).join('') : (b.length ? tab('Bundle · Natural (per bundle, 100g)', b, rate) : '')) + '</div>';
+      (cl ? qMatrix(rows) : (b.length ? tab('Bundle · Natural (per bundle, 100g)', b, rate) : '')) + '</div>';
   });
   return '<div class="inv" id="invpage">' +
     '<div class="ivh"><div class="ivl"><img src="' + ((document.querySelector('img[src^="data:image/png"]') || {}).src || '') + '" alt=""><div><div class="ivc">' + esc(String(q.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
@@ -2655,7 +2669,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '56';
+var APP_V = '57';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
