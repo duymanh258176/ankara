@@ -246,6 +246,7 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "no factory price": "chưa có giá xưởng",
   "🏭 Factory prices from": "🏭 Giá xưởng lấy theo đợt",
   "One factory price for every customer, whatever round he buys at. Only new orders.": "Một giá xưởng cho mọi khách, dù khách mua theo đợt giá nào. Chỉ áp cho đơn mới.",
   "Repeat": "Lặp lại",
@@ -1848,12 +1849,21 @@ function ordChip(o){
 function renderOrders(){
   if (OR.editing) { drawOrderForm(); return; }
   $('app').innerHTML = '<div class="loading">Loading…</div>';
-  cached('apiOrders', ['all'], function(d){
-    OR.list = d;
+  cached('apiOrders', ['all'], function(d, old){
+    OR.list = d; if (!old) orderPrefetch(d);
     if (OR.view === 'pending' && !d.pending && !OR.picked) OR.view = 'recent';
     OR.picked = true;
     if (S.tab === 'orders' && !OR.editing) drawOrders();
   }).catch(function(e){ if (!OR.list) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
+/* Boss 18/12 (speed): fetch the first orders of each list in one call and keep them, so opening one is instant */
+var _ordPre = 0;
+function orderPrefetch(d){
+  if (Date.now() - _ordPre < 60000) return; _ordPre = Date.now();
+  var ids = [], add = function(l, n){ (l || []).slice(0, n).forEach(function(o){ var id = o.id || o.order_id; if (id && ids.indexOf(id) < 0) ids.push(id); }); };
+  add((d.orders || []).filter(function(o){ return o.status === 'Pending'; }), 5); add(d.drafts, 5); add(d.orders, 8); add(d.preorders, 3);
+  ids = ids.slice(0, 15); if (!ids.length) return;
+  api('apiOrderGetMany', ids).then(function(m){ Object.keys(m || {}).forEach(function(id){ cacheSet(cacheKey('apiOrderGet', [id]), m[id]); }); }).catch(function(){});
 }
 function drawOrders(){
   var d = OR.list, wh = S.user.role === 'Warehouse', boss = S.user.role === 'Boss';
@@ -2027,7 +2037,7 @@ function drawOrderForm(){
       '<div><label>Colour</label>' + colorSel(l.color, OR.form && OR.form.colors, 'orderLine(' + i + ',\'color\',v)') + '</div>') +
       '<div><label>Qty</label><input type="number" inputmode="decimal" value="' + esc(l.qty) + '" oninput="orderLine(' + i + ',\'qty\',this.value,1)"></div>' +
       (wh || HIDE() ? '' : '<div><label>Price $/pc</label><input type="number" inputmode="decimal" id="olp' + i + '" value="' + esc(l.unit_price_usd) + '" oninput="orderLine(' + i + ',\'unit_price_usd\',this.value,1)"></div>') +
-      (boss ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" placeholder="= price" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
+      (boss ? '<div><label>Factory $/pc</label><input type="number" inputmode="decimal" id="olf' + i + '" placeholder="' + (floorFactory(l) == null ? 'no factory price' : fmtUsd(floorFactory(l))) + '" value="' + esc(l.factory_price_usd == null ? '' : l.factory_price_usd) + '" oninput="orderLine(' + i + ',\'factory_price_usd\',this.value,1)"></div>' : '') +
       '</div>' + (wh ? '' : '<div class="muted" id="olh' + i + '">' + lineHint(l) + '</div>') + '</div>';
   });
   h += '<div class="card"><button class="btn sec full" onclick="orderLineAdd()">＋ Add item</button>' +
@@ -2056,8 +2066,14 @@ function orderPr(){   // Boss 17/12: the customer's prices (or the order's own p
   var k = [f.customer_id, f.price_b || '', f.price_c || ''].join('/'); if (OR.prKey === k && OR.pr) return;
   OR.prKey = k;
   cached('apiPriceFor', [f.customer_id || '', f.price_b || '', f.price_c || ''], function(d){ if (OR.prKey !== k) return; OR.pr = d;
-    OR.f.lines.forEach(function(l){ if (String(l.unit_price_usd) === '' || l.auto_price) { var fp = floorPrice(l); if (fp != null) { l.unit_price_usd = fp; l.auto_price = true; } } });
+    OR.f.lines.forEach(function(l){ if (String(l.unit_price_usd) === '' || l.auto_price) { var fp = floorPrice(l); if (fp != null) { l.unit_price_usd = fp; l.auto_price = true; } } orderAutoFactory(l); });
     if (S.tab === 'orders' && OR.editing) drawOrderForm(); }).catch(function(){});
+}
+/* Boss 18/12: the factory box shows the factory price in use (new orders / quotations); Boss can still type another one */
+function orderAutoFactory(l){
+  if (S.user.role !== 'Boss' || (OR.editing && OR.editing.id)) return;
+  var ff = floorFactory(l);
+  if (String(l.factory_price_usd == null ? '' : l.factory_price_usd) === '' || l.auto_f) { l.factory_price_usd = ff == null ? '' : ff; l.auto_f = true; }
 }
 function orderCust(cid, quiet){
   OR.f.customer_id = cid; orderPr();
@@ -2071,21 +2087,29 @@ function lineHint(l){
   var parts = [], lp = lastPrice(l), q = Number(l.qty) || 0, p = Number(l.unit_price_usd) || 0, rate = Number(OR.f.rate || (OR.form.rate && OR.form.rate.rate)) || 0;
   if (q && p) parts.push('= ' + fmtUsd(Math.round(q * p * 100) / 100) + (rate ? ' · ' + ngn(q * p * rate) : ''));
   var fp = floorPrice(l); if (fp != null && Number(l.unit_price_usd) !== fp) parts.push('list price ' + fmtUsd(fp) + ' <a href="#" onclick="orderUseList(' + OR.f.lines.indexOf(l) + ');return false">use it</a>');
+  if (S.user.role === 'Boss') {
+    var ff = floorFactory(l), fv = Number(l.factory_price_usd) || 0;
+    if (ff != null && String(l.factory_price_usd) !== '' && fv !== ff) parts.push('<span class="amb">' + (S.lang === 'vi' ? 'giá xưởng theo bảng ' : 'factory list ') + fmtUsd(ff) + '</span> <a href="#" onclick="orderUseFactory(' + OR.f.lines.indexOf(l) + ');return false">use it</a>');
+    if (fv && p && p < fv) parts.push('<span class="amb">' + (S.lang === 'vi' ? 'báo xưởng ' + fmtUsd(p) + ' (giá bán thấp hơn)' : 'factory report ' + fmtUsd(p) + ' (sale price is lower)') + '</span>');
+  }
   if (lp) parts.push('last price for this customer: ' + fmtUsd(lp.price) + ' (' + dmy(lp.date) + ')' + (String(l.unit_price_usd) === '' ? ' <a href="#" onclick="orderUseLast(' + OR.f.lines.indexOf(l) + ');return false">use it</a>' : ''));
   return parts.join(' · ');
 }
 function orderUseList(i){ var l = OR.f.lines[i], fp = floorPrice(l); if (fp == null) return; l.unit_price_usd = fp; l.auto_price = true; var el = $('olp' + i); if (el) el.value = fp; orderHints(); }
+function orderUseFactory(i){ var l = OR.f.lines[i], ff = floorFactory(l); if (ff == null) return; l.factory_price_usd = ff; l.auto_f = true; var el = $('olf' + i); if (el) el.value = ff; orderHints(); }
 function orderUseLast(i){ var l = OR.f.lines[i], lp = lastPrice(l); if (!lp) return; l.unit_price_usd = lp.price; var el = $('olp' + i); if (el) el.value = lp.price; orderHints(); }
 function orderHints(){ OR.f.lines.forEach(function(l, i){ var el = $('olh' + i); if (el) el.innerHTML = lineHint(l); }); orderTotals(); }
 /* floor price of a line (Boss 16/12): Bone Straight Natural list price, +$3 (bundle) / +$2 (closure, frontal) for another texture and for a colour */
-function floorPrice(l){
-  if (l.type === 'Wig') { var w = OR.pr && (OR.pr.w || []).filter(function(x){ return x.code === l.lace_size; })[0]; return w ? w.price : null; }
+function floorFactory(l){ return floorPrice(l, 'f'); }   // Boss 18/12: factory price in use for this item
+function floorPrice(l, fld){
+  fld = fld || 'price';
+  if (l.type === 'Wig') { var w = OR.pr && (OR.pr.w || []).filter(function(x){ return x.code === l.lace_size; })[0]; return w && w[fld] != null ? w[fld] : null; }
   var type = /frontal/i.test(l.type) ? 'Frontal' : /closure/i.test(l.type) ? 'Closure' : /^bundle$/i.test(l.type) ? 'Bundle' : '';
   if (!type || !OR.pr) return null;
   var fl = type === 'Bundle' ? OR.pr.b : OR.pr.c;
   var r = (fl || []).filter(function(p){ return String(p.grade || 'SD') === String(l.grade || 'SD') && p.type === type && Number(p.length) === Number(l.length) && (type === 'Bundle' || String(p.lace_size || '') === String(l.lace_size || '')); })[0];
-  if (!r) return null;
-  var add = type === 'Bundle' ? 3 : 2, x = Number(r.price);
+  if (!r || r[fld] == null) return null;
+  var add = type === 'Bundle' ? 3 : 2, x = Number(r[fld]);
   if (String(l.texture || 'Bone Straight') !== 'Bone Straight') x += add;
   if (String(l.color || 'Natural').toLowerCase() !== 'natural') x += add;
   return Math.round(x * 100) / 100;
@@ -2095,8 +2119,10 @@ function orderLine(i, k, v, soft){
   if (k === 'type' && (v === 'Bundle' || v === 'Wig' || l.wasWig)) l.lace_size = ''; l.wasWig = l.type === 'Wig';
   if (!soft && /^(grade|texture|type|lace_size|length|color)$/.test(k) && S.user.role !== 'Warehouse') {   // product changed → floor price (unless a price was typed by hand)
     var fp = floorPrice(l); if (fp != null && (String(l.unit_price_usd) === '' || l.auto_price)) { l.unit_price_usd = fp; l.auto_price = true; }
+    orderAutoFactory(l);
   }
   if (k === 'unit_price_usd') l.auto_price = false;
+  if (k === 'factory_price_usd') l.auto_f = false;
   if (soft) { orderHints(); return; }
   drawOrderForm();
 }
@@ -2116,7 +2142,10 @@ function orderSave(btn){
   var f = OR.f;
   if (!f.customer_id) { toast('Choose the customer'); return; }
   btn.disabled = true;
-  var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: f.lines, draft: !!OR.editing.draft,
+  // Boss 18/12: on a new order the prices the app filled by itself are sent blank – the server fills them from the customer's
+  // price round and the factory round, so a slow price load can never leave the wrong (e.g. normal-customer) price
+  var lines = OR.editing.id ? f.lines : f.lines.map(function(l){ var x = {}; for (var k in l) x[k] = l[k]; if (l.auto_price) x.unit_price_usd = ''; if (l.auto_f) x.factory_price_usd = ''; return x; });
+  var p = { customer_id: f.customer_id, staff_id: f.staff_id, closed_by: f.closed_by, date: f.date, rate: f.rate, notes: f.notes, lines: lines, draft: !!OR.editing.draft,
     preorder: !!OR.editing.pre, deposit_ngn: f.deposit_ngn, preorder_id: OR.editing.preorder_id || '' };
   if (S.user.role === 'Boss') { p.factory_rate = f.factory_rate; p.price_b = f.price_b || ''; p.price_c = f.price_c || ''; p.discount_ngn = f.disc_mode === 'ngn' ? (Number(f.disc) || 0) : ''; p.discount_usd = f.disc_mode === 'usd' ? (Number(f.disc) || 0) : ''; }
   var call = OR.editing.id ? api('apiOrderUpdate', OR.editing.id, p) : api('apiOrderCreate', p);
@@ -2402,8 +2431,8 @@ function homeStockCard(){
 /* ----- home card ----- */
 function homeOrdersCard(){
   if (S.user.role === 'Sales') return;
-  cached('apiOrders', ['all'], function(d){
-    OR.list = d; var el = $('homeorders'); if (!el) return;
+  cached('apiOrders', ['all'], function(d, old){
+    OR.list = d; if (!old) orderPrefetch(d); var el = $('homeorders'); if (!el) return;
     var wh = S.user.role === 'Warehouse';
     var pend = d.orders.filter(function(o){ return o.status === 'Pending' && (!wh || (!o.released && !o.packed && !/^R\d/.test(String(o.no)))); })
       .concat(wh ? [] : (d.drafts || []).filter(function(o){ return o.proposed; }));
@@ -3133,7 +3162,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '71';
+var APP_V = '72';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
