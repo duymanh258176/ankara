@@ -421,6 +421,20 @@ var VI = {
   "Cancel": "Huỷ",
   "Attendance": "Chấm công",
   "Extra pay": "Thu nhập thêm",
+  "Staff salary": "Lương nhân viên",
+  "My salary": "Lương của tôi",
+  "💰 Staff salary": "💰 Lương nhân viên",
+  "💰 My salary": "💰 Lương của tôi",
+  "Salary a month (₦). Change it here when someone gets a raise – staff see their own salary in the app.": "Lương mỗi tháng (₦). Tăng lương thì sửa ở đây – nhân viên xem được lương của mình trên app.",
+  "Salary a month": "Lương mỗi tháng",
+  "Extra this month": "Thu nhập thêm tháng này",
+  "Total this month": "Tổng tháng này",
+  "Commission, KPI bonus and attendance bonus are on top of the salary.": "Hoa hồng, thưởng KPI và thưởng chuyên cần được cộng thêm ngoài lương.",
+  "The monthly task bonus is on top of the salary.": "Thưởng nhiệm vụ tháng được cộng thêm ngoài lương.",
+  "Not set yet": "Chưa đặt",
+  "🧾 Salary": "🧾 Lương",
+  "Total with salary": "Tổng cả lương",
+  "My salary a month": "Lương tháng của tôi",
   "⏰ Attendance": "⏰ Chấm công",
   "💵 Extra pay": "💵 Thu nhập thêm",
   "💵 My extra pay": "💵 Thu nhập thêm của tôi",
@@ -1165,7 +1179,7 @@ function drawWT(){
   var h = '<div class="card"><h3>🎯 ' + (boss ? 'Advice tasks' : 'My target') + (boss ? '<button class="btn sm green" onclick="wtNew()">+ New task</button>' : '') + '</h3>' +
     '<div class="row" style="justify-content:space-between"><button class="btn sec sm" onclick="WT.month=monthAdd(WT.month,-1);renderWT()">‹</button><b>' + monthName(d.month) + '</b><button class="btn sec sm" onclick="WT.month=monthAdd(WT.month,1);renderWT()">›</button></div></div>';
   d.advice.forEach(function(a){
-    h += '<div class="card">' + (boss ? '<h3>👤 ' + esc(a.name) + '</h3>' : '') + wtSum(a) +
+    h += '<div class="card">' + (boss ? '<h3>👤 ' + esc(a.name) + '</h3>' : '') + wtSum(a) + (!boss && a.salary ? '<div class="muted" style="margin-top:6px">🧾 <span>My salary a month</span>: <b>' + ngn(a.salary) + '</b></div>' : '') +
       (boss ? '<div class="row" style="gap:6px;margin-top:8px;align-items:center"><span class="muted">Monthly bonus ₦</span><input id="wtb_' + a.staff_id + '" type="number" inputmode="numeric" value="' + (a.bonus || '') + '" style="flex:1;min-width:0"><button class="btn sm" onclick="wtBonus(\'' + a.staff_id + '\')">Save</button></div>' : '') + '</div>';
   });
   var groups = [['Reported', boss ? 'To check' : 'Waiting for Boss'], ['Open', 'To do'], ['Done', 'Done']];
@@ -1797,6 +1811,43 @@ function atMark(b, sid, day, st){
   api('apiAttMark', sid, day, st, $('atmn').value).then(function(d){ AT.data = d; closeModal(); toast('Saved'); drawAtt(); }).catch(function(e){ b.disabled = false; toast(e.message || String(e), 4000); });
 }
 
+/* Boss 18/12: staff salary – Boss edits, staff see their own (with this month's extra pay) */
+var SL = { list: null };
+function renderSalary(){
+  var boss = S.user.role === 'Boss';
+  if (!SL.list) $('app').innerHTML = '<div class="loading">Loading…</div>'; else drawSalary();
+  cached('apiSalaries', [], function(l){ SL.list = l; if (S.tab === 'salary') drawSalary(); })
+    .catch(function(e){ if (!SL.list) $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+  if (!boss) {
+    var m = lagosToday().slice(0, 7), done = function(x){ SL.extra = x; if (S.tab === 'salary' && SL.list) drawSalary(); };
+    if (S.user.role === 'Sales') cached('apiEarnings', [m], function(d){ done(d.staff[0] ? d.staff[0].total : 0); }).catch(function(){});
+    else if (S.user.role === 'Warehouse') api('apiWTasks', m).then(function(d){ done(d.advice[0] ? d.advice[0].earned : 0); }).catch(function(){});
+  }
+}
+function drawSalary(){
+  var boss = S.user.role === 'Boss', l = SL.list || [], h;
+  if (boss) {
+    h = '<div class="card"><h3>💰 Staff salary</h3><div class="muted">Salary a month (₦). Change it here when someone gets a raise – staff see their own salary in the app.</div>' +
+      '<table class="led" style="margin-top:8px">' + l.map(function(s){
+        return '<tr><td><b>' + esc(s.name) + '</b><div class="muted">' + esc(s.role) + '</div></td><td class="n"><div class="row" style="gap:6px;justify-content:flex-end;align-items:center">' +
+          '<input id="sal_' + s.staff_id + '" type="number" inputmode="numeric" value="' + (s.salary || '') + '" style="width:110px">' +
+          '<button class="btn sm" onclick="salSave(this,\'' + s.staff_id + '\')">Save</button></div></td></tr>';
+      }).join('') + '<tr><td><b>Total</b></td><td class="n"><b>' + ngn(l.reduce(function(a, s){ return a + (s.salary || 0); }, 0)) + '</b></td></tr></table></div>';
+  } else {
+    var me = l[0] || { salary: 0 }, ex = SL.extra;
+    h = '<div class="card"><h3>💰 My salary</h3><table class="led">' +
+      '<tr><td><span>Salary a month</span></td><td class="n"><b>' + (me.salary ? ngn(me.salary) : '<span class="muted">Not set yet</span>') + '</b></td></tr>' +
+      (ex != null ? '<tr><td><span>Extra this month</span></td><td class="n">' + ngn(ex) + '</td></tr><tr><td><b>Total this month</b></td><td class="n"><b>' + ngn((me.salary || 0) + ex) + '</b></td></tr>' : '') + '</table>' +
+      '<div class="muted" style="margin-top:6px">' + (S.user.role === 'Warehouse' ? 'The monthly task bonus is on top of the salary.' : 'Commission, KPI bonus and attendance bonus are on top of the salary.') + '</div>' +
+      (S.user.role === 'Sales' ? '<div style="margin-top:8px"><button class="btn sec sm" onclick="go(\'earn\')">💸 <span>Extra pay</span> ›</button></div>' : S.user.role === 'Warehouse' ? '<div style="margin-top:8px"><button class="btn sec sm" onclick="go(\'target\')">🎯 <span>My target</span> ›</button></div>' : '') + '</div>';
+  }
+  $('app').innerHTML = h;
+}
+function salSave(b, sid){
+  var v = $('sal_' + sid).value; if (v === '' || +v < 0) { toast('Enter the salary'); return; }
+  b.disabled = true;
+  api('apiSalarySet', sid, +v).then(function(l){ SL.list = l; toast('Saved'); drawSalary(); }).catch(function(e){ b.disabled = false; toast(e.message || String(e), 4000); });
+}
 function renderEarn(){
   ER.month = ER.month || lagosToday().slice(0, 7);
   $('app').innerHTML = '<div class="loading">Loading…</div>';
@@ -1811,7 +1862,8 @@ function erCard(g, boss){
     '<tr><td>🎯 <span>KPI bonus</span></td><td class="n">' + ngn(g.kpi_bonus) + '</td></tr>' +
     '<tr><td>⏰ <span>Attendance bonus</span></td><td class="n">' + (a.reached ? ngn(g.att_bonus) + (a.final ? '' : ' <span class="muted">(on track)</span>') : ngn(0)) + '</td></tr>' +
     (g.att_fine ? '<tr><td>💸 <span>Attendance fine</span></td><td class="n red">−' + ngn(g.att_fine) + '</td></tr>' : '') +
-    '<tr><td><b>Total extra (besides salary)</b></td><td class="n"><b>' + ngn(g.total) + '</b></td></tr></table>';
+    '<tr><td><b>Total extra (besides salary)</b></td><td class="n"><b>' + ngn(g.total) + '</b></td></tr>' +
+    (g.salary ? '<tr><td>🧾 <span>Salary</span></td><td class="n">' + ngn(g.salary) + '</td></tr><tr><td><b>Total with salary</b></td><td class="n"><b>' + ngn(g.salary + g.total) + '</b></td></tr>' : '') + '</table>';
   if (c.active && c.unpaid_orders > 0) tips.push('💰 <span>Collect the unpaid orders → up to</span> ' + ngn(c.unpaid_orders) + ' <span>more commission</span>');
   if (c.active && c.to_kpi > 0 && ER.data.month === ER.data.today.slice(0, 7)) tips.push('💰 ' + c.to_kpi + ' <span>more pieces to pass the free KPI pieces</span> (' + c.threshold + ')');
   g.kpis.forEach(function(k){
@@ -2621,10 +2673,10 @@ function go(t){
   S.tab = t; S.viewCid = null;
   if (t !== 'chat') { chatStop(); chatFill(false); }
   var whNav = S.user.role === 'Warehouse' && (t === 'stockin' || t === 'target');
-  var navT = whNav ? t : t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|ship|wigs|target)$/.test(t) ? 'more' : t;
+  var navT = whNav ? t : t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|salary|ship|wigs|target)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
-  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, ship: renderShip, wigs: renderWigs, target: renderWT})[t]();
+  ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, salary: renderSalary, ship: renderShip, wigs: renderWigs, target: renderWT})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
 }
@@ -3162,7 +3214,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '72';
+var APP_V = '73';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -3185,6 +3237,7 @@ function moreLinks(){
     '<button onclick="go(\'samples\')">📦<span>Samples</span></button>' +
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'comm\')">💰<span>Commission</span></button>') +
     (S.user.role === 'Warehouse' ? '' : '<button onclick="go(\'att\')">⏰<span>Attendance</span></button><button onclick="go(\'earn\')">💸<span>Extra pay</span></button>') +
+    '<button onclick="go(\'salary\')">💰<span>' + (boss ? 'Staff salary' : 'My salary') + '</span></button>' +
     '<button onclick="go(\'receipts\')">💵<span>Receipts' + (boss && S.boot.summary && S.boot.summary.pendingReceipts ? ' (' + S.boot.summary.pendingReceipts + ')' : '') + '</span></button>' +
     (boss ? '<button onclick="go(\'stockin\')">📥<span>Stock in</span></button>' : '') + (boss || S.user.role === 'Warehouse' ? '<button onclick="go(\'ship\')">🚚<span>Factory shipments</span></button>' : '') +
     (boss ? '<button onclick="go(\'prices\')">🏷<span>Price lists</span></button><button onclick="go(\'wigs\')">👑<span>Wig models</span></button>' : '') +
