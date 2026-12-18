@@ -243,6 +243,7 @@ function cached(fn, args, cb){
 /* ---------------- language (Boss only) + date/time format ---------------- */
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
+  "Making the new round… (about 30 seconds)": "Đang tạo đợt giá… (khoảng 30 giây)",
   "Waiting for Boss": "Chờ anh chốt",
   "Sent to Boss": "Đã gửi sếp",
   "packed": "đã soạn",
@@ -2505,7 +2506,7 @@ function prNewRound(){
     '<label>Name</label><input id="prn" placeholder="e.g. Giá 01/2027"><label>From</label>' + dateBox('prd', new Date().toISOString().slice(0, 10), '') +
     '<div style="height:12px"></div><button class="btn full" onclick="prNewSave(this)">Make round</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
 }
-function prNewSave(btn){ btn.disabled = true; api('apiPriceRound', $('prn').value, $('prd').value).then(function(d){ closeModal(); PE.d = d; PE.round = d.latest; toast('New round made'); drawPrices(); }, function(){ btn.disabled = false; }); }
+function prNewSave(btn){ btn.disabled = true; btn.textContent = 'Making the new round… (about 30 seconds)'; api('apiPriceRound', $('prn').value, $('prd').value).then(function(d){ closeModal(); PE.d = d; PE.round = d.latest; toast('New round made'); drawPrices(); }, function(){ btn.disabled = false; }); }
 function prApplyAll(){
   var r = PE.d.rounds.filter(function(x){ return x.round_id === PE.round; })[0] || {};
   modal('<h3>Use "' + esc(r.name) + '" for all customers?</h3><div class="muted">Bundles and closures / frontals of every customer move to this round. You can still move single customers back.</div>' +
@@ -2854,7 +2855,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '64';
+var APP_V = '65';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
