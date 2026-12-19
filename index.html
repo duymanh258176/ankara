@@ -545,7 +545,7 @@ var VI = {
   'No Single Donor straight hair in stock.': 'Hết hàng thẳng Single Donor.', 'No Baby Thin straight hair in stock.': 'Hết hàng thẳng Baby Thin.', 'Language': 'Ngôn ngữ', 'Show colour stock': 'Hiện hàng màu', 'Off': 'Tắt', 'On': 'Bật',
   'Off: everyone (you and staff) sees natural black only. On: everyone also sees colour stock.': 'Tắt: cả anh và nhân viên chỉ thấy hàng đen. Bật: tất cả mọi người thấy cả hàng màu.',
   'Everyone now sees colour stock': 'Mọi người đã thấy hàng màu', 'Natural black only for everyone': 'Mọi người chỉ thấy hàng đen', 'Exact full name': 'Tên đầy đủ chính xác',
-  'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Own prices': 'Giá riêng', 'Only for this customer. Empty = the normal price list.': 'Chỉ cho khách này. Không có = theo bảng giá thường.', 'Item': 'Mặt hàng', 'Own': 'Giá riêng', 'List': 'Bảng giá', 'Own price ($)': 'Giá riêng ($)', 'Save own price': 'Lưu giá riêng', 'Enter the price': 'Nhập giá',
+  'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Discount': 'Giảm giá', 'Lowers the debt like a payment, but no money comes in (not in thu chi, not counted as collected).': 'Trừ vào nợ như khách trả, nhưng không phải tiền vào (không vào thu chi, không tính là thu nợ).', 'Amount (₦)': 'Số tiền (₦)', 'Save discount': 'Lưu giảm giá', 'Removed': 'Đã xoá', 'Own prices': 'Giá riêng', 'Only for this customer. Empty = the normal price list.': 'Chỉ cho khách này. Không có = theo bảng giá thường.', 'Item': 'Mặt hàng', 'Own': 'Giá riêng', 'List': 'Bảng giá', 'Own price ($)': 'Giá riêng ($)', 'Save own price': 'Lưu giá riêng', 'Enter the price': 'Nhập giá',
   'Apply to ticked customers': 'Áp dụng cho khách đã chọn', 'These customers have own prices': 'Những khách này có giá riêng', 'Please check their own prices for the new round.': 'Đề nghị sửa lại giá riêng theo bảng giá mới.',
   'Bundles and closures / frontals of every ticked customer move to this round. Untick the customers who keep their price round.': 'Bundle và closure / frontal của các khách được chọn chuyển sang đợt giá này. Bỏ chọn những khách giữ đợt giá cũ.', 'Name (as in the order book)': 'Tên (như trong file sổ)', 'Enter the customer name': 'Nhập tên khách', 'Changing the name everywhere…': 'Đang đổi tên ở mọi nơi…',
   'Changing it also changes the order book, the stock file and the lists. The old name is kept in Other names.': 'Đổi tên ở đây sẽ đổi luôn trong file sổ, file xuất nhập tồn và các danh sách. Tên cũ được giữ trong Tên khác.', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
@@ -2909,6 +2909,24 @@ function cpOwnSend(it, price, b){
 }
 function cpOwnAdd(b){ var it = (S.cur.ownItems || [])[+$('cpoi').value], v = $('cpop').value; if (!it || !(Number(v) > 0)) { toast('Enter the price'); return; } cpOwnSend(it, v, b); }
 function cpOwnDel(i, b){ var it = (S.cur.own || [])[i]; if (it) cpOwnSend(it, '', b); }
+/* Boss 19/12: discount a customer asks for when paying – lowers the debt, but it is no money in */
+function custDisc(){
+  var c = S.cur.customer;
+  modal('<h3>' + 'Discount' + ' – ' + esc(c.display_name) + '</h3><div class="muted">' + 'Lowers the debt like a payment, but no money comes in (not in thu chi, not counted as collected).' + '</div>' +
+    '<label>' + 'Amount (₦)' + '</label><input id="dca" type="number" inputmode="numeric">' +
+    '<label>' + 'Date' + '</label>' + dateBox('dcd', today(), '') +
+    '<label>' + 'Note' + '</label><input id="dcn" maxlength="200">' +
+    '<div style="height:12px"></div><button class="btn full" onclick="custDiscSave(this)">' + 'Save discount' + '</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function custDiscSave(b){
+  var a = Number($('dca').value); if (!(a > 0)) { toast('Enter the amount'); return; }
+  b.disabled = true; var cid = S.cur.customer.customer_id;
+  api('apiCustDiscount', cid, a, $('dcd').value, $('dcn').value).then(function(d){ closeModal(); toast('Saved'); if (typeof cacheClear === 'function') try { cacheClear(); } catch (e) {} if (S.cur && S.cur.customer.customer_id === cid) drawCustomer(d); }, function(){ b.disabled = false; });
+}
+function custDiscDel(pid){
+  if (!confirm(S.lang === 'vi' ? 'Xoá khoản giảm giá này?' : 'Remove this discount?')) return;
+  api('apiCustDiscount', '', 0, '', '', pid).then(function(d){ toast('Removed'); if (typeof cacheClear === 'function') try { cacheClear(); } catch (e) {} drawCustomer(d); });
+}
 function custPriceSave(b){
   if (b) b.disabled = true;
   var cid = S.cur.customer.customer_id;
@@ -3065,7 +3083,7 @@ function drawCustomer(d){
     '<div class="muted">Goods ' + ngn(d.totals.orders) + (d.totals.returned ? ' · <span>Returned</span> ' + ngn(d.totals.returned) : '') + ' · Paid ' + ngn(d.totals.paid) + (d.days_overdue != null ? ' · oldest unpaid ' + d.days_overdue + ' days' : '') +
     (d.balance_usd && Math.abs(d.balance) > 1 ? ' · ≈ ' + usd(d.balance_usd) + ' at ₦' + nfmt(d.today_rate) : '') + '</div>';
   if (d.balance != null) h += '<div class="row" style="gap:8px;flex-wrap:wrap;margin-top:8px">' + (HIDE() ? '' : '<button class="btn sec sm" onclick="stmtAsk()">🧾 Statement</button>') +
-    (S.user.role === 'Boss' ? '<button class="btn sec sm" onclick="custPrice()">🏷 Price: ' + (c.price && c.price.set ? esc(PRT_VI[c.price.set.b.tier]) + ' · ' + esc(prName(c.price.set.b.round, d.rounds)) : '') + '</button><button class="btn sec sm" onclick="quoteAsk(\'' + c.customer_id + '\')">📄 Price quote</button>' : '') +
+    (S.user.role === 'Boss' ? '<button class="btn sec sm" onclick="custDisc()">➖ Discount</button>' : '') + (S.user.role === 'Boss' ? '<button class="btn sec sm" onclick="custPrice()">🏷 Price: ' + (c.price && c.price.set ? esc(PRT_VI[c.price.set.b.tier]) + ' · ' + esc(prName(c.price.set.b.round, d.rounds)) : '') + '</button><button class="btn sec sm" onclick="quoteAsk(\'' + c.customer_id + '\')">📄 Price quote</button>' : '') +
     (S.user.role === 'Boss' ? '<button class="btn sec sm" onclick="custUsd()">💵 ' + (d.usd ? 'Debt in $ – change' : 'Count debt in $') + '</button>' : '') + '</div>';
   h += '</div><div class="card"><h3>Customer info <button class="btn sec sm" onclick="editCustomer()">Edit info</button></h3>' +
     '<div class="k">Full name</div><div class="v">' + (esc(c.full_name) || '<span class="muted">–</span>') + '</div>' +
@@ -3083,6 +3101,7 @@ function drawCustomer(d){
       if (x.kind === 'Today') return;
       if (x.kind === 'To $') { h += '<tr><td>' + dmy(x.date) + '</td><td colspan="2"><b>' + 'Debt counted in $ from here' + '</b> · ₦' + nfmt(x.rate) + '/$</td><td class="n"><b>' + usd(x.balance_usd) + '</b><div class="muted">' + ngn(x.balance) + '</div></td></tr>'; return; }
       var item = x.kind === 'Order' ? '<a href="#" onclick="showOrder(\'' + x.order_id + '\',\'' + esc(x.ref) + '\');return false">Order ' + esc(x.ref) + '</a>'
+        : x.kind === 'Discount' ? '🏷 <span>Discount</span>' + (x.note ? '<div class="muted">' + esc(x.note) + '</div>' : '') + (bossU ? ' <button class="btn sec sm" style="padding:2px 8px" onclick="custDiscDel(\'' + x.ref + '\')">✕</button>' : '')
         : x.kind === 'Return' ? '<a href="#" onclick="showOrder(\'' + x.order_id + '\',\'' + esc(x.ref) + '\');return false">↩ <span>Return</span> ' + esc(x.ref) + '</a>' + (x.of ? ' <span class="muted">(<span>of order</span> ' + esc(x.of) + ')</span>' : '') + (x.items ? '<div class="muted">' + esc(x.items) + '</div>' : '') : esc(x.kind);
       var amt = x.debit ? '<span class="red">+' + ngn(x.debit) + '</span>' : '<span class="grn">−' + ngn(x.credit) + '</span>';
       if (x.balance_usd != null) {
@@ -3288,7 +3307,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '77';
+var APP_V = '78';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
