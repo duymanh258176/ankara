@@ -535,7 +535,8 @@ var VI = {
   'No Single Donor straight hair in stock.': 'Hết hàng thẳng Single Donor.', 'No Baby Thin straight hair in stock.': 'Hết hàng thẳng Baby Thin.', 'Language': 'Ngôn ngữ', 'Show colour stock': 'Hiện hàng màu', 'Off': 'Tắt', 'On': 'Bật',
   'Off: everyone (you and staff) sees natural black only. On: everyone also sees colour stock.': 'Tắt: cả anh và nhân viên chỉ thấy hàng đen. Bật: tất cả mọi người thấy cả hàng màu.',
   'Everyone now sees colour stock': 'Mọi người đã thấy hàng màu', 'Natural black only for everyone': 'Mọi người chỉ thấy hàng đen', 'Exact full name': 'Tên đầy đủ chính xác',
-  'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
+  'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Name (as in the order book)': 'Tên (như trong file sổ)', 'Enter the customer name': 'Nhập tên khách', 'Changing the name everywhere…': 'Đang đổi tên ở mọi nơi…',
+  'Changing it also changes the order book, the stock file and the lists. The old name is kept in Other names.': 'Đổi tên ở đây sẽ đổi luôn trong file sổ, file xuất nhập tồn và các danh sách. Tên cũ được giữ trong Tên khác.', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
   '🎂 Upcoming birthdays': '🎂 Sinh nhật sắp tới', 'Today': 'Hôm nay', 'Tomorrow': 'Ngày mai', 'Birthday': 'Ngày sinh', 'Home address': 'Địa chỉ nhà',
   'Google Maps link': 'Link Google Maps', 'Home location': 'Vị trí nhà', 'Open home in Maps': 'Mở nhà trên bản đồ', 'Open map link': 'Mở link bản đồ',
   '📍 Save my current location as their home': '📍 Lưu vị trí hiện tại làm nhà nhân viên',
@@ -570,7 +571,7 @@ var VI = {
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
-  [/^Newest round · (.+)$/, 'Đợt mới nhất · $1'],
+  [/^Newest round · (.+)$/, 'Đợt mới nhất · $1'], [/^Renamed to (.+)$/, 'Đã đổi tên thành $1'], [/^This name is already used by (.+)$/, 'Tên này đã có khách dùng: $1'],
   [/^(💸 )?Day off without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, e, a, b, c){ return (e || '') + 'Nghỉ không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return 'Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^💸 Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return '💸 Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
@@ -3114,11 +3115,13 @@ function payRateSave(pid){
 function editCustomer(){
   var c = S.cur.customer;
   modal('<h3>Edit ' + esc(c.display_name) + '</h3>' +
+    (S.user.role === 'Boss' ? '<label>Name (as in the order book)</label><input id="en" maxlength="60" value="' + esc(c.display_name) + '">' +
+      '<div class="muted">Changing it also changes the order book, the stock file and the lists. The old name is kept in Other names.</div>' : '') +
     '<label>Exact full name</label><input id="ef" value="' + esc(c.full_name) + '">' +
     '<label>Other names (comma separated)</label><input id="eo" value="' + esc(c.other_names) + '">' +
     '<label>Phone</label><input id="ep" type="tel" value="' + esc(c.phone) + '">' +
     '<label>WhatsApp</label><input id="ew" type="tel" value="' + esc(c.whatsapp) + '">' +
-    '<div style="height:12px"></div><button class="btn full" onclick="saveCustomer()">Save</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+    '<div style="height:12px"></div><button class="btn full" onclick="saveCustomer(this)">Save</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
 }
 /* Boss 18/12: new customer (Boss only) */
 function custNew(){
@@ -3144,9 +3147,17 @@ function custNewSave(b){
   api('apiCustomerCreate', p).then(function(d){ closeModal(); S.customers = null; if (typeof cacheClear === 'function') try { cacheClear(); } catch (e) {} toast('Customer ' + d.customer.display_name + ' added'); go('customers'); setTimeout(function(){ openCustomer(d.customer.customer_id); }, 300); },
     function(){ b.disabled = false; });
 }
-function saveCustomer(){
+function saveCustomer(b){
+  var cid = S.cur.customer.customer_id, nn = $('en') ? $('en').value.trim().replace(/\s+/g, ' ') : '', old = S.cur.customer.display_name;
   var p = { full_name: $('ef').value, other_names: $('eo').value, phone: $('ep').value, whatsapp: $('ew').value };
-  api('apiUpdateCustomer', S.cur.customer.customer_id, p).then(function(d){ closeModal(); S.customers = null; toast('Saved'); drawCustomer(d); });
+  if ($('en') && !nn) { toast('Enter the customer name'); return; }
+  if (b) b.disabled = true;
+  api('apiUpdateCustomer', cid, p).then(function(d){
+    if (!nn || nn === old) return d;
+    toast('Changing the name everywhere…', 20000);
+    return api('apiCustomerRename', cid, nn);
+  }).then(function(d){ closeModal(); S.customers = null; if (typeof cacheClear === 'function') try { cacheClear(); } catch (e) {} toast(nn && nn !== old ? 'Renamed to ' + nn : 'Saved'); drawCustomer(d); },
+    function(){ if (b) b.disabled = false; });
 }
 function saveLocation(){
   if (!navigator.geolocation) { toast('GPS not available on this phone'); return; }
@@ -3226,7 +3237,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '74';
+var APP_V = '75';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
