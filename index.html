@@ -266,6 +266,7 @@ function cached(fn, args, cb){
 function dmyt(s){ if (!s) return ''; var m = String(s).match(/^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2}))?/); return m ? m[3] + '/' + m[2] + '/' + m[1] + (m[4] ? ' ' + m[4] + ':' + m[5] : '') : s; }
 var VI = {
   "no factory price": "chưa có giá xưởng",
+  "Factory price in use for orders (one round for every customer).": "Giá xưởng đang dùng cho đơn (một đợt cho mọi khách).",
   "🏭 Factory prices from": "🏭 Giá xưởng lấy theo đợt",
   "One factory price for every customer, whatever round he buys at. Only new orders.": "Một giá xưởng cho mọi khách, dù khách mua theo đợt giá nào. Chỉ áp cho đơn mới.",
   "Repeat": "Lặp lại",
@@ -2960,13 +2961,17 @@ function quoteAsk(cid){
   }
   modal('<h3>Price quote</h3>' +
     '<label>Products</label><div class="tabs" id="qk" style="margin:0">' + [['b', 'Bundles'], ['c', 'Closures & frontals']].map(function(x, i){ return '<button class="' + (i ? '' : 'on') + '" data-k="' + x[0] + '" onclick="quoteKind(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
-    (boss ? '<label>Price for</label><select id="qt">' + ['Normal', 'Medium', 'Big'].map(function(t){ return '<option value="' + t + '"' + (set && set.b.tier === t ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>' +
-      '<label>Price round</label><select id="qr">' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + ((set ? set.b.round : PE.round || (rounds[0] || {}).round_id) === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>' : '<div class="muted">Newest floor price list.</div>') +
+    (boss ? '<label>Price for</label><select id="qt" onchange="qkTier()">' + ['Normal', 'Medium', 'Big', 'Factory'].map(function(t){ return '<option value="' + t + '"' + (set && set.b.tier === t ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>' +
+      '<label>Price round</label><select id="qr">' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + ((set ? set.b.round : PE.round || (rounds[0] || {}).round_id) === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>' +
+      '<div class="muted" id="qrn" style="display:none">Factory price in use for orders (one round for every customer).</div>' : '<div class="muted">Newest floor price list.</div>') +
     '<label>Quality</label>' + grades.map(function(g, i){ return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" class="qg" value="' + g + '"' + (i === 0 ? ' checked' : '') + ' style="width:auto"> ' + g + '</label>'; }).join('') +
     (boss ? '<label>Valid from (optional – for a price change)</label>' + dateBox('qf', '', '') : '') +
     '<input type="hidden" id="qc" value="' + esc(cid ? S.cur.customer.display_name : '') + '">' +
     '<div style="height:12px"></div><button class="btn full" onclick="quoteMake(this)">Make price list</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  qkTier();
 }
+/* Boss 19/12: "Giá xưởng" = the factory price orders use (one round for every customer) – the round box does not apply then */
+function qkTier(){ var f = !!($('qt') && $('qt').value === 'Factory'); if ($('qr')) $('qr').disabled = f; if ($('qrn')) $('qrn').style.display = f ? '' : 'none'; }
 var QK = { k: 'b', set: null };
 /** Boss 17/12: bundles and closures / frontals are separate price lists (most customers only ask for bundles). */
 function quoteKind(k){
@@ -2974,6 +2979,7 @@ function quoteKind(k){
   Array.prototype.forEach.call(document.querySelectorAll('#qk button'), function(b){ b.className = b.getAttribute('data-k') === k ? 'on' : ''; });
   var st = QK.set && QK.set[k];   // the customer's own setting for that kind
   if (st) { if ($('qt')) $('qt').value = st.tier; if ($('qr') && st.round) $('qr').value = st.round; }
+  qkTier();
 }
 function quoteMake(btn){
   var gs = Array.prototype.filter.call(document.querySelectorAll('.qg'), function(x){ return x.checked; }).map(function(x){ return x.value; });
@@ -3105,7 +3111,6 @@ function drawCustomer(d){
     '<div class="k">Staff</div><div class="v">' + esc(c.staff_name) + '</div>' +
     '<div class="k">Shop location</div><div class="v">' + (c.shop_lat ? '<a target="_blank" href="https://maps.google.com/?q=' + c.shop_lat + ',' + c.shop_lng + '">Open in Maps</a> <span class="muted">saved ' + esc(dmyt(c.location_saved_at)) + '</span>' : (c.map_link ? '<a target="_blank" href="' + esc(c.map_link) + '">Map link</a>' : '<span class="muted">Not saved</span>')) + '</div>' +
     '<button class="btn full" onclick="saveLocation()">📍 Save shop location (stand at the shop)</button>';
-  if (c.factory_tier) h += '<div class="muted" style="margin-top:10px">Price: ' + esc(c.sale_price_mode) + ' · Factory tier: ' + esc(c.factory_tier) + '</div>';
   h += '</div>';
   if (d.ledger) {
     h += '<div class="card"><h3>History</h3><table class="led"><tr><th>Date</th><th>Item</th><th class="n">Amount</th><th class="n">Debt</th></tr>';
@@ -3320,7 +3325,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '81';
+var APP_V = '82';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
