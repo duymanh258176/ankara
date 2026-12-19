@@ -535,7 +535,9 @@ var VI = {
   'No Single Donor straight hair in stock.': 'Hết hàng thẳng Single Donor.', 'No Baby Thin straight hair in stock.': 'Hết hàng thẳng Baby Thin.', 'Language': 'Ngôn ngữ', 'Show colour stock': 'Hiện hàng màu', 'Off': 'Tắt', 'On': 'Bật',
   'Off: everyone (you and staff) sees natural black only. On: everyone also sees colour stock.': 'Tắt: cả anh và nhân viên chỉ thấy hàng đen. Bật: tất cả mọi người thấy cả hàng màu.',
   'Everyone now sees colour stock': 'Mọi người đã thấy hàng màu', 'Natural black only for everyone': 'Mọi người chỉ thấy hàng đen', 'Exact full name': 'Tên đầy đủ chính xác',
-  'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Name (as in the order book)': 'Tên (như trong file sổ)', 'Enter the customer name': 'Nhập tên khách', 'Changing the name everywhere…': 'Đang đổi tên ở mọi nơi…',
+  'Other names (comma separated)': 'Tên khác (cách nhau dấu phẩy)', 'Own prices': 'Giá riêng', 'Only for this customer. Empty = the normal price list.': 'Chỉ cho khách này. Không có = theo bảng giá thường.', 'Item': 'Mặt hàng', 'Own': 'Giá riêng', 'List': 'Bảng giá', 'Own price ($)': 'Giá riêng ($)', 'Save own price': 'Lưu giá riêng', 'Enter the price': 'Nhập giá',
+  'Apply to ticked customers': 'Áp dụng cho khách đã chọn', 'These customers have own prices': 'Những khách này có giá riêng', 'Please check their own prices for the new round.': 'Đề nghị sửa lại giá riêng theo bảng giá mới.',
+  'Bundles and closures / frontals of every ticked customer move to this round. Untick the customers who keep their price round.': 'Bundle và closure / frontal của các khách được chọn chuyển sang đợt giá này. Bỏ chọn những khách giữ đợt giá cũ.', 'Name (as in the order book)': 'Tên (như trong file sổ)', 'Enter the customer name': 'Nhập tên khách', 'Changing the name everywhere…': 'Đang đổi tên ở mọi nơi…',
   'Changing it also changes the order book, the stock file and the lists. The old name is kept in Other names.': 'Đổi tên ở đây sẽ đổi luôn trong file sổ, file xuất nhập tồn và các danh sách. Tên cũ được giữ trong Tên khác.', 'Phone': 'SĐT', 'Done': 'Xong', 'Saved': 'Đã lưu',
   '🎂 Upcoming birthdays': '🎂 Sinh nhật sắp tới', 'Today': 'Hôm nay', 'Tomorrow': 'Ngày mai', 'Birthday': 'Ngày sinh', 'Home address': 'Địa chỉ nhà',
   'Google Maps link': 'Link Google Maps', 'Home location': 'Vị trí nhà', 'Open home in Maps': 'Mở nhà trên bản đồ', 'Open map link': 'Mở link bản đồ',
@@ -2838,32 +2840,67 @@ function prFactRound(sel){
 }
 function prNewSave(btn){ btn.disabled = true; btn.textContent = 'Making the new round… (about 30 seconds)'; api('apiPriceRound', $('prn').value, $('prd').value).then(function(d){ closeModal(); PE.d = d; PE.round = d.latest; toast('New round made'); drawPrices(); }, function(){ btn.disabled = false; }); }
 function prApplyAll(){
-  var r = PE.d.rounds.filter(function(x){ return x.round_id === PE.round; })[0] || {};
-  modal('<h3>Use "' + esc(r.name) + '" for all customers?</h3><div class="muted">Bundles and closures / frontals of every customer move to this round. You can still move single customers back.</div>' +
-    '<div style="height:12px"></div><button class="btn full" onclick="api(\'apiPriceApplyAll\', PE.round).then(function(d){ closeModal(); PE.d = d; toast(\'Done\'); drawPrices(); })">Yes, all customers</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  var r = PE.d.rounds.filter(function(x){ return x.round_id === PE.round; })[0] || {}, cs = (PE.d.customers || []).slice().sort(function(a, b){ return String(a.name).localeCompare(String(b.name)); });
+  modal('<h3>Use "' + esc(r.name) + '" for all customers?</h3><div class="muted">Bundles and closures / frontals of every ticked customer move to this round. Untick the customers who keep their price round.</div>' +
+    '<div style="max-height:45vh;overflow:auto;margin-top:8px">' + cs.map(function(c){ return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" class="paa" value="' + c.customer_id + '" checked style="width:auto"> ' + esc(c.name) + '</label>'; }).join('') + '</div>' +
+    '<div style="height:12px"></div><button class="btn full" onclick="prApplyGo(this)">Apply to ticked customers</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+function prApplyGo(b){
+  var skip = Array.prototype.slice.call(document.querySelectorAll('.paa')).filter(function(x){ return !x.checked; }).map(function(x){ return x.value; });
+  b.disabled = true;
+  api('apiPriceApplyAll', PE.round, skip).then(function(d){
+    closeModal(); PE.d = d; toast('Done'); drawPrices();
+    var w = d.own_warn || [];   // Boss 19/12: customers with own prices – he checks them after the new round
+    if (w.length) modal('<h3>' + 'These customers have own prices' + '</h3><div class="muted">' + 'Please check their own prices for the new round.' + '</div>' +
+      w.map(function(x){ return '<div class="it" onclick="closeModal(); openCustomer(\'' + x.customer_id + '\')"><b>' + esc(x.name) + '</b><span class="muted"> · ' + x.n + '</span></div>'; }).join('') +
+      '<div style="height:12px"></div><button class="btn sec full" onclick="closeModal()">OK</button>');
+  }, function(){ b.disabled = false; });
 }
 /* customer's price setting (Boss) */
 function custPrice(){
   var c = S.cur.customer, p = c.price || {}, rounds = S.cur.rounds || [];
-  if (!rounds.length || !c.price) {   // Boss 19/12: the page may be an older copy without the rounds – fetch just the price setting
+  if (!rounds.length || !c.price || !S.cur.ownFresh) {   // Boss 19/12: always fetch the light price info (own prices must be fresh)
     modal('<div class="loading">Loading…</div>');
     var cid = c.customer_id;
-    api('apiCustPriceInfo', cid).then(function(x){ if (!S.cur || S.cur.customer.customer_id !== cid) return; S.cur.customer.price = x.price; S.cur.rounds = x.rounds; if ((x.rounds || []).length) custPrice(); else closeModal(); }, function(){ closeModal(); });
+    api('apiCustPriceInfo', cid).then(function(x){ if (!S.cur || S.cur.customer.customer_id !== cid) return; cpTake(x); if ((x.rounds || []).length) custPrice(); else closeModal(); }, function(){ closeModal(); });
     return;
   }
+  S.cur.ownFresh = false;
   var tsel = function(id, v, same){ return '<select id="' + id + '">' + (same ? '<option value="">Same as bundles</option>' : '') + ['Normal', 'Medium', 'Big'].map(function(t){ return '<option value="' + (same || t !== 'Normal' ? t : '') + '"' + ((v || (same ? '' : '')) === t || (!same && !v && t === 'Normal') ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>'; };
   var rsel = function(id, v, same){ return '<select id="' + id + '"><option value="">' + (same ? 'Same as bundles' : 'Newest round') + (same || !rounds[0] ? '' : ' · ' + esc(rounds[0].name)) + '</option>' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + (v === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>'; };
   modal('<h3>Price – ' + esc(c.display_name) + '</h3><div class="muted">Only you can change this. Staff orders use it by themselves.</div>' +
     '<label>Bundles</label>' + tsel('cpbt', p.pb_tier) + rsel('cpbr', p.pb_round) +
     '<label>Closures / frontals</label>' + tsel('cpct', p.pc_tier, 1) + rsel('cpcr', p.pc_round, 1) +
-    '<div style="height:12px"></div><button class="btn full" onclick="custPriceSave(this)">Save</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+    '<div style="height:12px"></div><button class="btn full" onclick="custPriceSave(this)">Save</button>' +
+    cpOwnHtml() +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
 }
+/* Boss 19/12: own prices for one customer – they beat the tier price for that item (orders, book, quotes in the order form) */
+function cpTake(x){ S.cur.customer.price = x.price; S.cur.rounds = x.rounds; S.cur.own = x.own || []; S.cur.ownItems = x.items || []; S.cur.ownFresh = true; }
+function cpLabel(x){ return x.grade + ' ' + (x.type === 'Bundle' ? 'Bundle' : x.lace_size) + ' ' + x.length + '"'; }
+function cpOwnHtml(){
+  var own = S.cur.own || [], items = S.cur.ownItems || [];
+  return '<div style="height:14px"></div><h3 style="margin:0">' + 'Own prices' + '</h3><div class="muted">' + 'Only for this customer. Empty = the normal price list.' + '</div>' +
+    (own.length ? '<table style="width:100%;margin-top:6px;border-collapse:collapse"><tr><th style="text-align:left">' + 'Item' + '</th><th>' + 'Own' + '</th><th>' + 'List' + '</th><th></th></tr>' +
+      own.map(function(x, i){ return '<tr><td>' + esc(cpLabel(x)) + '</td><td style="text-align:center"><b>' + usd(x.price) + '</b></td><td style="text-align:center" class="muted">' + usd(x.tier_price) + '</td><td style="text-align:right"><button class="btn sec" style="padding:4px 10px" onclick="cpOwnDel(' + i + ', this)">✕</button></td></tr>'; }).join('') + '</table>' : '') +
+    '<label>' + 'Item' + '</label><select id="cpoi">' + items.map(function(x, i){ return '<option value="' + i + '">' + esc(cpLabel(x)) + '</option>'; }).join('') + '</select>' +
+    '<label>' + 'Own price ($)' + '</label><input id="cpop" type="number" inputmode="decimal" step="0.5">' +
+    '<div style="height:8px"></div><button class="btn green full" onclick="cpOwnAdd(this)">' + 'Save own price' + '</button>';
+}
+function cpOwnSend(it, price, b){
+  var cid = S.cur.customer.customer_id; if (b) b.disabled = true;
+  api('apiCustOwnPrice', cid, { grade: it.grade, type: it.type, lace_size: it.lace_size, length: it.length }, price).then(function(x){
+    if (!S.cur || S.cur.customer.customer_id !== cid) return; cpTake(x); OR.prKey = null; toast('Saved'); custPrice();
+  }, function(){ if (b) b.disabled = false; });
+}
+function cpOwnAdd(b){ var it = (S.cur.ownItems || [])[+$('cpoi').value], v = $('cpop').value; if (!it || !(Number(v) > 0)) { toast('Enter the price'); return; } cpOwnSend(it, v, b); }
+function cpOwnDel(i, b){ var it = (S.cur.own || [])[i]; if (it) cpOwnSend(it, '', b); }
 function custPriceSave(b){
   if (b) b.disabled = true;
   var cid = S.cur.customer.customer_id;
   api('apiCustomerPrice', cid, $('cpbt').value, $('cpbr').value, $('cpct').value, $('cpcr').value).then(function(x){
     closeModal(); toast('Saved'); OR.prKey = null;
-    if (S.cur && S.cur.customer.customer_id === cid) { S.cur.customer.price = x.price; S.cur.rounds = x.rounds; drawCustomer(S.cur); }
+    if (S.cur && S.cur.customer.customer_id === cid) { cpTake(x); S.cur.ownFresh = false; drawCustomer(S.cur); }
   }, function(){ if (b) b.disabled = false; });
 }
 /* price quote for customers (image / PDF) */
@@ -3237,7 +3274,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '75';
+var APP_V = '76';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
