@@ -2664,8 +2664,12 @@ function warmCache(){
   else if (r === 'Sales') list = list.concat([['apiDebts', []], ['apiCustomers', []], ['apiOrders', ['all']], ['apiCommission', []], ['apiTasks', []], ['apiKpi', [m]], ['apiSamples', []]]);
   else if (r === 'Warehouse') list = list.concat([['apiOrders', ['all']], ['apiStockInList', []], ['apiCustomers', []]]);
   WARM.at = Date.now();
-  list.reduce(function(p, x){   // one at a time, so the screen Boss opens is never slowed down
-    return p.then(function(){ return rpcQuiet(x[0], x[1]).then(function(d){ cacheSet(cacheKey(x[0], x[1]), d); }, function(){}); });
+  // Boss 19/12 (speed): every trip to Google costs ~2 s before any work – the screens come 6 at a time in one trip (was one by one)
+  var chunks = []; for (var i = 0; i < list.length; i += 6) chunks.push(list.slice(i, i + 6));
+  chunks.reduce(function(p, ch){
+    return p.then(function(){ return rpcQuiet('apiMulti', [ch]).then(function(rs){
+      (rs || []).forEach(function(r, j){ if (r && r.ok) cacheSet(cacheKey(ch[j][0], ch[j][1]), r.result); });
+    }, function(){}); });
   }, Promise.resolve());
 }
 var WARM = { at: 0 };
@@ -3316,7 +3320,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '79';
+var APP_V = '80';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
