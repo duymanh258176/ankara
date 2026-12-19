@@ -2953,7 +2953,8 @@ function custPriceSave(b){
 function quoteAsk(cid){
   var boss = S.user.role === 'Boss', d = PE.d, rounds = (d && d.rounds) || (S.cur && S.cur.rounds) || QK.rounds || [], set = cid && S.cur && S.cur.customer.price ? S.cur.customer.price.set : null;
   var grades = ['SD', 'SDD', 'Single Donor', 'Baby Thin'];
-  QK.set = set; QK.k = 'b';
+  QK.set = set; QK.k = 'b'; QK.cid = cid || '';
+  var ownN = boss && cid && set && set.own ? Object.keys(set.own).length : 0;   // Boss 19/12: the customer's own prices go on the list
   if (boss && !rounds.length) {   // Boss 18/12: opened from a page that has not loaded the price rounds yet → load them first
     modal('<div class="loading">Loading…</div>');
     api('apiPriceFor', '').then(function(x){ QK.rounds = x.rounds || []; if (QK.rounds.length) quoteAsk(cid); else closeModal(); }, function(){ closeModal(); });
@@ -2965,6 +2966,7 @@ function quoteAsk(cid){
       '<label>Price round</label><select id="qr">' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + ((set ? set.b.round : PE.round || (rounds[0] || {}).round_id) === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>' +
       '<div class="muted" id="qrn" style="display:none">Factory price in use for orders (one round for every customer).</div>' : '<div class="muted">Newest floor price list.</div>') +
     '<label>Quality</label>' + grades.map(function(g, i){ return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" class="qg" value="' + g + '"' + (i === 0 ? ' checked' : '') + ' style="width:auto"> ' + g + '</label>'; }).join('') +
+    (ownN ? '<div class="amb" style="margin-top:8px">★ ' + (S.lang === 'vi' ? 'Khách có ' + ownN + ' giá riêng – bảng giá dùng giá riêng cho các món đó.' : ownN + ' own price' + (ownN > 1 ? 's' : '') + ' – the price list uses them for those items.') + '</div>' : '') +
     (boss ? '<label>Valid from (optional – for a price change)</label>' + dateBox('qf', '', '') : '') +
     '<input type="hidden" id="qc" value="' + esc(cid ? S.cur.customer.display_name : '') + '">' +
     '<div style="height:12px"></div><button class="btn full" onclick="quoteMake(this)">Make price list</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
@@ -2972,7 +2974,7 @@ function quoteAsk(cid){
 }
 /* Boss 19/12: "Giá xưởng" = the factory price orders use (one round for every customer) – the round box does not apply then */
 function qkTier(){ var f = !!($('qt') && $('qt').value === 'Factory'); if ($('qr')) $('qr').disabled = f; if ($('qrn')) $('qrn').style.display = f ? '' : 'none'; }
-var QK = { k: 'b', set: null };
+var QK = { k: 'b', set: null, cid: '' };
 /** Boss 17/12: bundles and closures / frontals are separate price lists (most customers only ask for bundles). */
 function quoteKind(k){
   QK.k = k;
@@ -2987,7 +2989,7 @@ function quoteMake(btn){
   var tier = $('qt') ? $('qt').value : 'Normal', round = $('qr') ? $('qr').value : '', from = $('qf') ? $('qf').value : '', who = $('qc').value;
   btn.disabled = true;
   var kind = QK.k;
-  api('apiQuote', tier, round, gs).then(function(q){ btn.disabled = false; closeModal(); invoiceShow(quoteHtml(q, gs, from, who, kind), 'Price-list-' + (kind === 'c' ? 'closure-frontal-' : 'bundles-') + (who ? who.replace(/[^A-Za-z0-9]+/g, '_') + '-' : '') + new Date().toISOString().slice(0, 10)); }, function(){ btn.disabled = false; });
+  api('apiQuote', tier, round, gs, QK.cid || '').then(function(q){ btn.disabled = false; closeModal(); invoiceShow(quoteHtml(q, gs, from, who, kind), 'Price-list-' + (kind === 'c' ? 'closure-frontal-' : 'bundles-') + (who ? who.replace(/[^A-Za-z0-9]+/g, '_') + '-' : '') + new Date().toISOString().slice(0, 10)); }, function(){ btn.disabled = false; });
 }
 /* Boss 18/12: closures & frontals as one grid like the "Hàng trong kho" tab – lengths down, lace sizes across */
 function qMatrix(rows){
@@ -3325,7 +3327,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '82';
+var APP_V = '83';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
