@@ -132,6 +132,7 @@
   .qlinks button{border:1px solid var(--line);background:#f7f7f7;border-radius:10px;padding:10px 4px;font-size:22px;font-family:inherit;cursor:pointer;color:var(--ink)}
   .qlinks button span{display:block;font-size:12px;font-weight:550;margin-top:3px}
   header #chatbtn{position:relative;font-size:16px;padding:5px 10px}
+  header #fvbtn{font-size:16px;padding:5px 10px;opacity:.55} header #fvbtn.on{opacity:1;background:#f6b26b;border-color:#e69138}
   #chatbadge{display:none;position:absolute;top:-5px;right:-5px;background:#e22c38;color:#fff;border-radius:9px;font-size:11px;font-weight:700;min-width:18px;height:18px;line-height:18px;padding:0 4px}
   .list .it.sel{background:#e3f1ec}
   .chprev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -184,6 +185,7 @@
 <header id="hdr" style="display:none">
   <img src="data:image/png;base64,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" alt="">
   <div class="t"><b>Ankara Hair</b><small id="who"></small></div>
+  <button id="fvbtn" onclick="fvToggle()" style="display:none" title="Factory view">🏭</button>
   <button id="chatbtn" onclick="go('chat')" title="Chat">💬<span id="chatbadge"></span></button>
   <button id="logoutbtn" onclick="logout()">Log out</button>
 </header>
@@ -204,6 +206,14 @@ try { window.matchMedia('(min-width:840px)').addEventListener('change', function
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 /* Boss switch "Hide prices": staff phones show ••• for every price and money amount (Boss's own phone is never hidden). */
 function HIDE(){ return !!(S.boot && S.boot.hidePrices && S.user && S.user.role !== 'Boss'); }
+function FV(){ return !!(S.boot && S.boot.factoryView); }   // Boss 19/12: order lines show the factory price (every phone, Boss too)
+function fvBtn(){ var b = $('fvbtn'); if (!b) return; var boss = S.user && S.user.role === 'Boss'; b.style.display = boss ? '' : 'none'; b.classList.toggle('on', FV()); b.title = FV() ? 'Factory view ON' : 'Factory view off'; }
+function fvToggle(){
+  var on = !FV();
+  if (!confirm(on ? (S.lang === 'vi' ? 'Bật hiển thị giá xưởng trên mọi điện thoại? (chỉ đổi cách hiện giá từng món trong đơn; tạo đơn, nợ, báo giá giữ nguyên)' : 'Show factory prices on every phone? (only the item prices shown in orders; new orders, debts and quotes stay the same)')
+    : (S.lang === 'vi' ? 'Tắt hiển thị giá xưởng – hiện lại giá bán?' : 'Turn factory view off – show sale prices again?'))) return;
+  api('apiSetFactoryView', on).then(function(r){ S.boot.factoryView = !!r; fvBtn(); if (typeof cacheClear === 'function') try { cacheClear(); } catch (e) {} toast(r ? (S.lang === 'vi' ? 'Đang hiện giá xưởng' : 'Factory view ON') : (S.lang === 'vi' ? 'Đã hiện lại giá bán' : 'Factory view off'), 3000); go(S.tab); });
+}
 function ngn(v){ if (HIDE()) return '•••'; if (v == null || v === '') return '–'; var n = Math.round(Number(v)); return (n < 0 ? '-₦' : '₦') + Math.abs(n).toLocaleString('en-US'); }
 function usd(v){ return HIDE() ? '•••' : v == null || v === '' ? '–' : '$' + Number(v).toLocaleString('en-US', {maximumFractionDigits: 2}); }
 function dmy(d){ if (!d) return ''; var p = String(d).split('-'); return p.length === 3 ? p[2] + '/' + p[1] + '/' + p[0] : d; }
@@ -1025,6 +1035,7 @@ function chatUnread(force){
   CH.unreadAt = Date.now();
   api('apiChatUnread').then(function(r){
     chatBadge(r.unread);
+    if (r.fv != null && S.boot && !!S.boot.factoryView !== !!r.fv) { S.boot.factoryView = !!r.fv; fvBtn(); if (typeof cacheClear === 'function') try { cacheClear(); } catch (e) {} if (S.tab !== 'chat' && !$('modal').style.display.match(/flex/)) go(S.tab); }
     if (r.hp != null && S.boot && !!S.boot.hidePrices !== !!r.hp) { S.boot.hidePrices = !!r.hp; if (S.user.role !== 'Boss' && S.tab !== 'chat' && !$('modal').style.display.match(/flex/)) go(S.tab); }
   }).catch(function(){});
 }
@@ -1966,7 +1977,10 @@ function orderDetail(o){
     (!wh && o.rate ? '<div class="muted">Rate ₦' + Number(o.rate).toLocaleString('en-US') + ' / $1</div>' : '') +
     (o.notes ? '<div class="muted">📝 ' + esc(o.notes) + '</div>' : '') +
     '<table style="margin-top:10px"><tr><th>Item</th><th class="n">Qty</th>' + (wh ? '' : '<th class="n">$/pc</th><th class="n">Naira</th>') + '</tr>' +
-    o.lines.map(function(l){ return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td>' + (wh ? '' : '<td class="n">' + (l.unit_price_usd ? fmtUsd(l.unit_price_usd) : '<span class="red">?</span>') + '</td><td class="n">' + ngn(l.amount_ngn) + '</td>') + '</tr>'; }).join('') +
+    o.lines.map(function(l){
+      if (!wh && FV() && 'fv_usd' in l) { var fv = l.fv_usd, fr = l.fv_rate || o.rate || 0;   // Boss 19/12: factory view – display only
+        return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td><td class="n">' + (fv ? fmtUsd(fv) : '–') + '</td><td class="n">' + (fv && fr ? ngn(Math.round(fv * fr * Number(l.qty))) : '–') + '</td></tr>'; }
+      return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td>' + (wh ? '' : '<td class="n">' + (l.unit_price_usd ? fmtUsd(l.unit_price_usd) : '<span class="red">?</span>') + '</td><td class="n">' + ngn(l.amount_ngn) + '</td>') + '</tr>'; }).join('') +
     (!wh && o.discount_ngn ? '<tr><td class="muted">Discount</td><td></td><td class="n muted">−' + fmtUsd(o.discount_usd || (o.rate ? o.discount_ngn / o.rate : 0)) + '</td><td class="n muted">−' + ngn(o.discount_ngn) + '</td></tr>' : '') +
     '<tr><td><b>Total</b></td><td class="n"><b>' + o.pieces + '</b></td>' + (wh ? '' : '<td class="n"><b>' + fmtUsd(o.total_usd) + '</b></td><td class="n"><b>' + ngn(o.total_ngn) + '</b></td>') + '</tr></table>';
   if (o.status === 'Draft') h += '<div class="muted" style="margin-top:8px">Not counted in debt or stock. Valid until ' + dmy(o.valid_until) + ' – when the customer agrees, make it an order.</div>';
@@ -2031,12 +2045,12 @@ function orderRefresh(){ OR.list = null; cacheSet(cacheKey('apiOrders', ['all'])
 function orderPriceSel(){
   var f = OR.f, pr = OR.pr || {}, rounds = pr.rounds || [], set = pr.set || {};
   var opt = function(cur){ var o = '<option value="">(customer\'s price' + '' + ')</option>';
-    ['Normal', 'Medium', 'Big'].forEach(function(t){ rounds.forEach(function(r){ var v = t + '|' + r.round_id; o += '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + PRT[t] + ' · ' + esc(r.name) + '</option>'; }); }); return o; };
+    ['Normal', 'Medium', 'Big', 'Factory'].forEach(function(t){ rounds.forEach(function(r){ var v = t + '|' + r.round_id; o += '<option value="' + v + '"' + (cur === v ? ' selected' : '') + '>' + PRT[t] + ' · ' + esc(r.name) + '</option>'; }); }); return o; };
   var lab = function(x){ return x ? PRT[x.tier] + ' · ' + esc(prName(x.round, rounds)) : ''; };
   return '<div class="row" style="align-items:flex-end;gap:8px"><div style="flex:1;min-width:0"><label>Price – bundles</label><select onchange="OR.f.price_b=this.value;orderReprice()">' + opt(f.price_b || '') + '</select><div class="muted">' + lab(set.b) + '</div></div>' +
     '<div style="flex:1;min-width:0"><label>Price – closures / frontals</label><select onchange="OR.f.price_c=this.value;orderReprice()">' + opt(f.price_c || '') + '</select><div class="muted">' + lab(set.c) + '</div></div></div>';
 }
-var PRT = { Normal: 'Normal', Medium: 'Medium', Big: 'Big' };
+var PRT = { Normal: 'Normal', Medium: 'Medium', Big: 'Big', Factory: 'Factory price' };
 function prName(id, rounds){ var r = (rounds || []).filter(function(x){ return x.round_id === id; })[0]; return r ? r.name : id; }
 function orderReprice(){ OR.f.lines.forEach(function(l){ if (l.auto_price) l.unit_price_usd = ''; }); orderPr(); }
 function orderNew(cid, draft, pre){
@@ -2658,7 +2672,7 @@ function onBoot(b){
     _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
     $('hdr').style.display = 'flex';
     if ($('logoutbtn')) $('logoutbtn').style.display = S.user && S.user.role === 'Boss' ? 'none' : '';
-    $('who').textContent = b.user.name + ' · ' + b.user.role;
+    $('who').textContent = b.user.name + ' · ' + b.user.role; fvBtn();
     var tabs = b.user.role === 'Warehouse'   // Boss 18/12: Advice – Home, Target, Orders, Stock in, More (no visits)
       ? [['home','🏠','Home'],['target','🎯','Target'],['orders','🧾','Orders'],['stockin','📥','Stock in'],['more','⚙️','More']]
       : [['home','🏠','Home'],['tasks','📍','Visits'],['orders','🧾','Orders'],['debts','💰','Debts'],['more','⚙️','More']];
@@ -2767,7 +2781,7 @@ function priceCard(list, title, selector){
 }
 /* ---------------- price rounds (Boss 17/12) ---------------- */
 var PE = { round: null, grade: 'SD', d: null, view: 'prices' };
-var PRT_VI = { Normal: 'Khách thường', Medium: 'Khách vừa', Big: 'Khách lớn' };
+var PRT_VI = { Normal: 'Khách thường', Medium: 'Khách vừa', Big: 'Khách lớn', Factory: 'Giá xưởng' };
 function renderPrices(){
   $('app').innerHTML = '<div class="card"><div class="loading">Loading…</div></div>';
   PE.typed = 0;
@@ -2866,7 +2880,7 @@ function custPrice(){
     return;
   }
   S.cur.ownFresh = false;
-  var tsel = function(id, v, same){ return '<select id="' + id + '">' + (same ? '<option value="">Same as bundles</option>' : '') + ['Normal', 'Medium', 'Big'].map(function(t){ return '<option value="' + (same || t !== 'Normal' ? t : '') + '"' + ((v || (same ? '' : '')) === t || (!same && !v && t === 'Normal') ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>'; };
+  var tsel = function(id, v, same){ return '<select id="' + id + '">' + (same ? '<option value="">Same as bundles</option>' : '') + ['Normal', 'Medium', 'Big', 'Factory'].map(function(t){ return '<option value="' + (same || t !== 'Normal' ? t : '') + '"' + ((v || (same ? '' : '')) === t || (!same && !v && t === 'Normal') ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>'; };
   var rsel = function(id, v, same){ return '<select id="' + id + '"><option value="">' + (same ? 'Same as bundles' : 'Newest round') + (same || !rounds[0] ? '' : ' · ' + esc(rounds[0].name)) + '</option>' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + (v === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>'; };
   modal('<h3>Price – ' + esc(c.display_name) + '</h3><div class="muted">Only you can change this. Staff orders use it by themselves.</div>' +
     '<label>Bundles</label>' + tsel('cpbt', p.pb_tier) + rsel('cpbr', p.pb_round) +
@@ -3274,7 +3288,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '76';
+var APP_V = '77';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
