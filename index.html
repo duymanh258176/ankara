@@ -3320,7 +3320,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '80';
+var APP_V = '81';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -3532,8 +3532,8 @@ function commDraw(){
   var el = $('commbody'), d = CM.data; if (!el || !d) return;
   if ($('commrule') && d.staff) {   // Boss 17/12: Baba has his own rate
     var own = d.staff.filter(function(g){ return g.r_staff != null && (g.r_staff !== 3 || g.r_boss !== 2); });
-    $('commrule').textContent = S.user.role !== 'Boss' && d.staff[0] && d.staff[0].r_staff != null ? 'Staff-closed $' + d.staff[0].r_staff + ' / 10 pcs · Boss-closed $' + d.staff[0].r_boss + ' / 10 pcs'
-      : 'Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs' + own.map(function(g){ return ' · ' + g.name + ': $' + g.r_staff + ' / $' + g.r_boss; }).join('');
+    $('commrule').textContent = S.user.role !== 'Boss' && d.staff[0] && d.staff[0].r_staff != null ? 'Staff-closed $' + d.staff[0].r_staff + ' / 10 pcs · Boss-closed $' + d.staff[0].r_boss + ' / 10 pcs' + (d.staff[0].r_note ? ' (' + d.staff[0].r_note + ')' : '')
+      : 'Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs' + own.map(function(g){ return ' · ' + g.name + ': $' + g.r_staff + ' / $' + g.r_boss + (g.r_note ? ' (' + g.r_note + ')' : ''); }).join('');
   }
   var boss = S.user.role === 'Boss', h = '';
   if (boss && !CM.sid) {
