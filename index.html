@@ -222,11 +222,20 @@ function modal(html){ $('mbox').innerHTML = html; $('modal').style.display = 'fl
 function closeModal(){ $('modal').style.display = 'none'; }
 
 var API_URL = 'https://script.google.com/macros/s/AKfycbweMlwI04D_oLoYJHT4kHO5ohJwWXkS0i-6XG9eq0QImPztONvjSY1F7FyB-tWYPcPR/exec';
-function rpc(fn, args){
+function rpcId(){ return Date.now().toString(36) + Math.random().toString(36).slice(2, 9); }
+/* Boss 19/12: every call carries a request id. A dropped connection or a Google error page is tried again (at most 2 more times)
+   with the SAME id – the server saves only once per id, so a retry can never make a second order or payment. */
+function rpc(fn, args, tries, rid){
+  tries = tries || 0; rid = rid || rpcId();
   return fetch(API_URL, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-    body: JSON.stringify({ fn: fn, token: S.token, args: args || [] }) })
-    .then(function(r){ return r.json(); }, function(){ throw new Error('No internet connection'); })
-    .then(function(j){ if (!j.ok) throw new Error(j.error || 'Error'); return j.result; });
+    body: JSON.stringify({ fn: fn, token: S.token, args: args || [], rid: rid }) })
+    .then(function(r){ return r.json(); })
+    .then(function(j){ if (!j.ok) { var x = new Error(j.error || 'Error'); x.server = true; throw x; } return j.result; })
+    .catch(function(e){
+      if (e && e.server) throw e;
+      if (tries < 2) return new Promise(function(res){ setTimeout(res, tries ? 4000 : 1500); }).then(function(){ return rpc(fn, args, tries + 1, rid); });
+      throw new Error(navigator.onLine === false ? 'No internet connection' : 'Connection problem – please try again');
+    });
 }
 function api(fn){
   var args = Array.prototype.slice.call(arguments, 1);
@@ -3307,7 +3316,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '78';
+var APP_V = '79';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
