@@ -570,6 +570,7 @@ var VI = {
   'By staff': 'Theo nhân viên', 'All staff': 'Tất cả nhân viên', 'Tap a staff member to see only their customers.': 'Bấm vào tên nhân viên để chỉ xem khách của người đó.'
 };
 var VI_RX = [
+  [/^Newest round · (.+)$/, 'Đợt mới nhất · $1'],
   [/^(💸 )?Day off without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, e, a, b, c){ return (e || '') + 'Nghỉ không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return 'Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
   [/^💸 Late without reason: (\d+) left free (this week|this month), then (.+) each$/, function(m, a, b, c){ return '💸 Muộn không lý do: còn ' + a + ' buổi được tha ' + (b === 'this week' ? 'tuần này' : 'tháng này') + ', sau đó phạt ' + c + '/buổi'; }],
@@ -2843,15 +2844,26 @@ function prApplyAll(){
 /* customer's price setting (Boss) */
 function custPrice(){
   var c = S.cur.customer, p = c.price || {}, rounds = S.cur.rounds || [];
+  if (!rounds.length || !c.price) {   // Boss 19/12: the page may be an older copy without the rounds – fetch just the price setting
+    modal('<div class="loading">Loading…</div>');
+    var cid = c.customer_id;
+    api('apiCustPriceInfo', cid).then(function(x){ if (!S.cur || S.cur.customer.customer_id !== cid) return; S.cur.customer.price = x.price; S.cur.rounds = x.rounds; if ((x.rounds || []).length) custPrice(); else closeModal(); }, function(){ closeModal(); });
+    return;
+  }
   var tsel = function(id, v, same){ return '<select id="' + id + '">' + (same ? '<option value="">Same as bundles</option>' : '') + ['Normal', 'Medium', 'Big'].map(function(t){ return '<option value="' + (same || t !== 'Normal' ? t : '') + '"' + ((v || (same ? '' : '')) === t || (!same && !v && t === 'Normal') ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>'; };
-  var rsel = function(id, v, same){ return '<select id="' + id + '"><option value="">' + (same ? 'Same as bundles' : 'Newest round') + '</option>' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + (v === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>'; };
+  var rsel = function(id, v, same){ return '<select id="' + id + '"><option value="">' + (same ? 'Same as bundles' : 'Newest round') + (same || !rounds[0] ? '' : ' · ' + esc(rounds[0].name)) + '</option>' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + (v === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>'; };
   modal('<h3>Price – ' + esc(c.display_name) + '</h3><div class="muted">Only you can change this. Staff orders use it by themselves.</div>' +
     '<label>Bundles</label>' + tsel('cpbt', p.pb_tier) + rsel('cpbr', p.pb_round) +
     '<label>Closures / frontals</label>' + tsel('cpct', p.pc_tier, 1) + rsel('cpcr', p.pc_round, 1) +
-    '<div style="height:12px"></div><button class="btn full" onclick="custPriceSave()">Save</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+    '<div style="height:12px"></div><button class="btn full" onclick="custPriceSave(this)">Save</button><div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
 }
-function custPriceSave(){
-  api('apiCustomerPrice', S.cur.customer.customer_id, $('cpbt').value, $('cpbr').value, $('cpct').value, $('cpcr').value).then(function(d){ closeModal(); toast('Saved'); OR.prKey = null; drawCustomer(d); });
+function custPriceSave(b){
+  if (b) b.disabled = true;
+  var cid = S.cur.customer.customer_id;
+  api('apiCustomerPrice', cid, $('cpbt').value, $('cpbr').value, $('cpct').value, $('cpcr').value).then(function(x){
+    closeModal(); toast('Saved'); OR.prKey = null;
+    if (S.cur && S.cur.customer.customer_id === cid) { S.cur.customer.price = x.price; S.cur.rounds = x.rounds; drawCustomer(S.cur); }
+  }, function(){ if (b) b.disabled = false; });
 }
 /* price quote for customers (image / PDF) */
 function quoteAsk(cid){
@@ -3214,7 +3226,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '73';
+var APP_V = '74';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
