@@ -2375,7 +2375,7 @@ function vnHtml(o, photos){
   var tot = 0, pcs = 0, L = sheetLines(o.lines);
   var rows = L.map(function(l, i){
     var cat = sheetCat(l);
-    var p = Number(l.factory_price_usd) || 0; tot += p * l.qty; pcs += Number(l.qty) || 0;
+    var p = Number(l.vn_usd != null ? l.vn_usd : l.factory_price_usd) || 0; tot += p * l.qty; pcs += Number(l.qty) || 0;   // Boss 20/12: lower of factory / sale price
     return '<tr><td>' + (i + 1) + '</td><td>' + esc(cat) + '</td><td>' + esc(l.length) + '"</td><td>' + esc(l.color) + '</td><td class="n">' + nfmt(l.qty, 2) + '</td>' +
       '<td class="n">' + (p ? nfmt(p, 2) : '') + '</td><td class="n">' + (p ? nfmt(p * l.qty, 2) : '') + '</td></tr>';
   }).join('');
@@ -3327,7 +3327,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '84';
+var APP_V = '85';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
