@@ -639,10 +639,11 @@ var VI_RX = [
   'Commission earned': 'Commission đã có', 'Profit and commission count only what your customers have paid.': 'Lãi và commission chỉ tính phần khách đã trả.',
   'Profit = (your price − your buying price) × pieces. Customer payments pay for the goods first, then your profit. Commission counts from the first piece, on what the customer has paid.': 'Lãi = (giá bán cho khách − giá mua của tôi) × số cái. Tiền khách trả được tính vào tiền hàng trước, rồi mới đến lãi. Commission tính từ cái đầu tiên, theo phần khách đã trả.',
   'My buying price': 'Giá mua của tôi', 'Money': 'Tiền', 'By month': 'Theo tháng', 'By order': 'Theo đơn', 'Nothing yet.': 'Chưa có.', 'No orders yet.': 'Chưa có đơn.',
-  'Customer level': 'Mức khách', "This customer's prices.": 'Giá của khách này.', 'Profit': 'Lãi', 'Month': 'Tháng', 'Order': 'Đơn', 'Total': 'Tổng', 'Paid': 'Đã trả', 'Commission': 'Commission' };
+  'Customer level': 'Mức khách', "This customer's prices.": 'Giá của khách này.', 'Profit': 'Lãi', 'Month': 'Tháng', 'Order': 'Đơn', 'Total': 'Tổng', 'Paid': 'Đã trả', 'Commission': 'Commission',
+  '1–2 photos for the whole order (the wig, or the style and colour). They go on the sheet for Vietnam.': '1–2 ảnh cho cả đơn (bộ tóc, hoặc kiểu và màu). Ảnh được gửi kèm phiếu sang Việt Nam.', 'Uploading…': 'Đang tải lên…' };
   for (var k in x) if (!VI[k]) VI[k] = x[k];
   VI_RX.push([/^This month \((.+)\)$/, 'Tháng này ($1)'], [/^Rate: ₦(.+) \/ \$1(.*)$/, function(m, a, b){ return 'Tỉ giá: ₦' + a + ' / $1' + b.replace('latest', 'mới nhất'); }],
-    [/^buying price (\$[\d.,]+)( · profit (\$[\d.,-]+))?$/, function(m, a, b, c){ return 'giá mua ' + a + (c ? ' · lãi ' + c : ''); }], [/^buy (\$[\d.,]+)$/, 'giá mua $1'], [/^of (₦[\d,]+)$/, 'trên $1'], [/^(\w+) app v(\d+)$/, 'App $1 v$2']);
+    [/^buying price (\$[\d.,]+)( · profit (\$[\d.,-]+))?$/, function(m, a, b, c){ return 'giá mua ' + a + (c ? ' · lãi ' + c : ''); }], [/^buy (\$[\d.,]+)$/, 'giá mua $1'], [/^of (₦[\d,]+)$/, 'trên $1'], [/^(\w+) app v(\d+)$/, 'App $1 v$2'], [/^Colour photos · (.+)$/, 'Ảnh màu · $1']);
 })();
 function trText(s){
   var k = s.trim(); if (!k) return null;
@@ -2018,7 +2019,7 @@ function orderDetail(o){
   var bossU = S.user.role === 'Boss';
   if (o.can.confirm) b.push(!bossU ? '<button class="btn full" onclick="orderAct(\'confirm\')">' + (o.is_pre ? '📨 Customer agreed – send pre-order to Boss' : '📨 Customer agreed – send to Boss') + '</button>'
     : o.is_pre ? '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – confirm pre-order</button>' : '<button class="btn full" onclick="orderAct(\'confirm\')">✔ Customer agreed – make order</button>');
-  if (o.is_pre && o.status === 'Draft' && (S.user.role === 'Boss' || wh) && o.can.edit) b.push('<button class="btn sec full" onclick="prePhotos()">🖼 Colour photos</button>');
+  if (o.is_pre && o.status === 'Draft' && (S.user.role === 'Boss' || wh || S.user.role === 'Sales') && o.can.edit) b.push('<button class="btn sec full" onclick="prePhotos()">🖼 Colour photos</button>');
   if (o.can.approve) b.push('<button class="btn full" onclick="orderAct(\'approve\')">✔ Confirm order</button>');
   if (o.can.release) b.push('<button class="btn full" onclick="orderAct(\'release\')">📦 Goods packed – tell Boss</button>');
   if (o.can.edit) b.push('<button class="btn sec full" onclick="orderEdit()">Edit</button>');
@@ -3379,7 +3380,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '87';
+var APP_V = '88';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
