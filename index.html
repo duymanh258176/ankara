@@ -634,6 +634,16 @@ var VI_RX = [
   [/^(.+) · last paid (.+)$/, '$1 · trả lần cuối $2'], [/^Closure (.+) · Natural \(per piece\)$/, 'Closure $1 · Natural (mỗi cái)'],
   [/^Frontal (.+) · Natural \(per piece\)$/, 'Frontal $1 · Natural (mỗi cái)'], [/^Edit (.+)$/, 'Sửa $1'], [/^Total · (.+)$/, 'Tổng · $1'], [/^last paid (.+)$/, 'trả lần cuối $1'], [/^In (\d+) days$/, 'Còn $1 ngày']
 ];
+/* Boss 21/12: Wendy (MT) uses the app in Vietnamese – her own screens */
+(function(){ var x = { 'My money': 'Tiền của tôi', 'Profit received': 'Lãi đã nhận', 'Commission to be paid': 'Commission chưa nhận', 'Profit when all is paid': 'Lãi khi khách trả đủ',
+  'Commission earned': 'Commission đã có', 'Profit and commission count only what your customers have paid.': 'Lãi và commission chỉ tính phần khách đã trả.',
+  'Profit = (your price − your buying price) × pieces. Customer payments pay for the goods first, then your profit. Commission counts from the first piece, on what the customer has paid.': 'Lãi = (giá bán cho khách − giá mua của tôi) × số cái. Tiền khách trả được tính vào tiền hàng trước, rồi mới đến lãi. Commission tính từ cái đầu tiên, theo phần khách đã trả.',
+  'My buying price': 'Giá mua của tôi', 'Money': 'Tiền', 'By month': 'Theo tháng', 'By order': 'Theo đơn', 'Nothing yet.': 'Chưa có.', 'No orders yet.': 'Chưa có đơn.',
+  'Customer level': 'Mức khách', "This customer's prices.": 'Giá của khách này.', 'Profit': 'Lãi', 'Month': 'Tháng', 'Order': 'Đơn', 'Total': 'Tổng', 'Paid': 'Đã trả', 'Commission': 'Commission' };
+  for (var k in x) if (!VI[k]) VI[k] = x[k];
+  VI_RX.push([/^This month \((.+)\)$/, 'Tháng này ($1)'], [/^Rate: ₦(.+) \/ \$1(.*)$/, function(m, a, b){ return 'Tỉ giá: ₦' + a + ' / $1' + b.replace('latest', 'mới nhất'); }],
+    [/^buying price (\$[\d.,]+)( · profit (\$[\d.,-]+))?$/, function(m, a, b, c){ return 'giá mua ' + a + (c ? ' · lãi ' + c : ''); }], [/^buy (\$[\d.,]+)$/, 'giá mua $1'], [/^of (₦[\d,]+)$/, 'trên $1'], [/^(\w+) app v(\d+)$/, 'App $1 v$2']);
+})();
 function trText(s){
   var k = s.trim(); if (!k) return null;
   if (VI[k]) return s.replace(k, VI[k]);
@@ -2553,8 +2563,27 @@ function openStaff(id){
     '<label>Google Maps link</label><input id="sm" placeholder="https://maps.app.goo.gl/…" value="' + esc(s.home_map_link) + '">' +
     '<div class="k">Home location</div><div class="v">' + home + '</div>' +
     '<div style="height:10px"></div><button class="btn sec full" onclick="saveStaffHome()">📍 Save my current location as their home</button>' +
+    (s.partner ? '<div style="height:10px"></div><button class="btn green full" onclick="ptPriceBox(\'' + s.staff_id + '\')">💲 Price Ankara sells to ' + esc(s.name) + ' (' + esc(s.partner) + ')</button>' : '') +
     '<div style="height:10px"></div><button class="btn full" onclick="saveStaff()">Save</button>' +
     '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+}
+/* Boss 21/12: Giá Ankara for a partner – tier and round, like a customer's price */
+function ptPriceBox(sid, x){
+  if (!x) { modal('<div class="loading">Loading…</div>'); api('apiPartnerPrice', sid).then(function(r){ ptPriceBox(sid, r); }, function(){ closeModal(); }); return; }
+  var p = x.price || {}, rounds = x.rounds || [];
+  var tsel = function(id, v, same){ return '<select id="' + id + '">' + (same ? '<option value="">Same as bundles</option>' : '') + ['Normal', 'Medium', 'Big', 'Factory'].map(function(t){ return '<option value="' + t + '"' + ((v || (same ? '' : 'Normal')) === t ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>'; };
+  var rsel = function(id, v, same){ return '<select id="' + id + '"><option value="">' + (same ? 'Same as bundles' : 'Newest round') + (same || !rounds[0] ? '' : ' · ' + esc(rounds[0].name)) + '</option>' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + (v === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>'; };
+  modal('<h3>Price for ' + esc(x.name) + ' (' + esc(x.partner) + ')</h3><div class="muted">What Ankara sells to ' + esc(x.name) + ' for (Giá Ankara). Only you see and change this. New orders use it; old orders keep their price (change them in the MT tab of the order book).</div>' +
+    '<label>Bundles</label>' + tsel('ppbt', p.pb_tier) + rsel('ppbr', p.pb_round) +
+    '<label>Closures / frontals</label>' + tsel('ppct', p.pc_tier, 1) + rsel('ppcr', p.pc_round, 1) +
+    '<div style="height:12px"></div><button class="btn full" id="ppsave">Save</button>' +
+    '<div style="height:8px"></div><button class="btn sec full" onclick="closeModal()">Cancel</button>');
+  $('ppsave').onclick = function(){ var b = this; b.disabled = true;
+    api('apiPartnerPrice', sid, { pb_tier: $('ppbt').value, pb_round: $('ppbr').value, pc_tier: $('ppct').value, pc_round: $('ppcr').value }).then(function(r){
+      toast('Saved'); OR.prKey = null; S.staffList = (S.staffList || []).map(function(s){ if (s.staff_id === sid) { s.pb_tier = r.price.pb_tier; s.pb_round = r.price.pb_round; s.pc_tier = r.price.pc_tier; s.pc_round = r.price.pc_round; } return s; });
+      cacheSet(cacheKey('apiStaff', []), null); closeModal();
+    }, function(){ b.disabled = false; });
+  };
 }
 function saveStaff(){
   var p = { phone: $('sp').value, birthday: $('sb').value, home_address: $('sa').value, home_map_link: $('sm').value };
@@ -3350,7 +3379,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '86';
+var APP_V = '87';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -3370,7 +3399,7 @@ function moreLinks(){
     '<button onclick="go(\'chat\')">💬<span>Chat</span></button>' +
     '<button onclick="go(\'receipts\')">💵<span>Receipts</span></button>' +
     '<button onclick="logout()">🚪<span>Log out</span></button></div>' +
-    '<div class="muted" style="margin-top:10px;text-align:center">' + esc(S.boot.partner) + ' app v' + APP_V + '</div></div>' + pinCard();
+    '<div class="muted" style="margin-top:10px;text-align:center">' + esc(S.boot.partner) + ' app v' + APP_V + '</div></div>' + langCard() + pinCard();
   return '<div class="card"><div class="qlinks">' +
     '<button onclick="S.backTab=null;go(\'customers\')">👥<span>Customers</span></button>' +
     '<button onclick="go(\'products\')">🖼<span>Products</span></button>' +
