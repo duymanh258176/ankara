@@ -206,7 +206,13 @@ try { window.matchMedia('(min-width:840px)').addEventListener('change', function
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
 /* Boss switch "Hide prices": staff phones show ••• for every price and money amount (Boss's own phone is never hidden). */
 function HIDE(){ return !!(S.boot && S.boot.hidePrices && S.user && S.user.role !== 'Boss'); }
-function FV(){ return !!(S.boot && S.boot.factoryView); }   // Boss 19/12: order lines show the factory price (every phone, Boss too)
+function FV(){ return !!(S.boot && S.boot.factoryView); }
+function PT(){ return !!(S.boot && S.boot.partner); }   // Boss 21/12: partner (e.g. Wendy – "MT"): no Ankara name or logo anywhere
+/* invoice / quote / statement header: Ankara's logo and name, or for a partner nothing (no logo, no company name) */
+function ivLeft(company, pt){
+  if (pt || PT()) return '<div class="ivl"></div>';
+  return '<div class="ivl"><img src="' + ((document.querySelector('img[src^="data:image/png"]') || {}).src || '') + '" alt=""><div><div class="ivc">' + esc(String(company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>';
+}   // Boss 19/12: order lines show the factory price (every phone, Boss too)
 function fvBtn(){ var b = $('fvbtn'); if (!b) return; var boss = S.user && S.user.role === 'Boss'; b.style.display = boss ? '' : 'none'; b.classList.toggle('on', FV()); b.title = FV() ? 'Factory view ON' : 'Factory view off'; }
 function fvToggle(){
   var on = !FV();
@@ -1990,7 +1996,8 @@ function orderDetail(o){
     o.lines.map(function(l){
       if (!wh && FV() && 'fv_usd' in l) { var fv = l.fv_usd, fr = l.fv_rate || o.rate || 0;   // Boss 19/12: factory view – display only
         return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td><td class="n">' + (fv ? fmtUsd(fv) : '–') + '</td><td class="n">' + (fv && fr ? ngn(Math.round(fv * fr * Number(l.qty))) : '–') + '</td></tr>'; }
-      return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td>' + (wh ? '' : '<td class="n">' + (l.unit_price_usd ? fmtUsd(l.unit_price_usd) : '<span class="red">?</span>') + '</td><td class="n">' + ngn(l.amount_ngn) + '</td>') + '</tr>'; }).join('') +
+      return '<tr><td>' + esc(l.label) + '</td><td class="n">' + l.qty + '</td>' + (wh ? '' : '<td class="n">' + (l.unit_price_usd ? fmtUsd(l.unit_price_usd) : '<span class="red">?</span>') +
+        (l.ankara_usd ? '<div class="muted">' + (S.user.role === 'Boss' ? 'Ankara ' : 'buy ') + fmtUsd(l.ankara_usd) + '</div>' : '') + '</td><td class="n">' + ngn(l.amount_ngn) + '</td>') + '</tr>'; }).join('') +
     (!wh && o.discount_ngn ? '<tr><td class="muted">Discount</td><td></td><td class="n muted">−' + fmtUsd(o.discount_usd || (o.rate ? o.discount_ngn / o.rate : 0)) + '</td><td class="n muted">−' + ngn(o.discount_ngn) + '</td></tr>' : '') +
     '<tr><td><b>Total</b></td><td class="n"><b>' + o.pieces + '</b></td>' + (wh ? '' : '<td class="n"><b>' + fmtUsd(o.total_usd) + '</b></td><td class="n"><b>' + ngn(o.total_ngn) + '</b></td>') + '</tr></table>';
   if (o.status === 'Draft') h += '<div class="muted" style="margin-top:8px">Not counted in debt or stock. Valid until ' + dmy(o.valid_until) + ' – when the customer agrees, make it an order.</div>';
@@ -2166,6 +2173,8 @@ function lastPrice(l){ var m = OR.lp[OR.f.customer_id]; return m ? m[lineKey(l)]
 function lineHint(l){
   var parts = [], lp = lastPrice(l), q = Number(l.qty) || 0, p = Number(l.unit_price_usd) || 0, rate = Number(OR.f.rate || (OR.form.rate && OR.form.rate.rate)) || 0;
   if (q && p) parts.push('= ' + fmtUsd(Math.round(q * p * 100) / 100) + (rate ? ' · ' + ngn(q * p * rate) : ''));
+  var ap = OR.pr && OR.pr.partner ? floorPrice(l, 'a') : null;   // Boss 21/12: partner order – buying price (Giá Ankara) and her profit
+  if (ap != null) parts.push((S.user.role === 'Boss' ? 'Giá Ankara ' : 'buying price ') + fmtUsd(ap) + (p ? ' · profit ' + fmtUsd(Math.round((p - ap) * q * 100) / 100) : ''));
   var fp = floorPrice(l); if (fp != null && Number(l.unit_price_usd) !== fp) parts.push('list price ' + fmtUsd(fp) + ' <a href="#" onclick="orderUseList(' + OR.f.lines.indexOf(l) + ');return false">use it</a>');
   if (S.user.role === 'Boss') {
     var ff = floorFactory(l), fv = Number(l.factory_price_usd) || 0;
@@ -2274,7 +2283,7 @@ function invoiceHtml(o){
     }).join('');
   }).join('');
   return '<div class="inv" id="invpage">' +
-    '<div class="ivh"><div class="ivl"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAAAAADH8yjkAAAOw0lEQVR42r1aeZwV1ZX+zrm36r3XCzuNjQa0QQQ1E9dpo4Mmk0Q0IzM4KuKGcYngFuOQuMTfIGN+JhnXiBpbZII/EQeDxkFiFEUiBJVFERVFjIiALCLSDXS/paruOfNH1et+r3nd4ozaf3S/elV1zz37d77btA0AAALFH7j9ikgBECX3Sx8q/ZqKdwFqf6D4nNvE+Gp/xJZf05cu4asWIN2ZSL8EAWq7W38f9aFu7tBX7GQq0UABgqBEoipXsBp9MVW/6jAtiSLay5xUsmHtwtT0edp83XnQaTtKxVglpVgNBWunOE4e4i8kQEGAMievkSoBahhSFiMSVyMmAApRMtQpJrrWQEnQqvG7gKkiVbMzl6Iav30NjowqM6mCiBgEIFSifTORRpm5Uw0UUFB+4vgQ3sbLP/aq7jsmx7H9/KnP9cw7zlAoZD3rpfsOahi2v3HCHb7uJpM1tfXulcULbxCrmukvsfStSSwv/qybCp1fqh147Cmn9YyoSw2SRFMQxJv9RtoBAHNu7Mi88d/8b2uDhv0CAsBh9YIbwpSAACUtur5t7do5J1/3D4Fp7xBdJpqm33yYIxHnnAT7X8nKwdQtRuSQmogAhJn3Jm23kRPnnDgn4kREhD1f5o2babWrTKb2jqTRtPWcfOMm/F2BUi/NNY5wZJoBVbvlJ6ut62hlRZOLU3/ztS9Yp0kYVRZAoNTSp6wqQDBh44Uho+3BVqNh1REOAGt4w4sZBwBkmJnZsDHxWur8nTdvNfFN7aoWKe3+7S6jABxp1U/3A1c99bwvJPUNAVRdaspsP/aPBGEYhmEQBkGYqBH5y+e0Z+NeTo4VdlVzFppICRj+2fYxo7KEHdNDK150aF1k4VIP3MciAFj2H9ffJ1Kn0doFG2OhJLrkck7cXzlMJfXhfWKFVapGPVp/LSLrPfCyLwAaU1kUeky/EaQAWHveNq74Urj60je8JELf3T5QKzqZmRlgxzPf8gTCOqKxbUKjepmV00iVourjVKKap38RsAJsnHfnuNa2bDabz2fbwiNv7+mSKN+2gxSqlX3AFKVWzjZxCp9ff9x5WfJyt2+3AnL7HSRUtejqz3wHgMT71YV5Y4wxbD3fRkcOdYkbwqh9x5XanEYPbjAC2PDI03tcXxc4/vMzKQWAb9bnvZVXbfYDAAyafFUOTERx55DqBhBUoTCppPaTrVSEql74EwsAMT/umxpUMOlPpzoLgDGc7cYr3suEUBCHk64pFFNKAVKKL8SgrlcZUuwMZVru3W0VMO74U51nffJnLfMiBak5HM0/f80PFSCSayezFkuBEpxteR8a73pov7isayUTafWTS4xASdMXD4gsxFv9u3g7Yf1R0ZR5KVFVmHDczZ5aFVVxzklEnpmxxotjF43ppG/YCiby339QrQObwg9OLVhSmGmbUg4A47CG3/yXLwoGF753mxEbNwIDAMHfpjepAgCFQ87Urqup45lrPaeA1F5Uk/dB3vYlJApA8ffzfsMkgNrCt+/vn7eiyvmwbWdL884N77y+0cTJQXrZiMB20Q9UMiseNwqAwjHfyRmoszs/jXcmdtfkwDgFbHjY1MEFo+qvuXVrtnlPWxAJyCZNOjjjkoi7gI7EiB7YkopAJL0uSudJSWl9i9H44Rk5IwqicL97jsozVJFZth4gMFuJHcwSjbqjb2CSWte5H6hmnv2zjbNo9PGBYSi8tQUGALauTQVEpJlffadVAVBuyPUmnbKG1KkomDWwV84aHNiSHZf7gLbdmyUFOKq7zLAqFME7gEINBWopCfq6pAOY/JknFKwmzpUw9E957PY+YQmysZ2AinlshXUgkJ5xeIFJiWjXOijUC3TirtmeU4KatuknkRIARL0nLQuSBNMBA48+9aQ+UWQ6lizzASFMr5shBgCHQy61cT2xWz4iYi70/lm9XbyVFYB4zy86OU8KwBZO/uFTKYlBzCEzBxoXaUnLJ8PlMSrTP/SUiAiXHtzGqoTI37DDEgWN92289btnSwyTuPWhbHFE9CfVJTFjlr7KexxxsX0qgE4APbP0iThEg6PHRRZEBNG/RRyEF1/X9PBN/S/YP+5azj73UpWLV2094by4hioV7vgkrd2MUCqtTTu8WO74OsdEBrD6AQd9bj1mQsucgW0jztFkrdyMNtJ4hggnHhQyqUJTKx72hAlUBAFUPmJoet58GyrAbtj3guQ70/qeDL/roytGPzLz2d5u/OC4ZYn33Py46cMLh/5bjBqhdtr7qbAUopc2HILZPC0kUYD0tEGRB0BVzcerRt3y8Mz7R5/36plBftikBFJx7nfNcdsVFM49PoyNbtbfp64MHhfBM0FJU4++YYUJFO5/bqQCqIgzK88a97NP5uw6++AZB0Y2OPvoiFWByP/r00mL56jPlSkQgVTMo0tTkZYo0GEict7bs4qWO39omMQ2hUcMvLrxt02/+PXPp283hH4XJSpQcPfHfuxdPxj9T2HcjG3znYFXQQNAwa5pg1UA5BrGhVwMtvCR23950Y9X/KH/2G1DAiD7L8fFwNN5b88yKsREcFXX9gABos577nkTVooidt7iP5kYFukFw0Iu4pe1yx+h04+dufDiLUdlBCIDrs7EpVV52tuZ2N6cbzw/jMsb5e5s5r01UFXb0tTCqgpyh58bmeJ0RNW3zP/pVT+a3MT2aMPE3DbqB5GNA2nTPY7jCq084cCQQVD1l/zej0QTA7dHkUr6mb/YeD8y9oCgQ7Hsdc801ZyzLOV6DBUCwaWvqHEEEDnv8XmZ2KMcHnqFKggqQk3vGOkcpgTvw6bYXBwddmaBOkx4Z3rqgiltnpMB9U4BmOi7Z8aBJMj9+uNEVcYFjZFRQMX74J5SmoNjGol4xmorAJGaSwaFlMBstS3HXvAfT6SMMA7pH8VwnifWRxTjrtfvJigBhHC/SemYxQrN48/70g7oYw0kveoPrAKAo6PGhCVe4uCmNX4EKEakXNwxCt8am9BMah96sejn7OhTAgaIhHff1tphJI6n4aBpa4qY2ag9b0DYAcHSi6fssg4KxTfid0hULxkcMaCqvGfyRl8JEKLUhJQyAwaZpX80sZs1iSLnz30SuTAKwyD69j+3lUANeUd8MLPRzIHFgGD55iXOMDOTS7/eZEUBhc2dND50YRRFYS5/71a/ZD4gNbtfaahSkFGiywbsMa59kCq8Kckk2WtQQQkEqFL27NnvJqQf7jh6TN5XBsibMipqy0aA79dliuoSbQOB8lnDDCI461nWIr2oJli4KU4gV//9lAEIUJDQ668ZEACltqE/NAlANaYE38avhZtpGwgKppiKYNWYHEi4F02n4g5AQRaWEgGk6Y61XM4rQgEokRJAapIFos02TjjHxU5C5YRFPl+kR21HnVfKsRR5VPagRVa1M2+qYFucCRI4T52HQS4+TyXtT+NaGPO33ZGHyrada6JKfFGcR1BQO/0QaypUZKm0G0Kq6zH2S/th2wXL1T2nyZ2eKyXcOr35dZCCifjEoFTGYGrR6oryrZbShVSZMaYS8KsKlH5Q/VyCWfeNeCZWBVSkEx6T7insfVo9mSkkTg8tYyuKd5MbXCpIi3yqgMuEU4fcOJSZlNzXxvxq1xQvQZIU7z52taxKUJyk+rVpQF1me/JLS4+I4qf2iYfeFw1UO8XVF6oVFRn1TgVMnYAZKkDHfEQKFYW67mO2El+EwIqWM4XW+BZOjGUpOb4g9iJT47l4EqlsMluB8V13yw3DXTmH+vJj4nqcvWpRr4sac0UwmFo5s1Vq9xwwfki0DycgHcXCea/NfcWGsQ4iTqFaGHbW/L+e9q1NuGxwgSFQASgcPPa1eWNGz7h8hxWA4KRCx6rA/FLbfPNci1WAfN94Pf0IJP2O6tt75JytUxt7EwBbW8NKUe/G3v0OHfv9RSt8AM5kUq6yBsmcXqxzmbf9ka+8V+WYwg0bXcviTSlijgph1eyF/95nNwnUNi9cJSwmapOItLlnfxFx3tbFa61SxXO08q/N/DMKi+YfT2KC6Qsa6oO3LhufUytm/c2/HN7MSvCW3tzw0cjrQGDeM/3TV29szJN6c+85/K1zJkZcyQelk7ma7UtWra5+Yb2PqMeFLcvPup+m5Qlgk8/d+XIGUEnNWf6fJ961ISMQyvQ/4qBXNlhl9+DWBw64f5fVCgISIEwEkEjtivq6umPfXZpSogxOHBn2kZwR4qDh8nU/+SAVsRZ+dNvyZdRmHFvnjb50wtNPeCp04/VPrkErdUoK7cQ6KlF2ybmno//iF/9VgVC8KIBTNlFAMjF/96SHekVOtj77jVSVCEsgaI3q7DYlDj7644jaZt7LB+WkoMLVrms96dOdI49YsKGfaAa2qsZwrWqqp0HN5PMW3iBV/mfXuGkHBFVkbE/LPWw/tDH7664ZfFePQrpTHJGomVR65q2pv0z9uHZY/n/e2LIhGp6dsSzsu3Jua/WQ9Ju/X5Xb1VB4Ze2aXgdGL+xofnlHYXDf9x56tTVbdfDKNzcPGLjrhd0blzcHh9ZQ6dE4RXnaXC7gjQ1+7Qnhy/naz/qc2PqqjXrrLovjqj9c1S/c3fjJZ+mWwYemNy6gkaubR/fbsqwGe0aM+GQp/2MVr1nU65jldnR12dk7BTvLBUCrfdEsVUNNWECNslNrorzY6iAlISwhzLKfpnwa+chklBAVTBphKCkPwgiliEBLBZSgRlIlJlFiYSVlBQkRMTkisQISqyABg0AgITFQZSYRIo7YxElVIqAUFxHFrIWCQQYEUo6LiZIFGAxiEMgU8bBJhkgomAGLziX187ApfSkts9QHXSxLn3v8XrkZ7DO6/j83zBibthtOO/q7FPfUXT+UIppRpi5U7/48+f/vC1VL0L3BFpX9JfDniKC9P2uSEEWymBN2uCQnFJ0PvymOZS11Yvw/Nqrt4J6TgTMZky2BqQNUJXCWk9mMCVACJYmjycaSkY5UmTUeXGPhClDHmA2liGzgoFEkKhITwcQQCKkoMzEzFCrOiQLEHrNhVjgngDKBDUhUnULBzEzELBpHHRu25P4Xye9MEmlqcx0AAAAASUVORK5CYII=" alt=""><div><div class="ivc">' + esc(String(iv.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
+    '<div class="ivh">' + ivLeft(iv.company, o.partner || iv.partner) +
     '<div class="ivr"><div class="ivt">' + (o.status === 'Draft' ? 'QUOTATION' : o.status === 'Preordered' ? 'PRE-ORDER' : 'INVOICE') + '</div><div>No. <b>' + esc(o.no) + '</b></div><div>Date: <b>' + dmy(o.date) + '</b></div>' + (o.status === 'Draft' ? '<div>Valid until: <b>' + dmy(o.valid_until) + '</b></div>' : '') + '<div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div></div></div>' +
     '<div class="ivto">' + (o.status === 'Draft' ? 'QUOTATION FOR' : o.status === 'Preordered' ? 'PRE-ORDER FOR' : 'INVOICE TO') + ' <b>' + esc(o.customer) + '</b>' + (o.customer_full && o.customer_full.toLowerCase() !== String(o.customer).toLowerCase() ? ' <span>(' + esc(o.customer_full) + ')</span>' : '') + '</div>' +
     '<table class="ivtab"><tr><th>Length</th><th class="n">Price<br>($/pc)</th><th class="n">Price<br>(₦/pc)</th><th class="n">Qty</th><th class="n">Amount<br>($)</th><th class="n">Amount<br>(₦)</th></tr>' + rows +
@@ -2282,7 +2291,7 @@ function invoiceHtml(o){
       '<tr class="ivdisc"><td colspan="4">Discount</td><td class="n">−$' + nfmt(o.discount_usd || (rate ? o.discount_ngn / rate : 0), 2) + '</td><td class="n">−₦' + nfmt(o.discount_ngn) + '</td></tr>' : '') +
     '<tr class="ivsum"><td colspan="3">Total</td><td class="n">' + (o.discount_ngn ? '' : nfmt(o.pieces, 2)) + '</td><td class="n">$' + nfmt(o.total_usd, 2) + '</td><td class="n">₦' + nfmt(o.total_ngn) + '</td></tr></table>' + sheetSplit(L) +
     '<div class="ivtot"><div>Total in Dollar <b>$' + nfmt(o.total_usd, 2) + '</b></div><div class="big">Total in Naira <b>₦' + nfmt(o.total_ngn) + '</b></div></div>' +
-    '<div class="ivbank"><div class="k2">Payment to</div><b>' + esc(iv.bank_name) + '</b><br>Account no: <b>' + esc(iv.bank_account_no) + '</b><br>Account name: <b>' + esc(iv.bank_account_name) + '</b></div>' +
+    (iv.bank_account_no || !(o.partner || iv.partner) ? '<div class="ivbank"><div class="k2">Payment to</div><b>' + esc(iv.bank_name) + '</b><br>Account no: <b>' + esc(iv.bank_account_no) + '</b><br>Account name: <b>' + esc(iv.bank_account_name) + '</b></div>' : '') +
     (o.status === 'Preordered' ? (o.deposit_ngn ? '<div class="ivbank"><div class="k2">Deposit</div><b>₦' + nfmt(o.deposit_ngn) + '</b></div>' : '') : '<div class="ivsig"><div><div class="line"></div>Goods received by (name &amp; signature)</div><div><div class="line"></div>Date</div></div>') +
     '<div class="ivthx">Thank you for your business!</div></div>';
 }
@@ -2625,9 +2634,11 @@ function doInstall(){ if (_installEvt) { _installEvt.prompt(); _installEvt = nul
 /* ---------------- login ---------------- */
 function showLogin(){
   $('hdr').style.display = 'none'; $('nav').style.display = 'none';
-  $('app').innerHTML = '<div class="login card"><img src="data:image/png;base64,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"><h3 style="justify-content:center">Ankara Hair – Sign in</h3>' +
+  var br = window.BRAND || ''; try { br = br || localStorage.getItem('brand') || ''; } catch (e) {}   // Boss 21/12: partner app (e.g. "MT") – no Ankara name
+  if (br) document.title = br;
+  $('app').innerHTML = '<div class="login card">' + (br ? '' : '<img src="data:image/png;base64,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">') + '<h3 style="justify-content:center">' + esc(br || 'Ankara Hair') + ' – Sign in</h3>' +
     '<label>Gmail</label><input id="lemail" type="email" autocomplete="username" placeholder="you@gmail.com">' +
-    '<label>PIN (6 digits from Boss)</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">' +
+    '<label>' + (br ? 'PIN (6 digits)' : 'PIN (6 digits from Boss)') + '</label><input id="lpin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6">' +
     '<div style="height:12px"></div><button class="btn full" onclick="doLogin()">Sign in</button>' + installHint() + '</div>';
 }
 function doLogin(){
@@ -2686,11 +2697,15 @@ function onBoot(b){
     _obs.disconnect(); if (S.lang === 'vi') _obs.observe(document.body, { childList: true, subtree: true });
     $('hdr').style.display = 'flex';
     if ($('logoutbtn')) $('logoutbtn').style.display = S.user && S.user.role === 'Boss' ? 'none' : '';
-    $('who').textContent = b.user.name + ' · ' + b.user.role; fvBtn();
-    var tabs = b.user.role === 'Warehouse'   // Boss 18/12: Advice – Home, Target, Orders, Stock in, More (no visits)
+    $('who').textContent = b.user.name + (b.partner ? '' : ' · ' + b.user.role); fvBtn();
+    var hImg = document.querySelector('#hdr img'), hT = document.querySelector('#hdr .t b');   // Boss 21/12: a partner sees her app name, no logo
+    if (hImg) hImg.style.display = b.partner ? 'none' : ''; if (hT) hT.textContent = b.partner || 'Ankara Hair'; document.title = b.partner || 'Ankara Hair';
+    try { if (b.partner) localStorage.setItem('brand', b.partner); else localStorage.removeItem('brand'); } catch (e) {}
+    var tabs = b.partner ? [['home','🏠','Home'],['orders','🧾','Orders'],['debts','💰','Debts'],['ptmoney','💵','Money'],['more','⚙️','More']]
+      : b.user.role === 'Warehouse'   // Boss 18/12: Advice – Home, Target, Orders, Stock in, More (no visits)
       ? [['home','🏠','Home'],['target','🎯','Target'],['orders','🧾','Orders'],['stockin','📥','Stock in'],['more','⚙️','More']]
       : [['home','🏠','Home'],['tasks','📍','Visits'],['orders','🧾','Orders'],['debts','💰','Debts'],['more','⚙️','More']];
-    $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+ICONS[t[0]]+t[2]+'</button>'; }).join('');
+    $('nav').innerHTML = tabs.map(function(t){ return '<button data-t="'+t[0]+'" onclick="go(\''+t[0]+'\')">'+(ICONS[t[0]] || ICONS.debts)+t[2]+'</button>'; }).join('');
     $('nav').style.display = 'flex';
     var hash = String(location.hash || '').slice(1);
     if (!again && /^(chat|samples|kpi|tasks)$/.test(hash)) { try { history.replaceState(null, '', location.pathname); } catch (e) {} go(hash); }
@@ -2708,6 +2723,7 @@ function go(t){
   var navT = whNav ? t : t === 'customers' ? (S.backTab === 'debts' && S.user.role !== 'Warehouse' ? 'debts' : 'more') : /^(products|chat|samples|kpi|stockin|receipts|comm|prices|att|earn|salary|ship|wigs|target)$/.test(t) ? 'more' : t;
   Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === navT ? 'on' : ''; });
   $('app').scrollTop = 0;
+  if (t === 'ptmoney' || (t === 'comm' && PT())) { S.tab = 'ptmoney'; renderPtMoney(); if (window.mediaBar) mediaBar(); return; }
   ({home: renderHome, tasks: renderTasks, customers: renderCustomers, products: renderProducts, debts: renderDebts, more: renderMore, orders: renderOrders, chat: renderChat, samples: renderSamples, kpi: renderKpi, stockin: renderStockIn, receipts: renderReceipts, comm: renderComm, prices: renderPrices, att: renderAtt, earn: renderEarn, salary: renderSalary, ship: renderShip, wigs: renderWigs, target: renderWT})[t]();
   if (t !== 'chat') chatUnread();
   if (window.mediaBar) mediaBar();
@@ -2964,7 +2980,9 @@ function quoteAsk(cid){
     '<label>Products</label><div class="tabs" id="qk" style="margin:0">' + [['b', 'Bundles'], ['c', 'Closures & frontals']].map(function(x, i){ return '<button class="' + (i ? '' : 'on') + '" data-k="' + x[0] + '" onclick="quoteKind(\'' + x[0] + '\')">' + x[1] + '</button>'; }).join('') + '</div>' +
     (boss ? '<label>Price for</label><select id="qt" onchange="qkTier()">' + ['Normal', 'Medium', 'Big', 'Factory'].map(function(t){ return '<option value="' + t + '"' + (set && set.b.tier === t ? ' selected' : '') + '>' + PRT_VI[t] + '</option>'; }).join('') + '</select>' +
       '<label>Price round</label><select id="qr">' + rounds.map(function(r){ return '<option value="' + r.round_id + '"' + ((set ? set.b.round : PE.round || (rounds[0] || {}).round_id) === r.round_id ? ' selected' : '') + '>' + esc(r.name) + '</option>'; }).join('') + '</select>' +
-      '<div class="muted" id="qrn" style="display:none">Factory price in use for orders (one round for every customer).</div>' : '<div class="muted">Newest floor price list.</div>') +
+      '<div class="muted" id="qrn" style="display:none">Factory price in use for orders (one round for every customer).</div>'
+      : PT() ? (cid ? '<div class="muted">This customer\'s prices.</div>' : '<label>Customer level</label><select id="qt">' + ['Normal', 'Medium', 'Big'].map(function(t){ return '<option value="' + t + '">' + t + '</option>'; }).join('') + '</select>')
+      : '<div class="muted">Newest floor price list.</div>') +
     '<label>Quality</label>' + grades.map(function(g, i){ return '<label style="display:flex;gap:8px;align-items:center;margin:4px 0;font-weight:400"><input type="checkbox" class="qg" value="' + g + '"' + (i === 0 ? ' checked' : '') + ' style="width:auto"> ' + g + '</label>'; }).join('') +
     (ownN ? '<div class="amb" style="margin-top:8px">★ ' + (S.lang === 'vi' ? 'Khách có ' + ownN + ' giá riêng – bảng giá dùng giá riêng cho các món đó.' : ownN + ' own price' + (ownN > 1 ? 's' : '') + ' – the price list uses them for those items.') + '</div>' : '') +
     (boss ? '<label>Valid from (optional – for a price change)</label>' + dateBox('qf', '', '') : '') +
@@ -3016,7 +3034,7 @@ function quoteHtml(q, gs, from, who, kind){
       (cl ? qMatrix(rows) : (b.length ? tab('Bundle · Natural (per bundle, 100g)', b, rate) : '')) + '</div>';
   });
   return '<div class="inv" id="invpage">' +
-    '<div class="ivh"><div class="ivl"><img src="' + ((document.querySelector('img[src^="data:image/png"]') || {}).src || '') + '" alt=""><div><div class="ivc">' + esc(String(q.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
+    '<div class="ivh">' + ivLeft(q.company, q.partner) +
     '<div class="ivr"><div class="ivt">PRICE LIST</div><div><b>' + (cl ? 'Closures &amp; frontals' : 'Bundles') + '</b></div><div>Date: <b>' + dmy(new Date().toISOString().slice(0, 10)) + '</b></div>' + (from ? '<div>Valid from: <b>' + dmy(from) + '</b></div>' : '') + (rate ? '<div>Rate: <b>₦' + nfmt(rate) + '</b> / $1</div>' : '') + '</div></div>' +
     (who ? '<div class="ivto">PRICE LIST FOR <b>' + esc(who) + '</b></div>' : '') + (h || '<div class="ivto">No prices yet.</div>') +
     '<div class="ivbank"><div class="k2">Other textures and colours</div>' + (cl ? 'Bounce, Deep Wave, Body Wave: <b>+$2</b> per piece.<br>Colours (Burgundy, Cajun, Chestnut …): <b>+$2</b> per piece.' : 'Bounce, Deep Wave, Body Wave: <b>+$3</b> per bundle.<br>Colours (Burgundy, Cajun, Chestnut …): <b>+$3</b> per bundle.') + (rate && !cl ? '<br>Bundle prices in Naira at today\'s rate (₦' + nfmt(rate) + ' / $1); the rate of the delivery day applies.' : '') + '</div>' +
@@ -3024,6 +3042,11 @@ function quoteHtml(q, gs, from, who, kind){
     '<div class="ivthx">Thank you for your business!</div></div>';
 }
 function renderHome(){
+  if (PT()) {   // Boss 21/12: partner home – rate, stock, the price she buys at, her money (commission + profit)
+    var hp = rateCard() + '<div id="homept"></div><div id="homeorders"></div>' + stockCard() + (HIDE() ? '' : priceCard(S.boot.priceList, 'My buying price'));
+    $('app').innerHTML = isWide() ? '<div class="dcols">' + hp + '</div>' : hp;
+    homeOrdersCard(); ptHome(); return;
+  }
   var b = S.boot, h = '<div id="homewt"></div><div id="homecomm"></div><div id="homeorders"></div><div id="homestk"></div><div id="hometasks"></div><div id="homeextra"></div>' + rateCard();
   if (S.user.role === 'Boss') {
     var s = b.summary;
@@ -3167,7 +3190,7 @@ function stmtHtml(d, from){
       '<div class="ivthx" style="font-style:normal;margin-top:14px">Your balance is kept in US dollars. Each naira payment is changed to dollars at the rate of the day you pay.</div>'
     : '<div class="ivtot"><div class="big">Balance <b>₦' + nfmt(d.balance) + '</b></div></div>';
   return '<div class="inv" id="invpage">' +
-    '<div class="ivh"><div class="ivl"><img src="' + ((document.querySelector('img[src^="data:image/png"]') || {}).src || '') + '" alt=""><div><div class="ivc">' + esc(String(bk.company || 'Ankara Hair Vietnam').toUpperCase()) + '</div><div class="ivs">Vietnamese human hair</div></div></div>' +
+    '<div class="ivh">' + ivLeft(bk.company, bk.partner) +
     '<div class="ivr"><div class="ivt">STATEMENT</div><div>Date: <b>' + dmy(new Date().toISOString().slice(0, 10)) + '</b></div><div>From: <b>' + dmy(from) + '</b></div></div></div>' +
     '<div class="ivto">STATEMENT FOR <b>' + esc(c.display_name) + '</b>' + (c.full_name && c.full_name.toLowerCase() !== String(c.display_name).toLowerCase() ? ' <span>(' + esc(c.full_name) + ')</span>' : '') + '</div>' +
     '<table class="ivtab">' + head + (rows || '<tr><td colspan="6">No entries</td></tr>') + '</table>' + tot +
@@ -3327,7 +3350,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '85';
+var APP_V = '86';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -3341,6 +3364,13 @@ function checkUpdate(){
 document.addEventListener('visibilitychange', function(){ if (document.visibilityState === 'visible') checkUpdate(); });
 function moreLinks(){
   var boss = S.user.role === 'Boss';
+  if (PT()) return '<div class="card"><div class="qlinks">' +
+    '<button onclick="S.backTab=null;go(\'customers\')">👥<span>Customers</span></button>' +
+    '<button onclick="go(\'ptmoney\')">💵<span>Money</span></button>' +
+    '<button onclick="go(\'chat\')">💬<span>Chat</span></button>' +
+    '<button onclick="go(\'receipts\')">💵<span>Receipts</span></button>' +
+    '<button onclick="logout()">🚪<span>Log out</span></button></div>' +
+    '<div class="muted" style="margin-top:10px;text-align:center">' + esc(S.boot.partner) + ' app v' + APP_V + '</div></div>' + pinCard();
   return '<div class="card"><div class="qlinks">' +
     '<button onclick="S.backTab=null;go(\'customers\')">👥<span>Customers</span></button>' +
     '<button onclick="go(\'products\')">🖼<span>Products</span></button>' +
@@ -3521,6 +3551,37 @@ function commTiles(g){
     '<div class="tile"><b>' + ngn(g.paid_out_ngn) + '</b><span>Paid out</span></div><div class="tile"><b>' + ngn(g.balance_ngn) + '</b><span>Balance to pay</span></div></div>';
 }
 /** Home: staff see their commission at the very top. */
+/* ---------------- partner money (Boss 21/12): commission + profit only ---------------- */
+function ptHome(){
+  cached('apiPartnerMoney', [], function(m){
+    var el = $('homept'); if (!el) return;
+    var cm = m.commission || {}, mo = (m.months || [])[0];
+    el.innerHTML = '<div class="card" onclick="go(\'ptmoney\')" style="cursor:pointer"><h3>My money</h3><div class="tiles">' +
+      '<div class="tile"><b>' + ngn(m.profit.earned) + '</b><span>Profit received</span></div>' +
+      '<div class="tile"><b>' + ngn(cm.balance || 0) + '</b><span>Commission to be paid</span></div>' +
+      (mo ? '<div class="tile"><b>' + ngn(mo.profit + mo.commission) + '</b><span>This month (' + mo.month.split('-').reverse().join('/') + ')</span></div>' : '') +
+      '</div><div class="muted" style="margin-top:6px">Profit and commission count only what your customers have paid.</div></div>';
+  }).catch(function(){});
+}
+function renderPtMoney(){
+  Array.prototype.forEach.call(document.querySelectorAll('nav button'), function(b){ b.className = b.getAttribute('data-t') === 'ptmoney' ? 'on' : ''; });
+  $('app').innerHTML = '<div class="card"><div class="loading">Loading…</div></div>';
+  cached('apiPartnerMoney', [], function(m){
+    if (S.tab !== 'ptmoney') return;
+    var cm = m.commission || { earned: 0, paid_out: 0, balance: 0 };
+    var h = '<div class="card"><h3>My money</h3><div class="tiles">' +
+      '<div class="tile"><b>' + ngn(m.profit.earned) + '</b><span>Profit received</span></div>' +
+      '<div class="tile"><b>' + ngn(m.profit.full) + '</b><span>Profit when all is paid</span></div>' +
+      '<div class="tile"><b>' + ngn(cm.earned) + '</b><span>Commission earned</span></div>' +
+      '<div class="tile"><b>' + ngn(cm.balance) + '</b><span>Commission to be paid</span></div></div>' +
+      '<div class="muted" style="margin-top:8px">Profit = (your price − your buying price) × pieces. Customer payments pay for the goods first, then your profit. Commission counts from the first piece, on what the customer has paid.</div></div>';
+    h += '<div class="card"><h3>By month</h3>' + (m.months.length ? '<table><tr><th>Month</th><th class="n">Profit</th><th class="n">Commission</th></tr>' +
+      m.months.map(function(x){ return '<tr><td>' + x.month.split('-').reverse().join('/') + '</td><td class="n">' + ngn(x.profit) + '</td><td class="n">' + ngn(x.commission) + '</td></tr>'; }).join('') + '</table>' : '<div class="muted">Nothing yet.</div>') + '</div>';
+    h += '<div class="card"><h3>By order</h3>' + (m.orders.length ? '<table><tr><th>Order</th><th class="n">Total</th><th class="n">Paid</th><th class="n">Profit</th></tr>' +
+      m.orders.map(function(o){ return '<tr onclick="orderOpen(\'' + o.id + '\')" style="cursor:pointer"><td>' + esc(o.no) + '<div class="muted">' + dmy(o.date) + ' · ' + esc(o.customer) + '</div></td><td class="n">' + ngn(o.total) + '</td><td class="n">' + ngn(o.paid) + '</td><td class="n"><b>' + ngn(o.profit_got) + '</b><div class="muted">of ' + ngn(o.profit) + '</div></td></tr>'; }).join('') + '</table>' : '<div class="muted">No orders yet.</div>') + '</div>';
+    $('app').innerHTML = h;
+  }).catch(function(e){ $('app').innerHTML = '<div class="card red">' + esc(e.message || e) + '</div>'; });
+}
 function commHome(){
   if (S.user.role === 'Boss' || S.user.role === 'Warehouse') return;
   cached('apiCommission', [], function(d){
