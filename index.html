@@ -2205,6 +2205,7 @@ function floorPrice(l, fld){
   fld = fld || 'price';
   if (l.type === 'Wig') { var w = OR.pr && (OR.pr.w || []).filter(function(x){ return x.code === l.lace_size; })[0]; return w && w[fld] != null ? w[fld] : null; }
   var type = /frontal/i.test(l.type) ? 'Frontal' : /closure/i.test(l.type) ? 'Closure' : /^bundle$/i.test(l.type) ? 'Bundle' : '';
+  if (type === 'Closure' && /^13\s*x/i.test(String(l.lace_size || '').trim())) type = 'Frontal';   // Boss 22/12: the form says Closure for every lace; 13x… is priced as Frontal
   if (!type || !OR.pr) return null;
   var fl = type === 'Bundle' ? OR.pr.b : OR.pr.c;
   var r = (fl || []).filter(function(p){ return String(p.grade || 'SD') === String(l.grade || 'SD') && p.type === type && Number(p.length) === Number(l.length) && (type === 'Bundle' || String(p.lace_size || '') === String(l.lace_size || '')); })[0];
@@ -3380,7 +3381,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '88';
+var APP_V = '89';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
