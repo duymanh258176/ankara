@@ -3364,25 +3364,27 @@ function drawDebts(){
   var rows = base.filter(function(d){ return !S.debtStaff || (d.staff || '–') === S.debtStaff; })
     .sort(function(a, b){ return b.balance - a.balance; });
   var total = rows.reduce(function(a, d){ return a + d.balance; }, 0);
-  var h = '<div class="card"><input id="dq" type="search" placeholder="Search customer: name, other name or phone" value="' + esc(S.debtQ || '') + '" oninput="debtSearch(this.value)"></div><div id="dsum">' +
+  var h = '<div class="card"><input id="dq" type="search" placeholder="Search customer: name, other name or phone" value="' + esc(S.debtQ || '') + '" oninput="debtSearch(this.value)"></div><div id="dsum">', sm =
     '<div class="card"><div class="tabs"><button class="' + (S.debtFilter === 'all' ? 'on' : '') + '" onclick="S.debtFilter=\'all\';drawDebts()">All owing</button>' +
     '<button class="' + (S.debtFilter === 'od' ? 'on' : '') + '" onclick="S.debtFilter=\'od\';drawDebts()">Overdue &gt; ' + od + ' days</button></div>' +
     '<div class="k">Total' + (S.debtStaff ? ' · ' + esc(S.debtStaff) : '') + '</div><div class="bal red">' + ngn(total) + '</div><div class="muted">' + rows.length + ' customers</div></div>';
   if (boss) {
     var names = Object.keys(byStaff).sort(function(a, b){ return byStaff[b].t - byStaff[a].t; });
-    h += '<div class="card"><h3>By staff</h3><table class="bystaff">' +
+    sm += '<div class="card"><h3>By staff</h3><table class="bystaff">' +
       '<tr class="' + (!S.debtStaff ? 'sel' : '') + '" onclick="S.debtStaff=null;drawDebts()"><td><b>All staff</b></td><td class="n">' + base.length + '</td><td class="n"><b>' + ngn(base.reduce(function(a, d){ return a + d.balance; }, 0)) + '</b></td></tr>' +
       names.map(function(k){ return '<tr class="' + (S.debtStaff === k ? 'sel' : '') + '" onclick="S.debtStaff=\'' + esc(k).replace(/'/g, '') + '\';drawDebts()"><td>👤 ' + esc(k) + '</td><td class="n">' + byStaff[k].n + '</td><td class="n">' + ngn(byStaff[k].t) + '</td></tr>'; }).join('') +
       '</table><div class="muted" style="margin-top:6px">Tap a staff member to see only their customers.</div></div>';
   }
-  h += '</div>';
+  // Boss 22/12: the search box stays in place when the numbers or the staff list arrive – redrawing it closed the keyboard after one letter
+  if ($('dq') && $('dsum') && $('dlist') && !!$('app').querySelector('.debtsplit') === isWide()) { $('dsum').innerHTML = sm; debtList(); return; }
+  h += sm + '</div>';
   if (isWide()) { $('app').innerHTML = '<div class="split debtsplit"><div>' + h + '</div><div id="dlist"></div></div>'; debtList(); return; }
   $('app').innerHTML = h + '<div id="dlist"></div>';
   debtList();
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '89';
+var APP_V = '90';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
