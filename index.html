@@ -639,11 +639,12 @@ var VI_RX = [
   'Commission earned': 'Commission đã có', 'Profit and commission count only what your customers have paid.': 'Lãi và commission chỉ tính phần khách đã trả.',
   'Profit = (your price − your buying price) × pieces. Customer payments pay for the goods first, then your profit. Commission counts from the first piece, on what the customer has paid.': 'Lãi = (giá bán cho khách − giá mua của tôi) × số cái. Tiền khách trả được tính vào tiền hàng trước, rồi mới đến lãi. Commission tính từ cái đầu tiên, theo phần khách đã trả.',
   'My buying price': 'Giá mua của tôi', 'Money': 'Tiền', 'By month': 'Theo tháng', 'By order': 'Theo đơn', 'Nothing yet.': 'Chưa có.', 'No orders yet.': 'Chưa có đơn.',
+  '✔ Save and approve stock': '✔ Lưu và duyệt nhập kho', '✔ Approve whole shipment': '✔ Duyệt cả lô', 'Saved and approved – counted in stock': 'Đã lưu và duyệt – đã cộng vào kho', 'The shipment has changed – check it again': 'Lô hàng vừa thay đổi – anh kiểm tra lại', 
   'Customer level': 'Mức khách', "This customer's prices.": 'Giá của khách này.', 'Profit': 'Lãi', 'Month': 'Tháng', 'Order': 'Đơn', 'Total': 'Tổng', 'Paid': 'Đã trả', 'Commission': 'Commission',
   '1–2 photos for the whole order (the wig, or the style and colour). They go on the sheet for Vietnam.': '1–2 ảnh cho cả đơn (bộ tóc, hoặc kiểu và màu). Ảnh được gửi kèm phiếu sang Việt Nam.', 'Uploading…': 'Đang tải lên…' };
   for (var k in x) if (!VI[k]) VI[k] = x[k];
   VI_RX.push([/^This month \((.+)\)$/, 'Tháng này ($1)'], [/^Rate: ₦(.+) \/ \$1(.*)$/, function(m, a, b){ return 'Tỉ giá: ₦' + a + ' / $1' + b.replace('latest', 'mới nhất'); }],
-    [/^buying price (\$[\d.,]+)( · profit (\$[\d.,-]+))?$/, function(m, a, b, c){ return 'giá mua ' + a + (c ? ' · lãi ' + c : ''); }], [/^buy (\$[\d.,]+)$/, 'giá mua $1'], [/^of (₦[\d,]+)$/, 'trên $1'], [/^(\w+) app v(\d+)$/, 'App $1 v$2'], [/^Colour photos · (.+)$/, 'Ảnh màu · $1']);
+    [/^buying price (\$[\d.,]+)( · profit (\$[\d.,-]+))?$/, function(m, a, b, c){ return 'giá mua ' + a + (c ? ' · lãi ' + c : ''); }], [/^buy (\$[\d.,]+)$/, 'giá mua $1'], [/^of (₦[\d,]+)$/, 'trên $1'], [/^(\w+) app v(\d+)$/, 'App $1 v$2'], [/^Colour photos · (.+)$/, 'Ảnh màu · $1'], [/^✔ Approve all \((\d+)\)$/, '✔ Duyệt tất cả ($1)']);
 })();
 function trText(s){
   var k = s.trim(); if (!k) return null;
@@ -1641,8 +1642,8 @@ function shLot(L, i){
     '<datalist id="shlabels">' + L.groups.map(function(g){ return '<option value="' + esc(g.label) + '">'; }).join('') + '</datalist></div>';
   body += (L.notes.length ? '<div class="muted" style="margin-top:6px">📝 ' + L.notes.map(esc).join(' · ') + '</div>' : '') +
     (L.pending ? '<div class="amb" style="margin-top:6px">⏳ ' + nfmt(L.pending, 2) + ' <span>waiting for approval</span></div>' : '') +
-    '<div style="height:8px"></div>' + (ed ? '<button class="btn green sm" onclick="shSave(this)">Save</button> <button class="btn sec sm" onclick="SH.edit=null;SH.extra=[];drawShip()">Cancel</button>'
-      : (boss ? '<button class="btn sm" onclick="SH.edit=\'' + L.date + '\';SH.extra=[];drawShip()">✎ Enter what the factory says</button> ' : '') + '<button class="btn sec sm" onclick="shCopy(' + i + ')">📋 Copy</button>');
+    '<div style="height:8px"></div>' + (ed ? '<button class="btn green sm" onclick="shSave(this)">' + (L.pending ? '✔ Save and approve stock' : 'Save') + '</button> <button class="btn sec sm" onclick="SH.edit=null;SH.extra=[];drawShip()">Cancel</button>'
+      : (boss && L.pending ? '<button class="btn green sm" onclick="shApprove(\'' + L.date + '\',this)">✔ Approve whole shipment</button> ' : '') + (boss ? '<button class="btn sm" onclick="SH.edit=\'' + L.date + '\';SH.extra=[];drawShip()">✎ Enter what the factory says</button> ' : '') + '<button class="btn sec sm" onclick="shCopy(' + i + ')">📋 Copy</button>');
   var sum = L.has_factory ? ' · ' + (L.short || L.over ? (L.short ? '<b class="red">Short ' + nfmt(L.short, 2) + '</b>' : '') + (L.short && L.over ? ' · ' : '') + (L.over ? '<b class="amb">Over ' + nfmt(L.over, 2) + '</b>' : '') : '<span class="grn">✓ Matches the factory</span>') : '';
   var head = '<b>' + dmy(L.date) + '</b> · <span>Received</span> <b>' + nfmt(L.total, 2) + '</b>' + (L.has_factory ? ' · <span>Factory says</span> <b>' + nfmt(L.factory, 2) + '</b>' : '') + sum;
   return '<div class="card"><details' + (i < 2 || ed ? ' open' : '') + '><summary style="cursor:pointer">' + head + '</summary>' + body + '</details></div>';
@@ -1656,7 +1657,28 @@ function shAddRow(){
   var items = shItems(); items.push({ label: l, length: n, qty: q });
   shSaveItems(items, null);
 }
-function shSave(b){ shSaveItems(shItems(), b); }
+/* Boss 22/12: Save on a shipment also approves its waiting stock-in rows (before: row by row on the Stock in page) */
+function shLids(day){
+  var L = SH.data.filter(function(x){ return x.date === day; })[0] || {};
+  return api('apiStockInList').then(function(r){
+    var p = r.pending.filter(function(x){ return x.date === day; }), q = p.reduce(function(a, x){ return a + x.qty; }, 0);
+    if (p.length && Math.abs(q - (L.pending || 0)) > 0.005) { return api('apiShipments').then(function(d){ SH.data = d; SH.edit = null; drawShip(); throw new Error('The shipment has changed – check it again'); }); }
+    return p.map(function(x){ return x.lid; });
+  });
+}
+function shErr(b){ return function(e){ if (b) b.disabled = false; toast(e.message || String(e), 4000); }; }
+function shApprove(day, b){
+  b.disabled = true;
+  shLids(day).then(function(ids){ return ids.length ? api('apiStockInApprove', ids, true) : null; }).then(function(){ return api('apiShipments'); })
+    .then(function(d){ SH.data = d; toast('Approved – counted in stock'); drawShip(); }).catch(shErr(b));
+}
+function shSave(b){
+  var day = SH.edit, items = shItems(), L = SH.data.filter(function(x){ return x.date === day; })[0] || {};
+  if (!L.pending) { shSaveItems(items, b); return; }
+  b.disabled = true;
+  shLids(day).then(function(ids){ return ids.length ? api('apiStockInApprove', ids, true) : null; }).then(function(){ return api('apiShipFactory', day, items); })
+    .then(function(d){ SH.data = d; SH.edit = null; toast('Saved and approved – counted in stock', 3500); drawShip(); }).catch(shErr(b));
+}
 function shSaveItems(items, b){
   if (b) b.disabled = true;
   api('apiShipFactory', SH.edit, items).then(function(d){ SH.data = d; SH.edit = null; toast('Saved'); drawShip(); }).catch(function(e){ if (b) b.disabled = false; toast(e.message || String(e), 4000); });
@@ -2514,11 +2536,12 @@ function stkLoad(){
     STK.list = r; var boss = S.user.role === 'Boss';
     var row = function(x, act){ return '<div class="it"><div><b>' + esc(x.label) + '</b> × ' + x.qty + '<div class="muted">' + dmy(x.date) + ' · ' + esc(x.kind) + (x.pre ? ' ' + esc(x.pre) : '') + ' · ' + esc(x.by) + (x.note ? ' · ' + esc(x.note) : '') + '</div></div>' +
       (act ? '<div class="n" style="white-space:nowrap"><button class="btn sm" onclick="stkOk(\'' + x.lid + '\',1)">✔</button> <button class="btn sec sm" onclick="stkOk(\'' + x.lid + '\',0)">✕</button></div>' : '') + '</div>'; };
-    if ($('stkpend')) { $('stkpend').className = 'list'; $('stkpend').innerHTML = r.pending.map(function(x){ return row(x, boss); }).join('') || '<div class="muted">Nothing waiting ✓</div>'; }
+    if ($('stkpend')) { $('stkpend').className = 'list'; $('stkpend').innerHTML = (boss && r.pending.length > 1 ? '<button class="btn green full" style="margin-bottom:8px" onclick="stkOkAll(this)">✔ Approve all (' + r.pending.length + ')</button>' : '') + r.pending.map(function(x){ return row(x, boss); }).join('') || '<div class="muted">Nothing waiting ✓</div>'; }
     if ($('stkrecent')) { $('stkrecent').className = 'list'; $('stkrecent').innerHTML = r.recent.slice(0, 30).map(function(x){ return row(x, false); }).join('') || '<div class="muted">Nothing yet</div>'; }
   };
   cached('apiStockInList', [], draw).catch(function(){});
 }
+function stkOkAll(b){ b.disabled = true; api('apiStockInApprove', STK.list.pending.map(function(x){ return x.lid; }), true).then(function(r){ STK.list = r; toast('Approved – counted in stock'); stkLoad(); }, function(){ b.disabled = false; }); }
 function stkOk(lid, yes){ if (!yes && !confirm('Remove this stock-in row?')) return; api('apiStockInApprove', [lid], !!yes).then(function(r){ STK.list = r; toast(yes ? 'Approved – counted in stock' : 'Removed'); stkLoad(); homeStockCard(); }); }
 function homeStockCard(){
   var el = $('homestk'); if (!el || !(S.user.role === 'Boss' || S.user.role === 'Warehouse')) return;
@@ -3383,7 +3406,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '90';
+var APP_V = '91';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
