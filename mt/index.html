@@ -643,6 +643,20 @@ var VI_RX = [
   '✔ Save and approve stock': '✔ Lưu và duyệt nhập kho', '✔ Approve whole shipment': '✔ Duyệt cả lô', 'Saved and approved – counted in stock': 'Đã lưu và duyệt – đã cộng vào kho', 'The shipment has changed – check it again': 'Lô hàng vừa thay đổi – anh kiểm tra lại', 
   'Customer level': 'Mức khách', "This customer's prices.": 'Giá của khách này.', 'Profit': 'Lãi', 'Month': 'Tháng', 'Order': 'Đơn', 'Total': 'Tổng', 'Paid': 'Đã trả', 'Commission': 'Commission',
   '1–2 photos for the whole order (the wig, or the style and colour). They go on the sheet for Vietnam.': '1–2 ảnh cho cả đơn (bộ tóc, hoặc kiểu và màu). Ảnh được gửi kèm phiếu sang Việt Nam.', 'Uploading…': 'Đang tải lên…' };
+  var cx = { 'Balance to pay': 'Còn phải trả', 'Paid in advance': 'Đã trả trước', '✓ All paid': '✓ Đã trả hết', 'Earned since then (customers paid)': 'Đã có thêm (khách đã trả)', 'Still to come when customers pay': 'Sẽ có thêm khi khách trả', 'Paid out': 'Đã chi trả',
+    'Counted from': 'Tính từ', '✏ Edit': '✏ Sửa', '← All staff': '← Tất cả nhân viên', 'Record a payout': 'Ghi nhận trả hoa hồng', 'Save payout': 'Lưu', 'This round': 'Chi tiết kỳ này', 'Details': 'Chi tiết', 'Paid rounds': 'Các kỳ đã trả', 'To come': 'Sẽ có thêm',
+    'By customer': 'Theo khách', 'Pcs': 'Số cái', 'Balance': 'Còn lại', 'Paid by Boss': 'Đã trả', 'Note (optional)': 'Ghi chú (không bắt buộc)', 'Amount ₦': 'Số tiền ₦', 'Nothing new since the last payout.': 'Chưa có gì mới từ lần trả trước.', 'No customers yet.': 'Chưa có khách.',
+    'Cleared by itself when everything is paid.': 'Tự hết khi anh trả đủ hoa hồng.', 'Break down': 'Ghi rõ', 'no start date': 'chưa có ngày tính', 'waiting approval': 'chờ duyệt', 'Payout saved': 'Đã lưu', 'Boss closed': 'Sếp chốt', 'Staff closed': 'Nhân viên chốt',
+    'These lines are one lump ("3 đơn xoăn", "đơn 20"…). Write the real items so their pieces count. The debt does not change.': 'Các dòng này ghi gộp ("3 đơn xoăn", "đơn 20"…). Ghi rõ từng món để tính số cái. Công nợ không đổi.',
+    'When everything is paid, a new round starts and the old orders to break down are cleared.': 'Trả đủ thì app tự mở kỳ mới và xoá danh sách đơn cũ cần ghi rõ.',
+    'Orders delivered from this date on. No need to change it after a payout – a new round starts by itself.': 'Tính các đơn giao từ ngày này. Trả xong không cần đổi ngày, app tự mở kỳ mới.',
+    'Carried over from the last round / rate change': 'Chuyển từ kỳ trước / do đổi tỉ giá', 'Correction: an order paid before was removed': 'Điều chỉnh: đơn đã trả hoa hồng bị xoá' };
+  for (var c in cx) VI[c] = cx[c];
+  VI_RX.push([/^Staff-closed \$.+$/, function(m){ return m.replace('Staff-closed', 'Nhân viên chốt').replace('Boss-closed', 'Sếp chốt').replace(/pcs/g, 'cái').replace(/ from (\d\d\/)/g, ' từ $1'); }]);
+  VI_RX.push([/^New round from (.+)$/, 'Kỳ mới từ $1'], [/^⚠ Old orders to break down \((\d+)\)$/, '⚠ Đơn cũ cần ghi rõ ($1)'], [/^(\d+) orders to break down$/, '$1 đơn cần ghi rõ'], [/^since (.+)$/, 'từ $1'], [/^(\d+) orders$/, '$1 đơn'],
+    [/^Rate now (.+) \/ \$1\. Tap a name to see the details and record payouts\.$/, 'Tỉ giá $1 / $$1. Bấm vào tên để xem chi tiết và ghi trả hoa hồng.'], [/^(.+) paid (\S+) on order (\S+)$/, '$1 trả $2 · đơn $3'], [/^Paid by Boss – (.+)$/, 'Đã trả – $1'],
+    [/^Correction on order (.+)$/, 'Điều chỉnh đơn $1'], [/^Includes orders waiting for Boss approval: (.+)$/, 'Gồm đơn đang chờ duyệt: $1'],
+    [/^· first KPI pieces of each month free.*$/, '· chưa đủ KPI tháng thì chưa tính (trừ vào đơn sếp chốt trước) · chỉ tính phần khách đã trả (nợ cũ trước) · theo tỉ giá hôm nay cho đến khi trả.']);
   for (var k in x) if (!VI[k]) VI[k] = x[k];
   VI_RX.push([/^This month \((.+)\)$/, 'Tháng này ($1)'], [/^Rate: ₦(.+) \/ \$1(.*)$/, function(m, a, b){ return 'Tỉ giá: ₦' + a + ' / $1' + b.replace('latest', 'mới nhất'); }],
     [/^buying price (\$[\d.,]+)( · profit (\$[\d.,-]+))?$/, function(m, a, b, c){ return 'giá mua ' + a + (c ? ' · lãi ' + c : ''); }], [/^buy (\$[\d.,]+)$/, 'giá mua $1'], [/^of (₦[\d,]+)$/, 'trên $1'], [/^(\w+) app v(\d+)$/, 'App $1 v$2'], [/^Colour photos · (.+)$/, 'Ảnh màu · $1'], [/^✔ Approve all \((\d+)\)$/, '✔ Duyệt tất cả ($1)']);
@@ -3407,7 +3421,7 @@ function drawDebts(){
 }
 
 /* ---------------- more ---------------- */
-var APP_V = '91';
+var APP_V = '92';
 /* auto-update: when the app comes back to the front, reload if a newer version is online */
 var _vChecked = 0;
 function checkUpdate(){
@@ -3602,10 +3616,13 @@ function commBar(g){
   return '<div class="muted" style="margin-top:8px">KPI ' + ml + '</div><div style="background:#eee;border-radius:8px;height:10px;margin:4px 0"><div style="width:' + pct + '%;height:10px;border-radius:8px;background:' + (g.to_kpi ? '#f1a33c' : '#1a8a4a') + '"></div></div>' +
     '<div class="muted">' + (g.to_kpi ? '<b>' + nfmt(g.month_pieces, 2) + '/' + g.threshold + '</b> pcs – <b>' + nfmt(g.to_kpi, 2) + '</b> more pcs this month and you start earning commission' : '✓ ' + nfmt(g.month_pieces, 2) + ' pcs – KPI reached, every piece now earns commission') + '</div>';
 }
-function commTiles(g){
-  return '<div class="tiles"><div class="tile"><b class="grn">' + ngn(g.earned_ngn) + '</b><span>Earned (customers paid)</span></div>' +
-    '<div class="tile"><b>' + ngn(g.max_ngn - g.earned_ngn) + '</b><span>Still to come when customers pay</span></div>' +
-    '<div class="tile"><b>' + ngn(g.paid_out_ngn) + '</b><span>Paid out</span></div><div class="tile"><b>' + ngn(g.balance_ngn) + '</b><span>Balance to pay</span></div></div>';
+function commTiles(g){   // Boss 24/12: what is still to pay first, then the round that is running
+  var r = g.round || { from: g.start, earned: g.earned_ngn, paid: g.paid_out_ngn, to_come: g.max_ngn - g.earned_ngn }, done = g.settled && g.balance_ngn === 0;
+  var row = function(t, v, cls){ return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid #eee"><span>' + t + '</span><b class="' + (cls || '') + '">' + v + '</b></div>'; };
+  return '<div class="muted">' + (g.balance_ngn < 0 ? 'Paid in advance' : 'Balance to pay') + '</div><div style="font-size:30px;font-weight:750;line-height:1.25"' + (done ? ' class="grn"' : '') + '>' + ngn(Math.abs(g.balance_ngn)) + '</div>' +
+    (done ? '<div style="margin-bottom:8px"><b class="grn">✓ All paid</b> <span class="muted">· ' + dmy(g.settled) + '</span></div>' : '<div style="height:8px"></div>') +
+    (g.settled ? '<div class="muted" style="margin-bottom:4px">New round from ' + dmy(r.from) + '</div>' : '') +
+    row(g.settled ? 'Earned since then (customers paid)' : 'Earned (customers paid)', ngn(r.earned), 'grn') + (r.paid ? row('Paid out', ngn(r.paid)) : '') + row('Still to come when customers pay', ngn(r.to_come));
 }
 /** Home: staff see their commission at the very top. */
 /* ---------------- partner money (Boss 21/12): commission + profit only ---------------- */
@@ -3644,12 +3661,12 @@ function commHome(){
   cached('apiCommission', [], function(d){
     var el = $('homecomm'); if (!el || S.tab !== 'home') return;
     var g = d.active && d.staff && d.staff[0]; if (!g) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="card" onclick="go(\'comm\')" style="cursor:pointer;border-left:4px solid #1a8a4a"><h3>💰 My commission <span class="muted">since ' + dmy(g.start) + ' ›</span></h3>' + commTiles(g) + commBar(g) + '</div>';
+    el.innerHTML = '<div class="card" onclick="go(\'comm\')" style="cursor:pointer;border-left:4px solid #1a8a4a"><h3>💰 My commission <span class="muted">›</span></h3>' + commTiles(g) + commBar(g) + '</div>';
   }).catch(function(){});
 }
 function renderComm(){
   var boss = S.user.role === 'Boss';
-  $('app').innerHTML = '<div class="card"><h3>💰 Commission</h3><div class="muted"><span id="commrule">Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs</span> · first KPI pieces of each month free (from Boss-closed orders first) · only the part the customer paid counts (oldest debt first) · at today\'s rate.</div></div>' +
+  $('app').innerHTML = '<div class="card"' + (boss && CM.sid ? ' style="display:none"' : '') + '><h3>💰 Commission</h3><div class="muted"><span id="commrule">Staff-closed $3 / 10 pcs · Boss-closed $2 / 10 pcs</span> · first KPI pieces of each month free (from Boss-closed orders first) · only the part the customer paid counts (oldest debt first) · at today\'s rate until it is paid out.</div></div>' +
     '<div id="commbody"><div class="card loading">Loading…</div></div>';
   cached('apiCommission', boss && CM.sid ? [CM.sid] : [], function(d){ CM.data = d; commDraw(); }).catch(function(){});
 }
@@ -3662,45 +3679,69 @@ function commDraw(){
   }
   var boss = S.user.role === 'Boss', h = '';
   if (boss && !CM.sid) {
-    el.innerHTML = '<div class="card"><h3>Staff</h3><div class="muted">Rate now ₦' + nfmt(d.rate) + ' / $1. Tap a name to set the start date, see the statement and record payouts.</div><table><tr><th>Staff</th><th class="n">Earned</th><th class="n">Paid out</th><th class="n">Balance</th></tr>' + d.staff.map(function(g){
-      return '<tr onclick="CM.sid=\'' + g.staff_id + '\';CM.view=\'statement\';renderComm()" style="cursor:pointer"><td><b>' + esc(g.name) + '</b> ›<div class="muted">' + (g.start ? 'since ' + dmy(g.start) + ' · ' + nfmt(g.pieces, 2) + ' pcs' : '<span class="amb">no start date</span>') +
-        (g.unclear_n ? ' · <span class="amb">' + g.unclear_n + ' orders to break down</span>' : '') + '</div></td><td class="n grn">' + ngn(g.earned_ngn) + '</td><td class="n">' + ngn(g.paid_out_ngn) + '</td><td class="n"><b>' + ngn(g.balance_ngn) + '</b></td></tr>';
+    el.innerHTML = '<div class="card"><h3>Staff</h3><div class="muted">Rate now ₦' + nfmt(d.rate) + ' / $1. Tap a name to see the details and record payouts.</div><table><tr><th>Staff</th><th class="n">Balance to pay</th><th class="n">To come</th></tr>' + d.staff.map(function(g){
+      return '<tr onclick="CM.sid=\'' + g.staff_id + '\';CM.view=\'statement\';CM.open={};renderComm()" style="cursor:pointer"><td><b>' + esc(g.name) + '</b> ›<div class="muted">' + (!g.start ? '<span class="amb">no start date</span>' : g.settled && !g.balance_ngn ? '<span class="grn">✓ All paid</span> · ' + dmy(g.settled) : 'since ' + dmy((g.round || {}).from || g.start)) +
+        (g.unclear_n ? ' · <span class="amb">' + g.unclear_n + ' orders to break down</span>' : '') + '</div></td><td class="n"><b>' + ngn(g.balance_ngn) + '</b></td><td class="n">' + ngn((g.round || {}).to_come || 0) + '</td></tr>';
     }).join('') + '</table></div>';
     return;
   }
-  var g = d.staff[0];
+  var g = d.staff[0]; CM.open = CM.open || {};
   if (!g || (!boss && !d.active)) { el.innerHTML = '<div class="card muted">Commission has not started yet.</div>'; return; }
-  if (boss) h += '<div class="card"><button class="btn sec sm" onclick="CM.sid=null;renderComm()">← All staff</button> <b>' + esc(g.name) + '</b>' +
-    '<div class="row" style="margin-top:10px;align-items:center;flex-wrap:wrap"><span class="muted">Count commission from</span><input type="date" id="cm_start" value="' + esc(g.start || '') + '" style="width:auto"><button class="btn sm" onclick="commStart(\'' + g.staff_id + '\')">Save</button></div>' +
-    '<div class="muted">Orders delivered from this date on. Change it when you start a new payment round.</div></div>';
-  if (!g.start) { el.innerHTML = h + '<div class="card muted">Choose the start date for ' + esc(g.name) + '.</div>'; return; }
-  h += '<div class="card"><div class="muted">Since ' + dmy(g.start) + ' · ' + nfmt(g.pieces, 2) + ' pcs · rate ₦' + nfmt(g.rate) + '</div>' + commTiles(g) + commBar(g) +
-    (g.pending_ngn ? '<div class="muted">Includes orders waiting for Boss approval: ' + ngn(g.pending_ngn) + '</div>' : '') + '</div>';
-  if (boss && g.unclear && g.unclear.length) h += '<div class="card"><h3>⚠ Old orders to break down (' + g.unclear.length + ')</h3><div class="muted">These lines are one lump ("3 đơn xoăn", "đơn 20"…). Write the real items so their pieces count. The debt does not change.</div>' +
-    g.unclear.map(function(u){ return u.lines.map(function(l){ return '<div style="border-bottom:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.no) + '</b> · ' + dmy(u.date) + ' · ' + esc(u.customer) + '<div class="muted">' + esc(l.desc) + ' · ' + ngn(l.amount) + '</div></div><button class="btn sm" onclick="ldOpen(\'' + l.line_id + '\')">Break down</button></div>'; }).join(''); }).join('') + '</div>';
-  if (boss) h += '<div class="card"><h3>Record a payout</h3><div class="row" style="flex-wrap:wrap"><input type="number" inputmode="decimal" id="cm_amt" placeholder="Amount ₦" value="' + Math.max(0, Math.round(g.balance_ngn)) + '" style="flex:1;min-width:120px">' +
-    '<input type="date" id="cm_day" value="' + lagosToday() + '"><input id="cm_note" placeholder="Note (optional)" style="flex:2;min-width:140px"><button class="btn green" onclick="commPay(\'' + g.staff_id + '\', this)">Save payout</button></div></div>';
+  var from = '<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><span>Counted from</span> <b>' + (g.start ? dmy(g.start) : '–') + '</b></span>' + (boss ? '<button class="btn sec sm" onclick="commStartEdit()">✏ Edit</button>' : '') + '</div></div>';
+  if (boss) h += '<div class="card" style="display:flex;align-items:center;gap:12px"><button class="btn sec sm" onclick="CM.sid=null;renderComm()">← All staff</button> <b style="font-size:17px">' + esc(g.name) + '</b></div>';
+  if (!g.start) { el.innerHTML = h + '<div class="card muted">Choose the start date for ' + esc(g.name) + '.</div>' + from; return; }
+  h += '<div class="card">' + commTiles(g) + commBar(g) +
+    (g.pending_ngn ? '<div class="muted">Includes orders waiting for Boss approval: ' + ngn(g.pending_ngn) + '</div>' : '') +
+    (boss ? '<button class="btn green full" style="margin-top:12px" onclick="commPayOpen()">Record a payout</button>' : '') + '</div>';
+  var fold = function(k, title, sub){ return '<div onclick="CM.open.' + k + '=!CM.open.' + k + ';commDraw()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>' + title + '</b>' + (sub ? '<div class="muted">' + sub + '</div>' : '') + '</div><b>' + (CM.open[k] ? '▾' : '›') + '</b></div>'; };
+  if (boss && g.unclear && g.unclear.length) h += '<div class="card">' + fold('unclear', '⚠ Old orders to break down (' + g.unclear.length + ')', 'Cleared by itself when everything is paid.') + (!CM.open.unclear ? '' :
+    '<div class="muted" style="margin-top:8px">These lines are one lump ("3 đơn xoăn", "đơn 20"…). Write the real items so their pieces count. The debt does not change.</div>' +
+    g.unclear.map(function(u){ return u.lines.map(function(l){ return '<div style="border-bottom:1px solid #eee;padding:8px 0;display:flex;justify-content:space-between;gap:8px"><div><b>' + esc(u.no) + '</b> · ' + dmy(u.date) + ' · ' + esc(u.customer) + '<div class="muted">' + esc(l.desc) + ' · ' + ngn(l.amount) + '</div></div><button class="btn sm" onclick="ldOpen(\'' + l.line_id + '\')">Break down</button></div>'; }).join(''); }).join('')) + '</div>';
   var tab = function(k, t){ return '<button class="' + (CM.view === k ? 'on' : '') + '" onclick="CM.view=\'' + k + '\';commDraw()">' + t + '</button>'; };
-  h += '<div class="card"><div class="tabs">' + tab('statement', 'Statement') + tab('orders', 'By order') + tab('customers', 'By customer') + '</div>';
-  if (CM.view === 'orders') h += g.orders.length ? '<table><tr><th>Order</th><th class="n">Pcs</th><th class="n">Commission</th><th class="n">Paid</th><th class="n">Earned</th></tr>' + g.orders.map(function(x){
+  // only what belongs to the running round: earned since the last payout, or still waiting for the customer
+  var live = g.orders.filter(function(x){ return !g.settled || x.round_usd || x.paid < 0.9995 && x.comm_usd > 0 || x.date > g.settled; }), rE = function(x){ return Math.round((x.round_usd || 0) * g.rate); }, rL = function(x){ return Math.max(0, Math.round((x.comm_usd - x.usd_earned) * g.rate)); };
+  h += '<div class="card"><h3>' + (g.settled ? 'This round' : 'Details') + '</h3><div class="tabs">' + tab('statement', 'Statement') + tab('orders', 'By order') + tab('customers', 'By customer') + '</div>';
+  if (CM.view === 'orders') h += live.length ? '<table><tr><th>Order</th><th class="n">Pcs</th><th class="n">Paid</th><th class="n">Earned</th><th class="n">To come</th></tr>' + live.map(function(x){
       return '<tr><td><b>' + esc(x.no) + '</b> ' + (x.closed === 'Staff' ? '<span class="chip grn">Staff closed</span>' : '<span class="chip">Boss closed</span>') + (x.pending ? ' <span class="chip amb">waiting approval</span>' : '') +
         '<div class="muted">' + dmy(x.date) + ' · ' + esc(x.customer) + (x.free ? ' · ' + nfmt(x.free, 2) + ' pcs in KPI' : '') + ' · $' + nfmt(x.comm_usd, 2) + '</div></td>' +
-        '<td class="n">' + nfmt(x.pieces, 2) + '</td><td class="n">' + ngn(x.max_ngn) + '</td><td class="n">' + Math.round(x.paid * 100) + '%</td><td class="n grn"><b>' + ngn(x.earned_ngn) + '</b></td></tr>';
+        '<td class="n">' + nfmt(x.pieces, 2) + '</td><td class="n">' + Math.round(x.paid * 100) + '%</td><td class="n grn"><b>' + ngn(rE(x)) + '</b></td><td class="n">' + ngn(rL(x)) + '</td></tr>';
     }).join('') + '</table>' : '<div class="muted">No orders yet.</div>';
-  else if (CM.view === 'customers') h += g.customers.length ? '<table><tr><th>Customer</th><th class="n">Pcs</th><th class="n">Commission</th><th class="n">Earned</th></tr>' + g.customers.map(function(c){
-      return '<tr><td><b>' + esc(c.customer) + '</b><div class="muted">' + c.orders + ' orders</div></td><td class="n">' + nfmt(c.pieces, 2) + '</td><td class="n">' + ngn(c.max_ngn) + '</td><td class="n grn"><b>' + ngn(c.earned_ngn) + '</b></td></tr>';
+  else if (CM.view === 'customers') {
+    var by = {}, cs = []; live.forEach(function(x){ var c = by[x.customer_id]; if (!c) cs.push(c = by[x.customer_id] = { n: x.customer, o: 0, p: 0, e: 0, l: 0 }); c.o++; c.p += x.pieces; c.e += rE(x); c.l += rL(x); });
+    cs.sort(function(a, b){ return b.e + b.l - a.e - a.l; });
+    h += cs.length ? '<table><tr><th>Customer</th><th class="n">Pcs</th><th class="n">Earned</th><th class="n">To come</th></tr>' + cs.map(function(c){
+      return '<tr><td><b>' + esc(c.n) + '</b><div class="muted">' + c.o + ' orders</div></td><td class="n">' + nfmt(c.p, 2) + '</td><td class="n grn"><b>' + ngn(c.e) + '</b></td><td class="n">' + ngn(c.l) + '</td></tr>';
     }).join('') + '</table>' : '<div class="muted">No customers yet.</div>';
+  }
   else h += g.entries.length ? '<table><tr><th>Date</th><th></th><th class="n">Amount</th><th class="n">Balance</th></tr>' + g.entries.map(function(e){
-      return '<tr><td>' + dmy(e.date) + '</td><td>' + esc(e.text) + (boss && e.kind === 'paid' ? ' <a href="#" onclick="commPayDel(\'' + e.id + '\');return false" style="color:#c5280c">✕</a>' : '') + '</td><td class="n ' + (e.amount < 0 ? 'red' : 'grn') + '">' + (e.amount < 0 ? '−' + ngn(-e.amount) : '+' + ngn(e.amount)) + '</td><td class="n"><b>' + ngn(e.balance) + '</b></td></tr>';
-    }).join('') + '</table>' : '<div class="muted">Nothing yet.</div>';
-  el.innerHTML = h + '</div>';
+      return '<tr><td>' + dmy(e.date) + '</td><td><span>' + esc(e.text) + '</span>' + (boss && e.kind === 'paid' ? ' <a href="#" onclick="commPayDel(\'' + e.id + '\');return false" style="color:#c5280c">✕</a>' : '') + '</td><td class="n ' + (e.amount < 0 ? 'red' : 'grn') + '">' + (e.amount < 0 ? '−' + ngn(-e.amount) : '+' + ngn(e.amount)) + '</td><td class="n"><b>' + ngn(e.balance) + '</b></td></tr>';
+    }).join('') + '</table>' : '<div class="muted">' + (g.settled ? 'Nothing new since the last payout.' : 'Nothing yet.') + '</div>';
+  h += '</div>';
+  if (g.rounds && g.rounds.length) h += '<div class="card"><h3>Paid rounds</h3>' + g.rounds.map(function(r, i){
+      var k = 'r' + (g.rounds.length - i);
+      return '<div style="border-top:1px solid #eee;padding:10px 0"><div onclick="CM.open.' + k + '=!CM.open.' + k + ';commDraw()" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:10px"><div><b>' + dmy(r.to) + '</b><div class="muted">' + dmy(r.from) + ' – ' + dmy(r.to) + ' · ₦' + nfmt(r.rate) + '/$</div></div><b style="white-space:nowrap">' + ngn(r.amount) + ' ' + (CM.open[k] ? '▾' : '›') + '</b></div>' + (!CM.open[k] ? '' :
+        r.payouts.map(function(p){ return '<div class="muted" style="margin-top:6px"><span>Paid by Boss</span> ' + dmy(p.date) + ' · ' + ngn(p.amount) + (p.note ? ' · ' + esc(p.note) : '') + (boss ? ' <a href="#" onclick="commPayDel(\'' + p.id + '\');return false" style="color:#c5280c">✕</a>' : '') + '</div>'; }).join('') +
+        '<table style="margin-top:6px"><tr><th>Order</th><th class="n">Commission</th></tr>' + r.orders.map(function(o){ return '<tr><td><b>' + esc(o.no) + '</b><div class="muted">' + dmy(o.date) + ' · ' + esc(o.customer) + '</div></td><td class="n">' + ngn(o.amount) + '</td></tr>'; }).join('') + '</table>') + '</div>';
+    }).join('') + '</div>';
+  el.innerHTML = h + from;
 }
-function commStart(sid){ api('apiCommSetStart', sid, $('cm_start').value).then(function(d){ toast('Saved'); CM.data = d; commDraw(); }); }
+function commStartEdit(){
+  var g = CM.data.staff[0];
+  modal('<h3>Counted from</h3><div class="muted">Orders delivered from this date on. No need to change it after a payout – a new round starts by itself.</div><input type="date" id="cm_start" value="' + esc(g.start || '') + '" style="margin-top:10px">' +
+    '<div class="row" style="margin-top:12px"><button class="btn green" style="flex:1" onclick="commStart(\'' + g.staff_id + '\')">Save</button><button class="btn sec" onclick="closeModal()">Cancel</button></div>');
+}
+function commPayOpen(){
+  var g = CM.data.staff[0];
+  modal('<h3>Record a payout</h3><div class="muted">When everything is paid, a new round starts and the old orders to break down are cleared.</div><label>Amount ₦</label><input type="number" inputmode="decimal" id="cm_amt" value="' + (g.balance_ngn > 0 ? Math.round(g.balance_ngn) : '') + '">' +
+    '<label>Date</label><input type="date" id="cm_day" value="' + lagosToday() + '"><label>Note (optional)</label><input id="cm_note">' +
+    '<div class="row" style="margin-top:12px"><button class="btn green" style="flex:1" onclick="commPay(\'' + g.staff_id + '\', this)">Save payout</button><button class="btn sec" onclick="closeModal()">Cancel</button></div>');
+}
+function commStart(sid){ api('apiCommSetStart', sid, $('cm_start').value).then(function(d){ closeModal(); toast('Saved'); CM.data = d; commDraw(); }); }
 function commPay(sid, btn){
   var p = { staff_id: sid, amount_ngn: $('cm_amt').value, date: $('cm_day').value, note: $('cm_note').value };
   if (!(Number(p.amount_ngn) > 0)) { toast('Enter the amount'); return; }
   btn.disabled = true;
-  api('apiCommPay', p).then(function(d){ toast('Payout saved'); CM.data = d; commDraw(); }).catch(function(){ btn.disabled = false; });
+  api('apiCommPay', p).then(function(d){ closeModal(); toast('Payout saved'); CM.open = {}; CM.data = d; commDraw(); }).catch(function(){ btn.disabled = false; });
 }
 function commPayDel(id){ if (!confirm('Delete this payout?')) return; api('apiCommPayDel', id).then(function(d){ toast('Deleted'); CM.data = d; commDraw(); }); }
 /* break down an old lump line into real items (commission only) */
